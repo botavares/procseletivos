@@ -189,6 +189,7 @@ class ProcessosSeletivos extends BaseController
     {
         $contratosModel = service('dadosContratosModel');
         $aditivosModel  = service('contratosAditivosModel');
+        $rescisaoModel  = service('contratosRescisaoModel');
 
         $contratosRaw = $contratosModel->getContratosPorProcesso($idProcesso);
         if (empty($contratosRaw)) {
@@ -206,8 +207,25 @@ class ProcessosSeletivos extends BaseController
             $vigencia  = ($inicio && $termino) ? "{$inicio} a {$termino}" : ($inicio ?? '—');
 
             $aditivos       = $aditivosModel->buscarPorContrato((int) $c->pk_id_contrato);
+            $rescisoes      = $rescisaoModel->buscarPorContrato((int) $c->pk_id_contrato);
             $aditivoIdx     = 0;
             $historico      = [];
+
+            // Rescisões vêm primeiro, logo acima dos cards de aditivo
+            foreach (array_reverse($rescisoes) as $r) {
+                $partes = [];
+                if (!empty($r->dt_rescisao)) {
+                    $partes[] = 'encerrado em ' . date('d/m/Y', strtotime($r->dt_rescisao));
+                }
+                $observacao = trim((string) ($r->ds_observacao ?? ''));
+                if ($observacao !== '') {
+                    $partes[] = $observacao;
+                }
+                $historico[] = [
+                    't' => 'Rescisão',
+                    'x' => implode(' · ', $partes) ?: '—',
+                ];
+            }
 
             // Do mais antigo para o mais recente, para numeração correta dos aditivos
             foreach (array_reverse($aditivos) as $a) {

@@ -729,6 +729,7 @@ class Services extends BaseService
             ? static::getSharedInstance('contratoService')
             : new \App\Services\Admin\Contratos\ContratoService(
                 service('adminContratoRepository'),
+                service('contratoRescisaoRepository'),
                 service('logsService'),
                 service('convocadosService')
             );
@@ -750,6 +751,13 @@ class Services extends BaseService
             : new \App\Models\Common\ContratosAditivosModel();
     }
 
+    public static function contratosRescisaoModel(bool $getShared = true): \App\Models\Common\ContratosRescisaoModel
+    {
+        return $getShared
+            ? static::getSharedInstance('contratosRescisaoModel')
+            : new \App\Models\Common\ContratosRescisaoModel();
+    }
+
     public static function contratoAditivoRepository(bool $getShared = true): \App\Repositories\Admin\Interfaces\IContratoAditivoRepository
     {
         return $getShared
@@ -765,6 +773,26 @@ class Services extends BaseService
             ? static::getSharedInstance('contratoAditivoService')
             : new \App\Services\Admin\Contratos\ContratoAditivoService(
                 service('contratoAditivoRepository'),
+                service('adminContratoRepository'),
+                service('logsService')
+            );
+    }
+
+    public static function contratoRescisaoRepository(bool $getShared = true): \App\Repositories\Admin\Interfaces\IContratoRescisaoRepository
+    {
+        return $getShared
+            ? static::getSharedInstance('contratoRescisaoRepository')
+            : new \App\Repositories\Admin\ContratoRescisaoRepository(
+                service('contratosRescisaoModel')
+            );
+    }
+
+    public static function contratoRescisaoService(bool $getShared = true): \App\Services\Admin\Contratos\ContratoRescisaoService
+    {
+        return $getShared
+            ? static::getSharedInstance('contratoRescisaoService')
+            : new \App\Services\Admin\Contratos\ContratoRescisaoService(
+                service('contratoRescisaoRepository'),
                 service('adminContratoRepository'),
                 service('logsService')
             );

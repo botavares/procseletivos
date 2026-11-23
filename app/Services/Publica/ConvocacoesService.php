@@ -35,24 +35,36 @@ class ConvocacoesService implements IConvocacoesService
                 $candidatoId = (int) $convocado['fk_id_candidato'];
                 $cargoId     = (int) $convocacao['fk_id_cargo'];
 
-                $situacao = $this->repository->buscarSituacao($processoId, $cargoId, $candidatoId);
-                if (
-                    $situacao !== null
-                    && (int) $situacao['nm_id_situacao'] === SituacaoCandidatosEnum::DESCLASSIFICADO->value
-                ) {
-                    continue;
-                }
+                // Os convocados publicados na convocação são exibidos independentemente
+                // da situação atual do candidato, mantendo a historicidade e a informação.
 
                 $classificacao = $this->repository->buscarClassificacao($processoId, $cargoId, $candidatoId);
                 $condicao      = (int) $convocado['nm_tipo'] === 1 ? 'TITULAR' : 'SUPLENTE';
 
+                $posicao = isset($classificacao['ds_posicao']) && is_numeric($classificacao['ds_posicao'])
+                    ? (int) $classificacao['ds_posicao']
+                    : PHP_INT_MAX;
+
                 $lista[] = [
-                    'c'  => $classificacao['ds_posicao'] ?? '—',
-                    'nm' => $convocado['ds_nome'] ?? 'Não informado',
-                    'cg' => $convocacao['ds_nome_cargo'] ?? 'Não informado',
-                    'cd' => $condicao,
+                    'c'   => $classificacao['ds_posicao'] ?? '—',
+                    'pos' => $posicao,
+                    'nm'  => $convocado['ds_nome'] ?? 'Não informado',
+                    'cg'  => $convocacao['ds_nome_cargo'] ?? 'Não informado',
+                    'cd'  => $condicao,
                 ];
             }
+
+            usort($lista, static function (array $a, array $b): int {
+                // Titulares (TITULAR) antes de suplentes (SUPLENTE)
+                $aEhTitular = ($a['cd'] ?? '') === 'TITULAR' ? 0 : 1;
+                $bEhTitular = ($b['cd'] ?? '') === 'TITULAR' ? 0 : 1;
+
+                if ($aEhTitular !== $bEhTitular) {
+                    return $aEhTitular <=> $bEhTitular;
+                }
+
+                return $a['pos'] <=> $b['pos'];
+            });
 
             $dataPublicacao = !empty($convocacao['dt_data_publicacao'])
                 ? date('d/m/Y', strtotime((string) $convocacao['dt_data_publicacao']))

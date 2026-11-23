@@ -7,6 +7,7 @@ namespace App\Services\Admin\Contratos;
 use App\DTOs\Admin\ContratosDTO;
 use App\Enums\Admin\ContratoStatusEnum;
 use App\Repositories\Admin\Interfaces\IContratoRepository;
+use App\Repositories\Admin\Interfaces\IContratoRescisaoRepository;
 use App\Services\Admin\Base\TransactionalTrait;
 use App\Services\Admin\Convocados\ConvocadosService;
 use App\Services\Admin\LogsService;
@@ -19,6 +20,7 @@ class ContratoService
 
     public function __construct(
         private IContratoRepository $repository,
+        private IContratoRescisaoRepository $rescisaoRepository,
         private LogsService $logsService,
         private ConvocadosService $convocadosService,
     ) {
@@ -164,6 +166,9 @@ class ContratoService
 
     /**
      * Rescinde um contrato ativo antes do término.
+     *
+     * A data de término original do contrato (dt_data_termino) é preservada.
+     * A data da rescisão é armazenada na tabela tb_contratos_rescisao.
      */
     public function rescindir(int $id, \DateTimeImmutable $dataRescisao, ?string $observacao = null): void
     {
@@ -181,9 +186,16 @@ class ContratoService
         }
 
         $this->transactional(function () use ($id, $dataRescisao, $observacao) {
+            $this->rescisaoRepository->inserir([
+                'fk_id_contrato' => $id,
+                'dt_rescisao'    => $dataRescisao->format('Y-m-d'),
+                'ds_observacao'  => $observacao,
+            ]);
+
+            $idRescisao = $this->rescisaoRepository->obterUltimoId();
+
             $this->repository->atualizar($id, [
-                'ds_situacao'     => ContratoStatusEnum::RESCINDIDO->value,
-                'dt_data_termino' => $dataRescisao->format('Y-m-d'),
+                'ds_situacao' => ContratoStatusEnum::RESCINDIDO->value,
             ]);
 
             $mensagem = "Contrato ID {$id} rescindido em " . $dataRescisao->format('d/m/Y');
@@ -193,8 +205,8 @@ class ContratoService
 
             $this->logsService->inserirLog(
                 'Rescisão de Contrato',
-                $mensagem,
-                'tb_contratos'
+                "Rescisão ID {$idRescisao} registrada. {$mensagem}",
+                'tb_contratos_rescisao'
             );
         });
     }

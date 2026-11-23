@@ -13,20 +13,20 @@ Breadcrumb
 <!------------------------
 Header do processo 
 -------------------------->
-<div class="home-phead">
+<div class="pagina-header">
     <div class="pagina-secretaria"><?= esc($secretaria->nome ?? ($secretaria->sigla ?? 'Secretaria não informada')) ?></div>
     <div class="pagina-processos-numero">
         <h1>Processo Seletivo Simplificado nº <?= esc($processoNum) ?></h1>
         <span class="processo-status <?= $tagClass ?>"><?= esc($tagLabel) ?></span>
     </div>
-    <div class="home-phead__obj"><?= esc($objetivo) ?></div>
+    <div class="pagina-objetivo"><?= esc($objetivo) ?></div>
 </div>
 
 <!----------------------
 Faixa de destaque 
 ---------------------->
-<div class="home-faixa">
-    <div class="home-faixa-destaque">
+<div class="pagina-faixa">
+    <div class="pagina-faixa-destaque">
         <?php if ($situacaoId == \App\Enums\Admin\SituacaoProcessosEnum::INSCRICOES_ABERTAS->value) : ?>
             <b>Inscrições abertas até <?= esc($dataTermino) ?></b>
             Inscreva-se com seu login gov.br. As inscrições seguem até o prazo final.
@@ -60,10 +60,10 @@ Faixa de destaque
 <!-------------------]
      Abas (tabs) 
 -------------------->
-<div class="home-abas" role="tablist">
-    <button class="home-aba home-aba--on" data-tab="processo" role="tab" aria-selected="true">
-        <span class="home-aba__nm">Processo e cargos</span>
-        <span class="home-aba__st"><?= count($cargos ?? []) ?> cargo(s) · <?= array_sum(array_column($cargos ?? [], 'nm_vagas')) ?> vaga(s)</span>
+<div class="pagina-abas" role="tablist">
+    <button class="pagina-aba pagina-aba--on" data-tab="processo" role="tab" aria-selected="true">
+        <span class="pagina-nome-aba">Processo e cargos</span>
+        <span class="pagina-status-aba"><?= count($cargos ?? []) ?> cargo(s) · <?= array_sum(array_column($cargos ?? [], 'nm_vagas')) ?> vaga(s)</span>
     </button>
 
     <?php
@@ -96,19 +96,19 @@ Faixa de destaque
         }
     }
     ?>
-    <button class="home-aba" data-tab="resultados" role="tab" aria-selected="false">
-        <span class="home-aba__nm">Resultados</span>
-        <span class="home-aba__st"><?= $abaResultadosTexto ?></span>
+    <button class="pagina-aba" data-tab="resultados" role="tab" aria-selected="false">
+        <span class="pagina-nome-aba">Resultados</span>
+        <span class="pagina-status-aba"><?= $abaResultadosTexto ?></span>
     </button>
 
-    <button class="home-aba" data-tab="conv" role="tab" aria-selected="false">
-        <span class="home-aba__nm">Convocações</span>
-        <span class="home-aba__st"><?= !empty($convocacoes ?? []) ? count($convocacoes) . ' chamamento(s)' : 'Ainda não publicado' ?></span>
+    <button class="pagina-aba" data-tab="conv" role="tab" aria-selected="false">
+        <span class="pagina-nome-aba">Convocações</span>
+        <span class="pagina-status-aba"><?= !empty($convocacoes ?? []) ? count($convocacoes) . ' chamamento(s)' : 'Ainda não publicado' ?></span>
     </button>
 
-    <button class="home-aba" data-tab="contratos" role="tab" aria-selected="false">
-        <span class="home-aba__nm">Contratos</span>
-        <span class="home-aba__st"><?= !empty($contratos ?? []) ? count($contratos) . ' contratado(s)' : 'Ainda não publicado' ?></span>
+    <button class="pagina-aba" data-tab="contratos" role="tab" aria-selected="false">
+        <span class="pagina-nome-aba">Contratos</span>
+        <span class="pagina-status-aba"><?= !empty($contratos ?? []) ? count($contratos) . ' contratado(s)' : 'Ainda não publicado' ?></span>
     </button>
 
 </div>
@@ -118,11 +118,11 @@ Painéis
 ---------------------->
 <div class="datas-processos datas-processos--on" data-panel="processo" style="margin-top:24px">
     <!-- Prazos -->
-    <div class="home-prazos">
-        <div class="home-prazo-c">
-            <div class="home-prazo-c__r">Inscrições</div>
-            <div class="home-prazo-c__v"><?= esc($dataInicial) ?> a <?= esc($dataTermino) ?></div>
-            <div class="home-prazo-c__x">
+    <div class="pagina-prazos">
+        <div class="pagina-prazo-card">
+            <div class="pagina-datas-nome">Inscrições</div>
+            <div class="pagina-datas-desc"><?= esc($dataInicial) ?> a <?= esc($dataTermino) ?></div>
+            <div class="pagina-datas-status">
                 <?php if ($situacaoId == \App\Enums\Admin\SituacaoProcessosEnum::INSCRICOES_ABERTAS->value) : ?>
                     Inscrições abertas
                 <?php elseif ($situacaoId == \App\Enums\Admin\SituacaoProcessosEnum::AGENDADO->value) : ?>
@@ -134,24 +134,24 @@ Painéis
                 <?php endif; ?>
             </div>
         </div>
-        <div class="home-prazo-c">
-            <div class="home-prazo-c__r">Resultado final (homologação)</div>
-            <div class="home-prazo-c__v"><?= esc($dataHomologacao ?? '') ?></div>
-            <div class="home-prazo-c__x"><?= esc($dataHomologacao ?? '') ? 'Publicado' : 'Aguardando publicação' ?></div>
+        <div class="pagina-prazo-card">
+            <div class="pagina-datas-nome">Resultado final (homologação)</div>
+            <div class="pagina-datas-desc"><?= esc($dataHomologacao ?? '') ?></div>
+            <div class="pagina-datas-status"><?= esc($dataHomologacao ?? '') ? 'Publicado' : 'Aguardando publicação' ?></div>
         </div>
-        <div class="home-prazo-c">
-            <div class="home-prazo-c__r">Validade do processo</div>
-            <div class="home-prazo-c__v"><?= esc($validade) ?></div>
-            <div class="home-prazo-c__x">A contar da homologação</div>
+        <div class="pagina-prazo-card">
+            <div class="pagina-datas-nome">Validade do processo</div>
+            <div class="pagina-datas-desc"><?= esc($validade) ?></div>
+            <div class="pagina-datas-status">A contar da homologação</div>
         </div>
     </div>
 
     <!-- Edital e retificações -->
-    <h4 class="home-sub">Edital e retificações</h4>
-    <div class="home-box" style="padding:4px 18px">
+    <h4 class="pagina-subtitulo">Edital e retificações</h4>
+    <div class="pagina-box" style="padding:4px 18px">
         <?php if (!empty($editaisERetificacoes)) : ?>
             <?php foreach ($editaisERetificacoes as $doc) : ?>
-                <div class="home-doc">
+                <div class="pagina-documento">
                     <div>
                         <div class="home-doc__d">
                             <?php if ($doc['tipo_id'] == 1) : ?>
@@ -165,10 +165,10 @@ Painéis
                                 <b>Retificação <?= esc($doc['data_publicacao'] ?? '') ?></b>
                             <?php endif; ?>
                             <?php if ($doc['vigente']) : ?>
-                                <span class="home-mini home-mini--vig">VIGENTE</span>
+                                <span class="pagina-mini pagina-mini-vigente">VIGENTE</span>
                             <?php endif; ?>
                         </div>
-                        <div class="home-doc__dt">
+                        <div class="pagina-documento-data">
                             <?php if (!empty($doc['data_publicacao'])) : ?>
                                 Publicado em <?= esc($doc['data_publicacao']) ?> - Diário Oficial dos Municípios sob o código oficial: <?= esc($doc['codigo']) ?>
                                 <?php if (!empty($doc['link'])) : ?>
@@ -191,12 +191,12 @@ Painéis
                 </div>
             <?php endforeach; ?>
         <?php else : ?>
-            <div class="home-vazio" style="border:0; padding: 20px 0;">Nenhum documento publicado ainda.</div>
+            <div class="pagina-vazia" style="border:0; padding: 20px 0;">Nenhum documento publicado ainda.</div>
         <?php endif; ?>
     </div>
 
     <!-- Cargos ofertados -->
-    <h4 class="home-sub" style="margin-top:24px">Cargos ofertados</h4>
+    <h4 class="pagina-subtitulo" style="margin-top:24px">Cargos ofertados</h4>
     <div class="home-tbl-sc">
         <table class="home-tbl">
             <thead>
@@ -224,7 +224,7 @@ Painéis
                         </tr>
                     <?php endforeach; ?>
                 <?php else : ?>
-                    <tr><td colspan="7" class="home-vazio" style="border:0">Nenhum cargo vinculado a este edital.</td></tr>
+                    <tr><td colspan="7" class="pagina-vazia" style="border:0">Nenhum cargo vinculado a este edital.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -234,18 +234,18 @@ Painéis
 
 <div class="datas-processos" data-panel="resultados">
     <?php if (!empty($resultados)) : ?>
-        <h4 class="home-sub">Resultados publicados</h4>
-        <div class="home-box" style="padding:4px 18px">
+        <h4 class="pagina-subtitulo">Resultados publicados</h4>
+        <div class="pagina-box" style="padding:4px 18px">
             <?php foreach ($resultados as $r) : ?>
-                <div class="home-doc">
+                <div class="pagina-documento">
                     <div>
                         <div class="home-doc__d">
                             <b><?= esc($r['tipo']) ?> nº <?= esc($r['numero_formatado']) ?></b>
                             <?php if ($r['vigente']) : ?>
-                                <span class="home-mini home-mini--vig">VIGENTE</span>
+                                <span class="pagina-mini pagina-mini-vigente">VIGENTE</span>
                             <?php endif; ?>
                         </div>
-                        <div class="home-doc__dt">
+                        <div class="pagina-documento-data">
                             <?php if (!empty($r['data_publicacao'])) : ?>
                                 <?php
                                 $labelResultado = match ((int) $r['tipo_id']) {
@@ -272,12 +272,12 @@ Painéis
             <?php endforeach; ?>
         </div>
     <?php else : ?>
-        <div class="home-vazio">
+        <div class="pagina-vazia">
             Esta etapa do processo ainda não aconteceu.<br>Quando houver resultado publicado, ele aparece aqui.
         </div>
     <?php endif; ?>
-    <h4 class="home-sub mt-3">Conferir a própria posição</h4>
-    <div class="home-box" style="margin-top:12px">
+    <h4 class="pagina-subtitulo mt-3">Conferir a própria posição</h4>
+    <div class="pagina-box" style="margin-top:12px">
         <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap">
     <div style="font-size:12.5px;color:var(--texto2);line-height:1.6">A Lista Pública de Candidatos é atualizada em tempo real e serve para acompanhamento.<br><b>O documento oficial publicado no Diário Oficial prevalece sobre a consulta em tela.</b></div>
     <a href="<?= site_url('transparencia') ?>" class="home-btn home-btn--outline">Ver classificação na Lista Pública →</a>
@@ -318,11 +318,11 @@ Painéis
             </div>
         </div>
 
-        <h4 class="home-sub">Chamamentos publicados</h4>
+        <h4 class="pagina-subtitulo">Chamamentos publicados</h4>
         <?php $idx = 0; ?>
         <?php foreach ($convocacoes as $c) : ?>
             <?php $isAtual = ($idx === 0); ?>
-            <div class="home-box home-conv<?= $isAtual ? ' home-conv--open' : ' home-conv--closed' ?>">
+            <div class="pagina-box home-conv<?= $isAtual ? ' home-conv--open' : ' home-conv--closed' ?>">
                 <div class="home-conv__top">
                     <div class="home-conv__info">
                         <button type="button" class="home-conv__toggle" aria-expanded="<?= $isAtual ? 'true' : 'false' ?>" aria-label="<?= $isAtual ? 'Recolher chamamento' : 'Expandir chamamento' ?>">
@@ -386,7 +386,7 @@ Painéis
             <b>Não encontrou seu nome?</b> As convocações seguem uma ordem de prioridade definida em lei: primeiro são chamados os aprovados do concurso público em cadastro de reserva; somente depois entram os classificados deste processo seletivo. Cada convocação chama o número exato de pessoas necessário, respeitando a classificação. Estar bem classificado indica a <b>ordem de chamada</b> — não a garantia de assumir.
         </div>
     <?php else : ?>
-        <div class="home-vazio">
+        <div class="pagina-vazia">
             Esta etapa do processo ainda não aconteceu.<br>Quando houver convocação publicada, ela aparece aqui.
         </div>
     <?php endif; ?>
@@ -394,7 +394,7 @@ Painéis
 
 <div class="datas-processos" data-panel="contratos">
     <?php if (!empty($contratos)) : ?>
-        <h4 class="home-sub">Contratados neste processo seletivo</h4>
+        <h4 class="pagina-subtitulo">Contratados neste processo seletivo</h4>
         <div class="home-nota" style="margin:0 0 14px">Relação nominal dos contratados por prazo determinado. O instrumento contratual não é publicado: cada registro remete ao extrato publicado no Diário Oficial.</div>
         <div class="home-tbl-sc">
             <table class="home-tbl">
@@ -441,7 +441,7 @@ Painéis
             Não são publicados CPF, endereço, estado civil ou qualquer outro dado de qualificação civil dos contratados. A rescisão publica o fato e a data, não o motivo.
         </div>
     <?php else : ?>
-        <div class="home-vazio">
+        <div class="pagina-vazia">
             Esta etapa do processo ainda não aconteceu.<br>Quando houver contrato publicado, ele aparece aqui.
         </div>
     <?php endif; ?>
@@ -457,16 +457,16 @@ Painéis
 <script>
 /* Tabs simples (sem dependência de framework) */
 document.addEventListener('click', function(e) {
-    var tab = e.target.closest('.home-aba');
+    var tab = e.target.closest('.pagina-aba');
     if (tab) {
-        var tablist = tab.closest('.home-abas');
+        var tablist = tab.closest('.pagina-abas');
         var paneId = tab.dataset.tab;
 
-        tablist.querySelectorAll('.home-aba').forEach(function(t) {
-            t.classList.remove('home-aba--on');
+        tablist.querySelectorAll('.pagina-aba').forEach(function(t) {
+            t.classList.remove('pagina-aba--on');
             t.setAttribute('aria-selected', 'false');
         });
-        tab.classList.add('home-aba--on');
+        tab.classList.add('pagina-aba--on');
         tab.setAttribute('aria-selected', 'true');
 
         var container = tablist.parentElement;

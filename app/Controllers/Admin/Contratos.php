@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\DTOs\Admin\ContratoAditivoDTO;
+use App\DTOs\Admin\ContratoRescisaoDTO;
 use App\DTOs\Admin\ContratosDTO;
 use App\Services\Admin\Contratos\ContratoAditivoRescisaoFormService;
 use App\Services\Admin\Contratos\ContratoFormService;
@@ -217,8 +218,8 @@ class Contratos extends BaseController
         $this->validarSessao();
 
         $acao  = $this->request->getGet('acao') === 'rescindir' ? 'rescindir' : 'aditivo';
-        $pagina = 'cadastros/formAditivoRescisao';
-        $this->validarView('pages', $pagina);
+        $pagina = 'formAditivoRescisao';
+        $this->validarView('pages/cadastros', $pagina);
 
         try {
             $formService = new ContratoAditivoRescisaoFormService();
@@ -245,7 +246,9 @@ class Contratos extends BaseController
             $acao = $this->request->getPost('acao');
 
             if ($acao === 'aditivo') {
-                $dto = new ContratoAditivoDTO($this->request->getPost());
+                $post = $this->request->getPost();
+                $post['fk_id_contrato'] = $post['pk_id_contrato'] ?? null;
+                $dto = new ContratoAditivoDTO($post);
                 $id  = service('contratoAditivoService')->aditivar($dto);
 
                 return redirect()
@@ -254,15 +257,16 @@ class Contratos extends BaseController
             }
 
             if ($acao === 'rescindir') {
-                $idContrato   = (int) $this->request->getPost('pk_id_contrato');
-                $dataRescisao = new \DateTimeImmutable((string) $this->request->getPost('dt_data_rescisao'));
-                $observacao   = $this->request->getPost('ds_observacao');
+                $post = $this->request->getPost();
+                $post['fk_id_contrato'] = $post['pk_id_contrato'] ?? null;
+                $post['dt_rescisao']    = $post['dt_data_rescisao'] ?? null;
 
-                service('contratoService')->rescindir($idContrato, $dataRescisao, $observacao);
+                $dto = new ContratoRescisaoDTO($post);
+                $id  = service('contratoRescisaoService')->rescindir($dto);
 
                 return redirect()
                     ->route('Contratos')
-                    ->with('mensagemSuccess', 'Contrato rescindido com sucesso');
+                    ->with('mensagemSuccess', "Rescisão {$id} registrada com sucesso");
             }
 
             throw new \InvalidArgumentException('Ação não reconhecida.');
