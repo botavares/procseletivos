@@ -35,7 +35,7 @@
                     <?php endif; ?>
                 </div>
 
-                <span class="home-tag <?= $edital['tag_class'] ?>"><?= esc($edital['situacao_label']) ?></span>
+                <span class="processo-status <?= $edital['tag_class'] ?>"><?= esc($edital['situacao_label']) ?></span>
             </div>
 
             <div class="home-hero__acoes">

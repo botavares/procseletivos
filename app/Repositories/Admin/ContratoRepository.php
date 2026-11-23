@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Admin;
 
-use App\Models\Admin\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Repositories\Admin\Interfaces\IContratoRepository;
 
 /**
@@ -13,7 +13,7 @@ use App\Repositories\Admin\Interfaces\IContratoRepository;
 class ContratoRepository implements IContratoRepository
 {
     public function __construct(
-        private DadosContratosModel $model
+        private ContratosModel $model
     ) {}
 
     public function listarTodos(): array
@@ -56,12 +56,12 @@ class ContratoRepository implements IContratoRepository
         return $this->model->getContratosPorCandidatoCurso($idCandidato, $idCurso);
     }
 
-    public function inserir(array $dados): bool
+    public function inserir(array $dados): bool|int|string
     {
         return $this->model->insert($dados);
     }
 
-    public function atualizar(int $id, array $dados): bool
+    public function atualizar(int $id, array $dados): bool|int|string
     {
         return $this->model->update($id, $dados);
     }

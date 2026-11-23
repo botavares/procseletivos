@@ -1,113 +1,237 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Admin\Contratos;
 
-use App\Models\Admin\DadosContratosModel;
+use App\Enums\Admin\ContratoStatusEnum;
+use App\Models\Common\ContratosModel;
 use App\Services\Admin\Base\AbstractGridService;
-use App\Services\Admin\ContagemDeTempoService;
+use DateTimeImmutable;
 
-class ContratoGridService extends AbstractGridService{
-    protected ContagemDeTempoService $contagemService;
-
-    public function __construct(){
-        parent::__construct(new DadosContratosModel());
-
-        $this->contagemService = new ContagemDeTempoService();
+class ContratoGridService extends AbstractGridService
+{
+    public function __construct(ContratosModel $model)
+    {
+        parent::__construct($model);
     }
 
-    public function ativos(): array{
-
-    //gerar titulo de cada coluna (ativo é diferente de expirando por isso está fora do constructor)
+    public function index(): array
+    {
         $this->setColumns([
-            'Nome',
-            'Curso',
-            'Setor',
-            'Data Encerramento',
-            'Dias Trabalhados',
-            'Férias Disponíveis',
-            'Férias Tiradas',
-           
-        ])
-        ->setOrder('ds_data_inicial', 'asc');
+            'pk_id_contrato',
+            'nm_numero_contrato',
+            'nm_ano_contrato',
+            'processo',
+            'candidato',
+            'cargo',
+            'setor',
+            'dt_data_inicio',
+            'dt_data_termino',
+            'situacao',
+        ]);
 
-        $contratos = $this->model->getContratosAtivos();
+        $this->setOrder('dt_data_inicio', 'DESC');
 
-        $dados = [];
-
-        foreach ($contratos as $contrato) {
-
-            $contagem = $this->contagemService->contagemDeTempoContrato(
-                $contrato->fk_id_candidato,
-                $contrato->fk_id_setor,
-                $contrato->pk_id_contrato
-            );
-
-            $dados[] = [
-                'pk_id_contrato'        => $contrato->pk_id_contrato,
-                'fk_id_candidato'       => $contrato->fk_id_candidato,
-                'ds_nome_candidato'     => $contrato->ds_nome,
-                'ds_numero_edital'      => $contrato->ds_numero_edital,
-                'ds_nome_curso'         => $contrato->ds_nome_curso,
-                'ds_nome_setor'         => $contrato->ds_nome_setor,
-                'ds_data_ingresso'      => $contrato->ds_data_ingresso,
-                'ds_data_encerramento'  => $contrato->ds_data_encerramento,
-                'ds_notificado'         => $contrato->ds_notificado,
-                'diasTrabalhados'       => $contagem['diasTrabalhados'],
-                'feriasDisponiveis'     => $contagem['diasFerias'],
-                'feriasTiradas'         => $contagem['feriasTiradas'],
-                'ds_status'             => $contrato->ds_status,
-            ];
-        }
+        $contratos = $this->model->getDadosContrato() ?? [];
 
         return [
-            'dados'             => $dados,
-            'columns'           => $this->columns,
-            'contratosExpirando' => $this->model->getContratosExpirando(32),
+            'contratos'     => $this->normalizarLista($contratos),
+            'titulosTabela' => [
+                'Contrato',
+                'Processo',
+                'Candidato',
+                'Cargo',
+                'Setor',
+                'Início',
+                'Término',
+                'Situação',
+            ],
+            'titulo' => 'Contratos',
         ];
     }
 
-    public function expirando(int $dias): array{
+    public function ativos(): array
+    {
         $this->setColumns([
-            'Nome',
-            'Curso',
-            'Lotação',
-            'e_Mail',
-            'Telefone',
-            'Início do Contrato',
-            'Encerramento do Contrato',
-        ])
-        ->setOrder('ds_data_inicial', 'asc');
-  
-        $expirando = $this->model->getContratosExpirando($dias);
+            'pk_id_contrato',
+            'nm_numero_contrato',
+            'nm_ano_contrato',
+            'processo',
+            'candidato',
+            'cargo',
+            'setor',
+            'dt_data_inicio',
+            'dt_data_termino',
+            'situacao',
+        ]);
 
-        $dados = [];
-        foreach ($expirando as $valueExpirando) {
-          $contagem = $this->contagemService->contagemDeTempoContrato(
-                $valueExpirando->fk_id_candidato,
-                $valueExpirando->fk_id_setor,
-                $valueExpirando->pk_id_contrato
-            );
+        $this->setOrder('dt_data_termino', 'ASC');
 
-
-        $dados[] = [
-                'pk_id_contrato'        => $valueExpirando->pk_id_contrato,
-                'fk_id_candidato'       => $valueExpirando->fk_id_candidato,
-                'ds_nome_candidato'     => $valueExpirando->ds_nome,
-                'ds_nome_curso'         => $valueExpirando->ds_nome_curso,
-                'ds_nome_setor'         => $valueExpirando->ds_nome_setor,
-                'ds_email'              => $valueExpirando->ds_email,
-                'ds_data_ingresso'      => $valueExpirando->ds_data_ingresso,
-                'ds_data_encerramento'  => $valueExpirando->ds_data_encerramento,
-                'ds_notificado'         => $valueExpirando->ds_notificado,
-                
-            ];
-
-        }
+        $contratos = $this->model->getContratosAtivos() ?? [];
 
         return [
-            'dados'    => $dados,
-            'columns' => $this->columns,
-            'contratosExpirando' => $this->model->getContratosExpirando(32)
+            'contratos'     => $this->normalizarLista($contratos),
+            'titulosTabela' => [
+                'Contrato',
+                'Processo',
+                'Candidato',
+                'Cargo',
+                'Setor',
+                'Início',
+                'Término',
+                'Situação',
+            ],
+            'titulo' => 'Contratos Ativos',
         ];
+    }
+
+    public function convocados(): array
+    {
+        $builder = $this->model->db->table('tb_convocados cv')
+            ->select([
+                'cv.pk_id_convocado',
+                'cv.fk_id_candidato',
+                'cv.fk_id_convocacao',
+                'c.ds_nome',
+                'pc.nm_numero_convocacao',
+                'pc.nm_ano_convocacao',
+                'pc.fk_id_processo',
+                'pc.fk_id_cargo',
+                'cg.ds_nome_cargo',
+            ])
+            ->join('tb_processos_convocacao pc', 'pc.pk_id_convocacao = cv.fk_id_convocacao AND pc.is_deletado IS NULL', 'inner')
+            ->join('tb_cadastrados c', 'c.pk_id_cadastrado = cv.fk_id_candidato', 'inner')
+            ->join('tb_cargos cg', 'cg.pk_id_cargo = pc.fk_id_cargo', 'inner')
+            ->where('cv.is_deletado IS NULL')
+            ->orderBy('c.ds_nome', 'ASC')
+            ->orderBy('pc.nm_ano_convocacao', 'DESC')
+            ->orderBy('pc.nm_numero_convocacao', 'DESC');
+
+        $convocados = $builder->get()->getResult() ?? [];
+
+        return [
+            'convocados'    => $this->normalizarConvocados($convocados),
+            'titulosTabela' => [
+                'Nome',
+                'Edital de Convocação',
+                'Cargo',
+                'Ação',
+            ],
+            'titulo' => 'Candidatos Convocados',
+        ];
+    }
+
+    private function normalizarConvocados(array $convocados): array
+    {
+        $resultado = [];
+
+        foreach ($convocados as $c) {
+            $c = (object) $c;
+
+            $resultado[] = (object) [
+                'pk_id_convocado'      => $c->pk_id_convocado ?? null,
+                'fk_id_candidato'      => $c->fk_id_candidato ?? null,
+                'fk_id_convocacao'     => $c->fk_id_convocacao ?? null,
+                'fk_id_processo'       => $c->fk_id_processo ?? null,
+                'fk_id_cargo'          => $c->fk_id_cargo ?? null,
+                'ds_nome'              => $c->ds_nome ?? '–',
+                'edital_convocacao'    => sprintf(
+                    '%d/%d',
+                    (int) ($c->nm_numero_convocacao ?? 0),
+                    (int) ($c->nm_ano_convocacao ?? 0)
+                ),
+                'ds_nome_cargo'        => $c->ds_nome_cargo ?? '–',
+            ];
+        }
+
+        return $resultado;
+    }
+
+    public function expirando(int $prazoDias = 30): array
+    {
+        $this->setColumns([
+            'pk_id_contrato',
+            'nm_numero_contrato',
+            'nm_ano_contrato',
+            'processo',
+            'candidato',
+            'cargo',
+            'setor',
+            'dt_data_inicio',
+            'dt_data_termino',
+            'situacao',
+        ]);
+
+        $this->setOrder('dt_data_termino', 'ASC');
+
+        $contratos = $this->model->getContratosExpirando($prazoDias) ?? [];
+
+        return [
+            'contratos'     => $this->normalizarLista($contratos),
+            'titulosTabela' => [
+                'Contrato',
+                'Processo',
+                'Candidato',
+                'Cargo',
+                'Setor',
+                'Início',
+                'Término',
+                'Situação',
+            ],
+            'titulo' => "Contratos a vencer em {$prazoDias} dias",
+        ];
+    }
+
+    private function normalizarLista(array $contratos): array
+    {
+        $resultado = [];
+
+        foreach ($contratos as $c) {
+            $c = (object) $c;
+
+            $status = ContratoStatusEnum::tryFrom((int) ($c->ds_situacao ?? 1));
+
+            $resultado[] = (object) [
+                'pk_id_contrato'     => $c->pk_id_contrato ?? null,
+                'nm_numero_contrato' => $c->nm_numero_contrato ?? null,
+                'nm_ano_contrato'    => $c->nm_ano_contrato ?? null,
+                'contrato'           => $this->montarNumeroContrato(
+                    (int) ($c->nm_numero_contrato ?? 0),
+                    (int) ($c->nm_ano_contrato ?? 0)
+                ),
+                'processo'           => $c->processo ?? '–',
+                'candidato'          => $c->candidato ?? '–',
+                'cargo'              => $c->cargo ?? '–',
+                'setor'              => $c->setor ?? '–',
+                'dt_data_inicio'     => $this->formatarData($c->dt_data_inicio ?? null),
+                'dt_data_termino'    => $this->formatarData($c->dt_data_termino ?? null),
+                'ds_situacao'        => $status?->label() ?? 'Ativo',
+            ];
+        }
+
+        return $resultado;
+    }
+
+    private function montarNumeroContrato(int $numero, int $ano): string
+    {
+        if ($numero <= 0 || $ano <= 0) {
+            return '–';
+        }
+
+        return sprintf('%04d/%d', $numero, $ano);
+    }
+
+    private function formatarData(?string $data): string
+    {
+        if (empty($data) || $data === '0000-00-00') {
+            return '–';
+        }
+
+        try {
+            return (new DateTimeImmutable($data))->format('d/m/Y');
+        } catch (\Throwable) {
+            return '–';
+        }
     }
 }

@@ -255,7 +255,7 @@ class Services extends BaseService
 
         return new \App\Services\VerificarContratosService(
             new \App\Models\Publica\VerificadorModel(),
-            new \App\Models\Publica\DadosContratosModel(),
+            new \App\Models\Common\ContratosModel(),
             new \App\Models\Publica\CandidatosModel(),
             new \App\Models\Common\AcademicosModel(),
         );
@@ -314,7 +314,7 @@ class Services extends BaseService
         return new \App\Services\DadosContratadoService(
             new \App\Models\Publica\CandidatosModel(),
             new \App\Models\Publica\SetoresModel(),
-            new \App\Models\Publica\DadosContratosModel(),
+            new \App\Models\Common\ContratosModel(),
             service('contratoRepository', false),
         );
     }
@@ -349,7 +349,7 @@ class Services extends BaseService
         }
 
         return new \App\Repositories\ContratoRepository(
-            new \App\Models\Publica\DadosContratosModel()
+            new \App\Models\Common\ContratosModel()
         );
     }
 
@@ -558,6 +558,8 @@ class Services extends BaseService
             : new \App\Repositories\Admin\ContratoRepository(service('dadosContratosModel'));
     }
 
+
+
     public static function criterioAdicionalGridService(bool $getShared = true)
     {
         return $getShared ? static::getSharedInstance('criterioAdicionalGridService') : new \App\Services\Admin\CriteriosAdicionais\CriterioAdicionalGridService();
@@ -576,6 +578,15 @@ class Services extends BaseService
     public static function setoresModel(bool $getShared = true): \App\Models\Admin\SetoresModel
     {
         return $getShared ? static::getSharedInstance('setoresModel') : new \App\Models\Admin\SetoresModel();
+    }
+
+    public static function adminSetorService(bool $getShared = true): \App\Services\Admin\Setores\SetorService
+    {
+        return $getShared
+            ? static::getSharedInstance('adminSetorService')
+            : new \App\Services\Admin\Setores\SetorService(
+                new \App\Models\Common\SetoresModel()
+            );
     }
 
     public static function vagasModel(bool $getShared = true): \App\Models\Admin\VagasModel
@@ -676,9 +687,9 @@ class Services extends BaseService
         return $getShared ? static::getSharedInstance('classificacaoModel') : new \App\Models\Admin\ClassificacaoModel();
     }
 
-    public static function dadosContratosModel(bool $getShared = true): \App\Models\Admin\DadosContratosModel
+    public static function dadosContratosModel(bool $getShared = true): \App\Models\Common\ContratosModel
     {
-        return $getShared ? static::getSharedInstance('dadosContratosModel') : new \App\Models\Admin\DadosContratosModel();
+        return $getShared ? static::getSharedInstance('dadosContratosModel') : new \App\Models\Common\ContratosModel();
     }
 
     public static function dadosRescisaoModel(bool $getShared = true): \App\Models\Admin\DadosRescisaoModel
@@ -717,13 +728,45 @@ class Services extends BaseService
         return $getShared
             ? static::getSharedInstance('contratoService')
             : new \App\Services\Admin\Contratos\ContratoService(
-                service('contratoRepository'),
-                service('vagasModel'),
+                service('adminContratoRepository'),
                 service('logsService'),
-                service('dadosRescisaoModel'),
-                service('dadosAditivosModel'),
-                service('convocadosModel'),
-                service('verificadorModel')
+                service('convocadosService')
+            );
+    }
+
+    public static function contratoGridService(bool $getShared = true): \App\Services\Admin\Contratos\ContratoGridService
+    {
+        return $getShared
+            ? static::getSharedInstance('contratoGridService')
+            : new \App\Services\Admin\Contratos\ContratoGridService(
+                service('dadosContratosModel', false)
+            );
+    }
+
+    public static function contratosAditivosModel(bool $getShared = true): \App\Models\Common\ContratosAditivosModel
+    {
+        return $getShared
+            ? static::getSharedInstance('contratosAditivosModel')
+            : new \App\Models\Common\ContratosAditivosModel();
+    }
+
+    public static function contratoAditivoRepository(bool $getShared = true): \App\Repositories\Admin\Interfaces\IContratoAditivoRepository
+    {
+        return $getShared
+            ? static::getSharedInstance('contratoAditivoRepository')
+            : new \App\Repositories\Admin\ContratoAditivoRepository(
+                service('contratosAditivosModel')
+            );
+    }
+
+    public static function contratoAditivoService(bool $getShared = true): \App\Services\Admin\Contratos\ContratoAditivoService
+    {
+        return $getShared
+            ? static::getSharedInstance('contratoAditivoService')
+            : new \App\Services\Admin\Contratos\ContratoAditivoService(
+                service('contratoAditivoRepository'),
+                service('adminContratoRepository'),
+                service('logsService')
             );
     }
 

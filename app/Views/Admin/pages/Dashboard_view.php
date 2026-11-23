@@ -84,6 +84,14 @@
                     </div>
 
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
+                        <a href="<?php echo base_url_adm('Contratos') ?>" class="dash-quick-card">
+                            <div class="dash-quick-icon dash-quick-icon--cadastros5"><i class="fas fa-file-contract"></i></div>
+                            <h6>Contratos</h6>
+                            <small>Gerenciar contratos</small>
+                        </a>
+                    </div>
+
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#escolhaConvocacao" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--consultas1"><i class="fas fa-bullhorn"></i></div>
                             <h6>Convocação</h6>

@@ -8,7 +8,7 @@ use App\Models\Admin\AcademicosModel;
 use App\Models\Admin\CandidatosModel;
 use App\Models\Admin\CursosModel;
 use App\Models\Admin\EditaisAbrangenciasModel;
-use App\Models\Admin\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Models\Admin\SegurosModel;
 use App\Models\Admin\EditaisCandidatosModel;
 use App\Models\Admin\VagasModel;
@@ -48,7 +48,7 @@ class RelatoriosFormService{
     }
 
     public function dadosContrato(): array{
-        $contratosModel = new DadosContratosModel();
+        $contratosModel = new ContratosModel();
         $acharTermo = $contratosModel->selectMax('ds_numero_termo')->where('ds_ano_termo', date('Y'))->first();
         $numeroTermo = $acharTermo->ds_numero_termo + 1;
         $segurosModel = new SegurosModel();
@@ -96,7 +96,7 @@ class RelatoriosFormService{
     *REFERENTE A ALTERAÇÕES NO CONTRATO
     ======================================================================*/
     public function prepararFormularioAlteracao(int $idContrato): array{
-        $contratosModel         = new DadosContratosModel();
+        $contratosModel         = new ContratosModel();
         $candidatosModel        = new CandidatosModel();
         $cursosModel            = new CursosModel();
         $auxiliosModel          = new AuxiliosModel();
@@ -167,7 +167,7 @@ class RelatoriosFormService{
         $modelCursos            = new CursosModel();
         $modelSetor             = new SetoresModel();
         $modelAcademicos        = new AcademicosModel();
-        $modelContratos         = new DadosContratosModel();
+        $modelContratos         = new ContratosModel();
         $modelCandidato         = new CandidatosModel();
         $modelMotivosRescisao   = new MotivosRescisaoModel();
         $modelAuxilios          = new AuxiliosModel();

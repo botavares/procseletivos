@@ -8,7 +8,7 @@ use chillerlan\QRCode\{QRCode, QROptions};
 use CodeIgniter\Exceptions\PageNotFoundException;
 use App\Exceptions\Admin\ContratoNaoEncontradoException;
 
-use App\Models\Admin\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Models\Admin\AuxiliosModel;
 use App\Models\Admin\InstituicoesModel;
 use App\Models\Admin\SegurosModel;
@@ -24,7 +24,7 @@ use App\Models\Admin\MotivosRescisaoModel;
 class ContratoDocumentoService
 {
     public function __construct(
-        private DadosContratosModel $contratosModel,
+        private ContratosModel $contratosModel,
         private AuxiliosModel $auxiliosModel,
         private InstituicoesModel $instituicoesModel,
         private SegurosModel $segurosModel,

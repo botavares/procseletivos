@@ -1,5 +1,5 @@
 <?php use App\Enums\Admin\SituacaoProcessosEnum; ?>
-<div class="home-novo">
+<div class="pagina-processos">
 
     <!-- ACONTECENDO AGORA -->
     <div class="home-secao-titulo" style="margin-top:6px">
@@ -18,7 +18,7 @@
                             <b>Inscrições de <?= esc(date('d/m/Y', strtotime($processo->dt_inicio_inscricao))) ?> a <?= esc(date('d/m/Y', strtotime($processo->dt_fim_inscricao))) ?></b>
                         </div>
                     </div>
-                    <span class="home-tag home-tag--aberto"><?= esc(SituacaoProcessosEnum::INSCRICOES_ABERTAS->label()) ?></span>
+                    <span class="processo-status processo-status--aberto"><?= esc(SituacaoProcessosEnum::INSCRICOES_ABERTAS->label()) ?></span>
                 </div>
                 <div class="home-hero__acoes">
                     <a href="<?= base_url("Cadastros") ?>" class="home-btn">Inscrever-se</a>

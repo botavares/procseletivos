@@ -87,6 +87,13 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a href="<?php echo base_url_adm('Setores') ?>" class="nav-link">
+                            <i class="nav-icon fas fa-sitemap"></i>
+                            <p>Setores</p>
+                        </a>
+                    </li>
+
                     <li class="nav-item has-treeview">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-cogs"></i>

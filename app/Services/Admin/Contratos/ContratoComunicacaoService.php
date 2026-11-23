@@ -7,7 +7,7 @@ namespace App\Services\Admin\Contratos;
 
 use App\Services\Admin\Base\TransactionalTrait;
 
-use App\Models\Admin\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Models\Admin\CandidatosModel;
 use App\Models\Admin\SetoresModel;
 use App\Models\Admin\ComunicacoesModel;
@@ -34,7 +34,7 @@ class ContratoComunicacaoService {
     public function comunicarContratoExpirando(int $idContrato, array $dadosComunicacao): bool{
         return $this->transactional(function () use ($idContrato, $dadosComunicacao){
             //Buscar o contatro
-            $contratosModel    = new DadosContratosModel();
+            $contratosModel    = new ContratosModel();
             $contrato = $contratosModel->find($idContrato);
 
             if(!$contrato){

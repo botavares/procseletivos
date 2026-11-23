@@ -52,12 +52,12 @@ interface IContratoRepository
     /**
      * Insere um novo contrato.
      */
-    public function inserir(array $dados): bool;
+    public function inserir(array $dados): bool|int|string;
 
     /**
      * Atualiza um contrato existente.
      */
-    public function atualizar(int $id, array $dados): bool;
+    public function atualizar(int $id, array $dados): bool|int|string;
 
     /**
      * Remove um contrato.

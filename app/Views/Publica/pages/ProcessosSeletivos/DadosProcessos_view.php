@@ -1,9 +1,9 @@
-<div class="home-novo">
+<div class="pagina-processos">
 
 <!------------------------
 Breadcrumb 
 -------------------------->
-<nav aria-label="Breadcrumb" class="home-crumb">
+<nav aria-label="Breadcrumb" class="pagina-crumb">
     <a href="<?= base_url('/') ?>">Início</a> <span>›</span>
     <a href="<?= base_url('Editais') ?>">Editais (Processos Seletivos)</a> <span>›</span>
     <span aria-current="page">PSS <?= esc($secretaria->sigla ?? '') ?> nº <?= esc($processoNum) ?></span>
@@ -14,10 +14,10 @@ Breadcrumb
 Header do processo 
 -------------------------->
 <div class="home-phead">
-    <div class="home-phead__secr"><?= esc($secretaria->nome ?? ($secretaria->sigla ?? 'Secretaria não informada')) ?></div>
-    <div class="home-phead__lin">
+    <div class="pagina-secretaria"><?= esc($secretaria->nome ?? ($secretaria->sigla ?? 'Secretaria não informada')) ?></div>
+    <div class="pagina-processos-numero">
         <h1>Processo Seletivo Simplificado nº <?= esc($processoNum) ?></h1>
-        <span class="home-tag <?= $tagClass ?>"><?= esc($tagLabel) ?></span>
+        <span class="processo-status <?= $tagClass ?>"><?= esc($tagLabel) ?></span>
     </div>
     <div class="home-phead__obj"><?= esc($objetivo) ?></div>
 </div>
@@ -419,7 +419,7 @@ Painéis
                             <td data-r="Lotação"><?= esc($c['lt'] ?? '') ?></td>
                             <td data-r="Vigência"><?= esc($c['vg'] ?? '') ?></td>
                             <td data-r="Situação">
-                                <span class="home-tag home-tag--<?= strtolower($c['sit'] ?? 'vigente') ?>"><?= esc($c['sit'] ?? '') ?></span>
+                                <span class="processo-status processo-status--<?= esc($c['tag'] ?? 'vigente') ?>"><?= esc($c['sit'] ?? '') ?></span>
                             </td>
                         </tr>
                         <?php if (!empty($c['hist'] ?? [])) : ?>

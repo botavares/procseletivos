@@ -1,9 +1,9 @@
-<div class="home-novo">
+<div class="pagina-processos">
 
 <!------------------------
 Breadcrumb
 -------------------------->
-<nav aria-label="Breadcrumb" class="home-crumb">
+<nav aria-label="Breadcrumb" class="pagina-crumb">
     <a href="<?= base_url('/') ?>">Início</a> <span>›</span>
     <span aria-current="page">Editais (Processos Seletivos)</span>
 </nav>

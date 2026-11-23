@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Publica;
 
 use App\Controllers\BaseController;
+use App\Enums\Admin\ContratoStatusEnum;
 use App\Enums\Admin\SituacaoProcessosEnum;
 use App\Enums\TipoCargaHorariaEnum;
 use App\Services\Base\SessaoService;
@@ -84,10 +85,10 @@ class ProcessosSeletivos extends BaseController
         $enum = SituacaoProcessosEnum::tryFrom($situacaoId);
         $tagClass = match ($situacaoId) {
             SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
-            SituacaoProcessosEnum::AGENDADO->value          => 'home-tag--aberto',
+            SituacaoProcessosEnum::AGENDADO->value          => 'processo-status--aberto',
             SituacaoProcessosEnum::RESULTADO_PUBLICADO->value,
-            SituacaoProcessosEnum::VIGENTE->value             => 'home-tag--vigente',
-            default                                            => 'home-tag--encerrado',
+            SituacaoProcessosEnum::VIGENTE->value             => 'processo-status--vigente',
+            default                                            => 'processo-status--encerrado',
         };
         $tagLabel = $enum?->label() ?? 'Encerrado';
 
@@ -173,11 +174,88 @@ class ProcessosSeletivos extends BaseController
             'editaisERetificacoes' => $editaisERetificacoes,
             'resultados'         => $resultados,
             'convocacoes'   => $this->convocacoesService->listarPorProcesso($idProcesso),
-            'contratos'     => [],
+            'contratos'     => $this->montarContratosDoProcesso($idProcesso),
             'dataAtual'     => date('d/m/Y'),
         ];
 
         return view($layout, $parametros);
+    }
+
+    /**
+     * Monta a lista de contratos do processo, com histórico de aditivos e
+     * rescisões, no formato esperado pela view pública.
+     */
+    private function montarContratosDoProcesso(int $idProcesso): array
+    {
+        $contratosModel = service('dadosContratosModel');
+        $aditivosModel  = service('contratosAditivosModel');
+
+        $contratosRaw = $contratosModel->getContratosPorProcesso($idProcesso);
+        if (empty($contratosRaw)) {
+            return [];
+        }
+
+        $contratos = [];
+        foreach ($contratosRaw as $c) {
+            $statusEnum  = ContratoStatusEnum::tryFrom((int) ($c->ds_situacao ?? 0));
+            $statusLabel = $statusEnum?->label() ?? 'Ativo';
+            $tagClass    = $statusEnum === ContratoStatusEnum::RESCINDIDO ? 'encerrado' : 'vigente';
+
+            $inicio    = !empty($c->dt_data_inicio) ? date('d/m/Y', strtotime($c->dt_data_inicio)) : null;
+            $termino   = !empty($c->dt_data_termino) ? date('d/m/Y', strtotime($c->dt_data_termino)) : null;
+            $vigencia  = ($inicio && $termino) ? "{$inicio} a {$termino}" : ($inicio ?? '—');
+
+            $aditivos       = $aditivosModel->buscarPorContrato((int) $c->pk_id_contrato);
+            $aditivoIdx     = 0;
+            $historico      = [];
+
+            // Do mais antigo para o mais recente, para numeração correta dos aditivos
+            foreach (array_reverse($aditivos) as $a) {
+                $tipo        = (int) ($a->nm_tipo ?? 0);
+                $observacao  = trim((string) ($a->ds_observacao ?? ''));
+
+                if ($tipo === 1) {
+                    $aditivoIdx++;
+                    $label = 'Aditivo ' . str_pad((string) $aditivoIdx, 2, '0', STR_PAD_LEFT);
+                    $partes = [];
+                    if (!empty($a->dt_data_inicio) && !empty($a->ds_data_termino)) {
+                        $partes[] = 'vigência de ' . date('d/m/Y', strtotime($a->dt_data_inicio)) . ' a ' . date('d/m/Y', strtotime($a->ds_data_termino));
+                    }
+                    if ($observacao !== '') {
+                        $partes[] = $observacao;
+                    }
+                    $historico[] = [
+                        't' => $label,
+                        'x' => implode(' · ', $partes) ?: '—',
+                    ];
+                } else {
+                    $partes = [];
+                    if (!empty($a->ds_data_termino)) {
+                        $partes[] = 'encerrado em ' . date('d/m/Y', strtotime($a->ds_data_termino));
+                    }
+                    if ($observacao !== '') {
+                        $partes[] = $observacao;
+                    }
+                    $historico[] = [
+                        't' => 'Rescisão',
+                        'x' => implode(' · ', $partes) ?: '—',
+                    ];
+                }
+            }
+
+            $contratos[] = [
+                'n'    => "{$c->nm_numero_contrato}/{$c->nm_ano_contrato}",
+                'nm'   => $c->candidato ?? '',
+                'cg'   => $c->cargo ?? '',
+                'lt'   => $c->setor ?? '',
+                'vg'   => $vigencia,
+                'sit'  => $statusLabel,
+                'tag'  => $tagClass,
+                'hist' => $historico,
+            ];
+        }
+
+        return $contratos;
     }
 
     /**

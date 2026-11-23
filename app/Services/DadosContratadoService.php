@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Models\Publica\CandidatosModel;
 use App\Models\Publica\SetoresModel;
-use App\Models\Publica\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Repositories\Interfaces\IContratoRepository;
 use App\Services\Interfaces\IDadosContratadoService;
 
@@ -15,7 +15,7 @@ class DadosContratadoService implements IDadosContratadoService
     public function __construct(
         private CandidatosModel $candidatosModel,
         private SetoresModel $setoresModel,
-        private DadosContratosModel $dadosContratosModel,
+        private ContratosModel $dadosContratosModel,
         private IContratoRepository $contratoRepository,
     ) {}
 

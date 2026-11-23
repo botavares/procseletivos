@@ -4,7 +4,7 @@ namespace Tests\Admin\Repositories;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use App\Repositories\Admin\ContratoRepository;
-use App\Models\Admin\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 
 /**
  * @internal
@@ -17,7 +17,7 @@ final class ContratoRepositoryTest extends CIUnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->modelMock = $this->createMock(DadosContratosModel::class);
+        $this->modelMock = $this->createMock(ContratosModel::class);
         $this->repository = new ContratoRepository($this->modelMock);
     }
 

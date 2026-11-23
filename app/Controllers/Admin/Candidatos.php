@@ -7,7 +7,7 @@ use App\Enums\SituacaoCandidatosEnum;
 use App\Services\Admin\Candidatos\SituacaoService;
 use App\Models\Common\ProcessosSeletivosModel;
 use App\Models\Admin\CargosModel;
-use App\Models\Admin\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Models\Admin\CandidatosModel;
 use App\Traits\Admin\AtualizarAndamentoTrait;
 use App\Traits\Admin\RegistrarEventoTrait;
@@ -27,7 +27,7 @@ class Candidatos extends BaseController{
         $this->processosSeletivosModel = new \App\Models\Common\ProcessosSeletivosModel();
         $this->cargosModel        = new \App\Models\Admin\CargosModel();
         $this->candidatosModel    = new \App\Models\Admin\CandidatosModel();
-        $this->dadosContratosModel = new \App\Models\Admin\DadosContratosModel();
+        $this->dadosContratosModel = new \App\Models\Common\ContratosModel();
     }
 
     public function index($idProcesso = null, $idCargo = null, $camada1 = 'pages', $camada2 = 'candidatos', $page = 'Candidatos'){

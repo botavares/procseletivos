@@ -14,16 +14,27 @@ class SetoresModel extends Model
     protected $returnType = 'object';
     protected $useTimestamps = false;
     protected $useSoftDeletes = false;
+
     protected $allowedFields = [
-        'ds_nome_setor',
-        'ds_status',
         'fk_id_secretaria',
+        'ds_nome_setor',
+        'ds_rua',
+        'ds_numero',
+        'ds_complemento',
+        'ds_bairro',
         'ds_telefone',
+        'ds_email',
+        'ds_texto_atendimento',
+        
+        
     ];
 
     protected $validationRules = [
         'ds_nome_setor' => 'required|string',
-        'ds_status' => 'required|integer',
+        'ds_rua' => 'required|string',
+        'ds_numero' => 'required|string',
+        'ds_bairro' => 'required|string',
+        'ds_email' => 'required|string',
         'fk_id_secretaria' => 'required|integer',
         'ds_telefone' => 'required|string',
     ];

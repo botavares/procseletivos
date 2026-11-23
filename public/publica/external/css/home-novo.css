@@ -2,7 +2,7 @@
    Home Novo - Adaptado do prototipo ao Design System Gov.BR
    ================================================================ */
 
-.home-novo {
+.pagina-processos {
   --home-azul: #1351B4;
   --home-navy: #0C326F;
   --home-vermelho: #E52207;
@@ -34,7 +34,7 @@
   padding-bottom: 40px;
 }
 
-.home-novo * { box-sizing: border-box; margin: 0; padding: 0; }
+.pagina-processos * { box-sizing: border-box; margin: 0; padding: 0; }
 
 /* ---- titulos de secao ---- */
 .home-secao-titulo {
@@ -57,7 +57,7 @@
 }
 
 /* ---- tags de status ---- */
-.home-tag {
+.processo-status {
   display: inline-block;
   font-size: 11px;
   font-weight: 600;
@@ -68,22 +68,22 @@
   text-transform: uppercase;
   letter-spacing: .3px;
 }
-.home-tag--aberto {
+.processo-status--aberto {
   background: var(--home-ok-bg);
   color: var(--home-ok-bd);
   border-color: var(--home-ok-bd);
 }
-.home-tag--vigente {
+.processo-status--vigente {
   background: var(--home-az-bg);
   color: var(--home-az-tx);
   border-color: var(--home-az-bd);
 }
-.home-tag--encerrado {
+.processo-status--encerrado {
   background: var(--home-nt-bg);
   color: var(--home-nt-tx);
   border-color: var(--home-nt-bd);
 }
-.home-tag--resgatado {
+.processo-status--resgatado {
   background: var(--home-lr-bg);
   color: var(--home-lr-tx);
   border-color: var(--home-lr-bd);
@@ -305,15 +305,15 @@
    ================================================================ */
 
 /* Breadcrumb */
-.home-crumb { font-size: 11.5px; color: var(--home-sec); margin-bottom: 14px; }
-.home-crumb a { color: var(--home-azul); text-decoration: none; }
-.home-crumb a:hover { text-decoration: underline; }
+.pagina-crumb { font-size: 11.5px; color: var(--home-sec); margin-bottom: 14px; }
+.pagina-crumb a { color: var(--home-azul); text-decoration: none; }
+.pagina-crumb a:hover { text-decoration: underline; }
 
 /* Header do processo */
 .home-phead { margin-bottom: 16px; }
-.home-phead__secr { font-size: 11.5px; color: var(--home-sec); letter-spacing: .3px; margin-bottom: 2px; text-transform: uppercase; }
-.home-phead__lin { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-.home-phead__lin h1 { font-size: 25px; color: var(--home-navy); font-weight: 600; line-height: 1.2; }
+.pagina-secretaria { font-size: 11.5px; color: var(--home-sec); letter-spacing: .3px; margin-bottom: 2px; text-transform: uppercase; }
+.pagina-processos-numero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.pagina-processos-numero h1 { font-size: 25px; color: var(--home-navy); font-weight: 600; line-height: 1.2; }
 .home-phead__obj { font-size: 13px; color: var(--home-texto2); margin-top: 6px; line-height: 1.5; }
 
 /* Faixa de destaque */
@@ -487,7 +487,7 @@
     width: 100%;
   }
   
-  .home-novo {
+  .pagina-processos {
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
@@ -500,7 +500,7 @@
     min-width: 0;
   }
   
-  .home-novo * {
+  .pagina-processos * {
     max-width: 100%;
     word-wrap: break-word;
     overflow-wrap: anywhere;
@@ -508,49 +508,49 @@
   }
   
   /* Garantir que elementos flex não extrapolem */
-  .home-novo .home-phead,
-  .home-novo .home-faixa,
-  .home-novo .home-abas,
-  .home-novo .datas-processos,
-  .home-novo .home-prazos,
-  .home-novo .home-box,
-  .home-novo .home-doc,
-  .home-novo .home-conv__top,
-  .home-novo .home-tbl-sc {
+  .pagina-processos .home-phead,
+  .pagina-processos .home-faixa,
+  .pagina-processos .home-abas,
+  .pagina-processos .datas-processos,
+  .pagina-processos .home-prazos,
+  .pagina-processos .home-box,
+  .pagina-processos .home-doc,
+  .pagina-processos .home-conv__top,
+  .pagina-processos .home-tbl-sc {
     max-width: 100%;
     box-sizing: border-box;
     min-width: 0;
   }
   
   /* Forçar quebra em textos longos */
-  .home-novo a,
-  .home-novo span,
-  .home-novo b,
-  .home-novo strong,
-  .home-novo td,
-  .home-novo th,
-  .home-novo div {
+  .pagina-processos a,
+  .pagina-processos span,
+  .pagina-processos b,
+  .pagina-processos strong,
+  .pagina-processos td,
+  .pagina-processos th,
+  .pagina-processos div {
     word-break: break-word;
     overflow-wrap: anywhere;
   }
   
   /* Permitir que elementos flex encolham */
-  .home-novo .home-phead__lin,
-  .home-novo .home-doc,
-  .home-novo .home-conv__top,
-  .home-novo .home-faixa {
+  .pagina-processos .pagina-processos-numero,
+  .pagina-processos .home-doc,
+  .pagina-processos .home-conv__top,
+  .pagina-processos .home-faixa {
     min-width: 0;
   }
   
-  .home-crumb {
+  .pagina-crumb {
     font-size: 10.5px;
     line-height: 1.5;
     word-break: break-word;
     overflow-wrap: anywhere;
   }
   
-  .home-phead__lin { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .home-phead__lin h1 { 
+  .pagina-processos-numero { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pagina-processos-numero h1 { 
     font-size: 18px; 
     line-height: 1.3; 
     word-break: break-word;

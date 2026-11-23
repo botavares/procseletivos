@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use App\Enums\ContratoStatusEnum;
+use App\Enums\Admin\ContratoStatusEnum;
 use App\Repositories\Interfaces\IContratoRepository;
-use App\Models\Publica\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 
 class ContratoRepository implements IContratoRepository
 {
-    protected DadosContratosModel $model;
+    protected ContratosModel $model;
 
-    public function __construct(DadosContratosModel $model)
+    public function __construct(ContratosModel $model)
     {
         $this->model = $model;
     }

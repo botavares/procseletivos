@@ -192,7 +192,8 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin'], function($routes
     $routes->get('Vagas/formularioAlteracao/(:num)', 'Vagas::formularioAlteracao/$1', ['as'=>'Vagas.formularioAlteracao']);
     $routes->post('Vagas/deletar', 'Vagas::deletar');
     $routes->post('Vagas/getSetoresByCargo', 'Vagas::getSetoresByCargo');
-    $routes->get('Contratos', 'Contratos::index');
+    $routes->get('Contratos', 'Contratos::index', ['as'=>'Contratos']);
+    $routes->get('Contratos/convocados', 'Contratos::convocados', ['as'=>'Contratos.convocados']);
     $routes->get('Contratos/formularioCadastro', 'Contratos::formularioCadastro', ['as'=>'Contratos.formularioCadastro']);
     $routes->get('Contratos/formContratar/(:num)', 'Contratos::formContratar/$1', ['as'=>'Contratos.formContratar']);
     $routes->post('Contratos/registrar', 'Contratos::registrar');
@@ -209,6 +210,7 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin'], function($routes
     $routes->get('Contratos/verificarStatusCandidato/(:num)', 'Contratos::verificarStatusCandidato/$1', ['as'=>'Contratos.verificarStatusCandidato']);
     $routes->get('Contratos/formAditivoRescindir/(:num)', 'Contratos::formAditivoRescindir/$1', ['as'=>'Contratos.formAditivoRescindir']);
     $routes->post('Contratos/aditivarRescindir', 'Contratos::aditivarRescindir');
+    $routes->get('Contratos/atualizarVencidos', 'Contratos::atualizarVencidos', ['as'=>'Contratos.atualizarVencidos']);
     $routes->post('Contratos/deletar', 'Contratos::deletar');
     $routes->get('Ferias', 'Ferias::index');
     $routes->get('Ferias/formularioCadastro/(:num)', 'Ferias::formularioCadastro/$1', ['as'=>'Ferias.formularioCadastro']);
@@ -225,7 +227,7 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin'], function($routes
     $routes->post('Seguros/registrar', 'Seguros::registrar');
     $routes->get('Seguros/formularioAlteracao/(:num)', 'Seguros::formularioAlteracao/$1', ['as'=>'Seguros.formularioAlteracao']);
     $routes->post('Seguros/deletar', 'Seguros::deletar');
-    $routes->get('Setores', 'Setores::index');
+    $routes->get('Setores', 'Setores::index', ['as'=>'Setores']);
     $routes->get('Setores/formularioCadastro', 'Setores::formularioCadastro', ['as'=>'Setores.formularioCadastro']);
     $routes->get('Setores/formularioAlteracao/(:num)', 'Setores::formularioAlteracao/$1', ['as'=>'Setores.formularioAlteracao']);
     $routes->post('Setores/registrar', 'Setores::registrar');

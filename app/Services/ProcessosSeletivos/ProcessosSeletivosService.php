@@ -605,10 +605,10 @@ class ProcessosSeletivosService implements IProcessosSeletivos
     {
         return match ($situacaoId) {
             SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
-            SituacaoProcessosEnum::AGENDADO->value => 'home-tag--aberto',
-            SituacaoProcessosEnum::VIGENTE->value => 'home-tag--vigente',
-            SituacaoProcessosEnum::ENCERRADO->value => 'home-tag--encerrado',
-            default => 'home-tag--encerrado',
+            SituacaoProcessosEnum::AGENDADO->value => 'processo-status--aberto',
+            SituacaoProcessosEnum::VIGENTE->value => 'processo-status--vigente',
+            SituacaoProcessosEnum::ENCERRADO->value => 'processo-status--encerrado',
+            default => 'processo-status--encerrado',
         };
     }
 

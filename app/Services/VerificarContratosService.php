@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Models\Publica\VerificadorModel;
 use App\Models\Publica\EditaisCandidatosModel;
-use App\Models\Publica\DadosContratosModel;
+use App\Models\Common\ContratosModel;
 use App\Models\Publica\CandidatosModel;
 use App\Models\Common\AcademicosModel;
 use App\Services\Interfaces\IVerificarContratosService;
@@ -15,7 +15,7 @@ class VerificarContratosService implements IVerificarContratosService
 {
     public function __construct(
         private VerificadorModel $verificadorModel,
-        private DadosContratosModel $dadosContratoModel,
+        private ContratosModel $dadosContratoModel,
         private CandidatosModel $candidatosModel,
         private AcademicosModel $academicosModel,
     ) {}
