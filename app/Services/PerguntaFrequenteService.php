@@ -14,11 +14,22 @@ class PerguntaFrequenteService
 
     public function listarTodas(): array
     {
-        return $this-\u003eperguntasFrequentesModel-\u003efindAll();
+        return $this->perguntasFrequentesModel
+            ->orderBy('nm_tipo_pergunta', 'ASC')
+            ->orderBy('pk_id_pergunta', 'ASC')
+            ->findAll();
     }
 
-    public function buscarPorId(int $id): ?object
+    public function listarTipos(): array
     {
-        return $this-\u003eperguntasFrequentesModel-\u003ewhere('pk_id_pergunta', $id)-\u003efirst();
+        $tipos = [];
+        foreach (\App\Enums\TipoPerguntasEnum::cases() as $caso) {
+            $tipos[] = [
+                'value' => $caso->value,
+                'label' => $caso->label(),
+            ];
+        }
+
+        return $tipos;
     }
 }

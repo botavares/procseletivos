@@ -1,6 +1,6 @@
 <?php if (!empty($editais)) : ?>
     <?php foreach ($editais as $edital) : ?>
-        <div class="home-edital">
+        <div class="home-edital" data-edital-id="<?= esc($edital['id']) ?>">
             <div class="home-edital__top">
                 <div>
                     <div class="home-edital__sec">

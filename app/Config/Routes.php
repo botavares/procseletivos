@@ -57,7 +57,6 @@ $routes->get('/ProcessosSeletivos/autenticarEdital/(:any)', 'ProcessosSeletivos:
 
 // Perguntas Frequentes
 $routes->get('/PerguntasFrequentes', 'PerguntasFrequentes::index');
-$routes->get('/PerguntasFrequentes/buscarRespostas', 'PerguntasFrequentes::buscarRespostas');
 
 // Transparência
 $routes->get('/transparencia', 'Transparencia::index');

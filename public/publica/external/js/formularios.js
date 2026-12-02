@@ -108,42 +108,6 @@ $(document).ready(function($){
             window.location.href = link;
         }
     });
- /*=======================================================================================
-    PERGUNTAS E RESPOSTAS - Exibe a linha de tabela com as respostas ao clicar no botão
-    ========================================================================================*/
-    $('#tabela-perguntas tbody').on('click', 'tr.toggle-detalhes', function () {
-        var tr = $(this).closest('tr');
-        var table = $('#tabela-perguntas').DataTable();
-        var row = table.row( tr );
-        var id = $(this).attr('data-id');
-            if(row.child.isShown()){
-                // Linha de detalhes já está visível, então fecha-as linhas de detalhes
-                row.child.hide();
-                
-                $('button#'+id).html('<i class="fas fa-chevron-down font-blue"></i>'); 
-            } else {
-                // Linha de detalhes ainda não está visível, então expandir
-                row.child.show();
-                $('button#'+id).html('<i class="fas fa-chevron-up  font-blue"></i>');
-
-                
-                
-                $.ajax({
-                    url: path+'/PerguntasFrequentes/buscarRespostas',
-                    method: 'GET',
-                    data: {q: id},                  // Enviar o ID como parâmetro
-                    success: function(resultado) {
-                        row.child('<td class="paragrafo" style="font-size:18px; color:blue; border:0;">' + resultado.ds_resposta + '</td>').show();
-                    },
-
-                    error: function() {
-                        alert('Erro ao carregar as respostas.');
-                    }
-                });
-
-            }
-    });
-    
     /*===========================================================================
         EVITANDO QUE AO CLICAR NO ICONE '+' OU '-', A PÁGINA ROLE PARA O RODAPÉ instrucao_view.php
     ===========================================================================*/
@@ -300,7 +264,7 @@ function isLeapYear(year) {
 
 
 
-	$('.data-final').on('blur', function(){
+    $('.data-final').on('blur', function(){
 			var dataInicial = $(".data-inicio").val();
 			var idInicio = $(".data-inicio").attr('id');
 			var splitInicial = dataInicial.split('/');
@@ -320,8 +284,53 @@ function isLeapYear(year) {
 				$(".btnRelatorio").prop('disabled',false)
 			}
 		});
+
+    /*=======================================================================================
+        FILTRO DE PERGUNTAS FREQUENTES POR TEMA (FAQ)
+    ========================================================================================*/
+    (function filtrarFaq() {
+        var $bloco = $('.faq-bloco');
+        if (!$bloco.length) return;
+
+        var $botoes = $bloco.find('[data-faq-tipo]');
+        var $grupos = $bloco.find('[data-faq-grupo]');
+        var $itens  = $bloco.find('.faq-item');
+
+        function ativarTipo(tipo) {
+            $botoes.each(function () {
+                var $btn = $(this);
+                var ativo = ($btn.data('faq-tipo') === tipo);
+                $btn.toggleClass('active', ativo);
+                $btn.attr('aria-pressed', ativo ? 'true' : 'false');
+            });
+
+            if (tipo === 'todos') {
+                $grupos.show();
+                $grupos.prev('.faq-grupo-titulo').show();
+                $itens.show();
+                return;
+            }
+
+            $grupos.each(function () {
+                var $grupo = $(this);
+                var $titulo = $grupo.prev('.faq-grupo-titulo');
+                if ($grupo.data('faq-grupo') === tipo) {
+                    $grupo.show();
+                    $titulo.show();
+                    $grupo.find('.faq-item').show();
+                } else {
+                    $grupo.hide();
+                    $titulo.hide();
+                }
+            });
+        }
+
+        $botoes.on('click', function () {
+            ativarTipo($(this).data('faq-tipo'));
+        });
+    })();
         
-	});
+});
 
     
 

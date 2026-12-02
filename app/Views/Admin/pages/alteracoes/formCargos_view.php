@@ -67,14 +67,37 @@ use App\Enums\Admin\Escolaridades\EnumEscolaridades;
                                     </div>
 
                                     <div class="form-group col-md-3">
-                                        <label>Carga Horária Semanal *</label>
-                                        <input type="text"
+                                        <label for="nm_carga_horaria">Carga Horária *</label>
+                                        <input type="number"
+                                               id="nm_carga_horaria"
                                                class="form-control"
-                                               name="ds_carga_horaria"
-                                               value="<?= set_value('ds_carga_horaria', $dados->ds_carga_horaria ?? '') ?>"
+                                               name="nm_carga_horaria"
+                                               min="1"
+                                               step="1"
+                                               value="<?= set_value('nm_carga_horaria', $dados->nm_carga_horaria ?? '') ?>"
                                                required>
                                     </div>
 
+                                    <div class="form-group col-md-3">
+                                        <label for="nm_tipo_carga_horaria">Tipo de Carga Horária *</label>
+                                        <select id="nm_tipo_carga_horaria"
+                                                class="form-control"
+                                                name="nm_tipo_carga_horaria"
+                                                required>
+                                            <option value="">Selecione</option>
+                                            <option value="1"
+                                                <?= set_value('nm_tipo_carga_horaria', $dados->nm_tipo_carga_horaria ?? '') == '1' ? 'selected' : '' ?>>
+                                                SEMANAIS
+                                            </option>
+                                            <option value="2"
+                                                <?= set_value('nm_tipo_carga_horaria', $dados->nm_tipo_carga_horaria ?? '') == '2' ? 'selected' : '' ?>>
+                                                MENSAIS
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
                                     <div class="form-group col-md-3">
                                         <label>Nível de Escolaridade *</label>
                                         <select class="form-control" name="ds_nivel" required>

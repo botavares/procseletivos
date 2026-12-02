@@ -15,12 +15,14 @@ class PerguntasFrequentesModel extends Model
     protected $useTimestamps = false;
     protected $useSoftDeletes = false;
     protected $allowedFields = [
+        'nm_tipo_pergunta',
         'ds_pergunta',
         'ds_resposta',
     ];
 
     protected $validationRules = [
-        'ds_pergunta' => 'required|string',
-        'ds_resposta' => 'required|string',
+        'nm_tipo_pergunta' => 'required|in_list[1,2,3,4,5]',
+        'ds_pergunta'      => 'required|string',
+        'ds_resposta'      => 'required|string',
     ];
 }

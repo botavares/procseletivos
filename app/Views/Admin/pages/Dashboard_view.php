@@ -44,6 +44,7 @@
                 </div>
 
                 <div class="row mb-3">
+                    <!--
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="<?php echo base_url_adm('Cargos') ?>" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros1"><i class="fas fa-user"></i></div>
@@ -51,6 +52,7 @@
                             <small>Gerenciar cargos</small>
                         </a>
                     </div>
+                    -->
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros2"><i class="fas fa-bullhorn"></i></div>
@@ -68,14 +70,6 @@
                     </div>
 
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
-                        <a href="#" data-toggle="modal" data-target="#escolhaClassificacoes" class="dash-quick-card">
-                            <div class="dash-quick-icon dash-quick-icon--consultas3"><i class="fas fa-trophy"></i></div>
-                            <h6>Classificação</h6>
-                            <small>Consultar classificações</small>
-                        </a>
-                    </div>
-
-                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#disparoClassificacao" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros4"><i class="fas fa-play-circle"></i></div>
                             <h6>Disparar Classificação</h6>
@@ -84,10 +78,18 @@
                     </div>
 
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
-                        <a href="<?php echo base_url_adm('Contratos') ?>" class="dash-quick-card">
-                            <div class="dash-quick-icon dash-quick-icon--cadastros5"><i class="fas fa-file-contract"></i></div>
-                            <h6>Contratos</h6>
-                            <small>Gerenciar contratos</small>
+                        <a href="#" data-toggle="modal" data-target="#escolhaClassificacoes" class="dash-quick-card">
+                            <div class="dash-quick-icon dash-quick-icon--consultas3"><i class="fas fa-trophy"></i></div>
+                            <h6>Classificação</h6>
+                            <small>Consultar classificações</small>
+                        </a>
+                    </div>
+
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
+                        <a href="#" data-toggle="modal" data-target="#escolhaRecursos" class="dash-quick-card">
+                            <div class="dash-quick-icon dash-quick-icon--consultas2"><i class="fas fa-gavel"></i></div>
+                            <h6>Recursos</h6>
+                            <small>Aplicar recursos</small>
                         </a>
                     </div>
 
@@ -100,10 +102,10 @@
                     </div>
 
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
-                        <a href="#" data-toggle="modal" data-target="#escolhaRecursos" class="dash-quick-card">
-                            <div class="dash-quick-icon dash-quick-icon--consultas2"><i class="fas fa-gavel"></i></div>
-                            <h6>Recursos</h6>
-                            <small>Aplicar recursos</small>
+                        <a href="<?php echo base_url_adm('Contratos') ?>" class="dash-quick-card">
+                            <div class="dash-quick-icon dash-quick-icon--cadastros5"><i class="fas fa-file-contract"></i></div>
+                            <h6>Contratos</h6>
+                            <small>Gerenciar contratos</small>
                         </a>
                     </div>
 

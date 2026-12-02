@@ -33,35 +33,19 @@ class PerguntasFrequentes extends BaseController
 
         $layout = checklogged() ? 'Publica/layoutLogado' : 'Publica/layoutSimples';
 
-        $titulosTabela = [
-            'Pergunta',
-        ];
-
         $perguntas = $this->perguntaFrequenteService->listarTodas();
+        $tipos     = $this->perguntaFrequenteService->listarTipos();
 
         $parametros = [
-            'camada1'       => $camada1,
-            'camada2'       => $camada2,
-            'pagina'        => $page,
-            'dados'         => $perguntas,
-            'titulo'        => ucfirst('Perguntas Frequentes'),
-            'titulosTabela' => $titulosTabela,
-            'dataAtual'     => date('d/m/Y'),
+            'camada1'  => $camada1,
+            'camada2'  => $camada2,
+            'pagina'   => $page,
+            'dados'    => $perguntas,
+            'tipos'    => $tipos,
+            'tipoAtual'=> 'todos',
+            'titulo'   => ucfirst('Perguntas Frequentes'),
         ];
 
         return view($layout, array_merge($parametros, $this->breadcrumbs));
-    }
-
-    public function buscarRespostas()
-    {
-        $busca = $this->request->getGet('q');
-
-        if ($busca === null) {
-            return $this->response->setJSON(null);
-        }
-
-        $dataBusca = $this->perguntaFrequenteService->buscarPorId((int) $busca);
-
-        return $this->response->setJSON($dataBusca);
     }
 }

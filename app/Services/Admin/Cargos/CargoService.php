@@ -1,52 +1,64 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Admin\Cargos;
 
+use App\DTOs\Admin\CargosDTO;
+use App\Repositories\Admin\Interfaces\ICargosRepository;
 use App\Services\Admin\Base\TransactionalTrait;
 
-use App\Models\Admin\CargosModel;
-
-class CargoService 
+class CargoService
 {
-
     use TransactionalTrait;
 
-    public function __construct()
-    {
+    public function __construct(
+        private ICargosRepository $repository,
+        ?\Config\Database $db = null
+    ) {
         $this->db = $db ?? \Config\Database::connect();
     }
 
-    public function salvar(array $data): int
+    /**
+     * Salva um novo cargo.
+     *
+     * @throws \RuntimeException
+     */
+    public function salvar(CargosDTO $dto): int
     {
-        $model = new CargosModel();
-
-        if (! $model->save($data)) {
-            $errors = $model->errors();
-            $messages = [];
-            foreach ($errors as $field => $msg) {
-                $messages[] = $field . ': ' . $msg;
+        $id = $this->transactional(function () use ($dto) {
+            if (! $this->repository->salvar($dto)) {
+                $erros = $this->repository->obterErros();
+                $mensagens = [];
+                foreach ($erros as $campo => $msg) {
+                    $mensagens[] = $campo . ': ' . $msg;
+                }
+                $textoErro = empty($mensagens)
+                    ? 'Erro desconhecido ao salvar cargo.'
+                    : implode('; ', $mensagens);
+                throw new \RuntimeException('Erro ao salvar Cargo: ' . $textoErro);
             }
-            $errorText = empty($messages) 
-                ? 'Erro desconhecido ao salvar cargo.' 
-                : implode('; ', $messages);
-            throw new \RuntimeException('Erro ao salvar Cargo: ' . $errorText);
-        }
 
-        $id = $data['pk_id_cargo'] ?? $model->getInsertID();
+            $id = $this->repository->obterUltimoId();
+            if (empty($id)) {
+                throw new \RuntimeException('ID do Cargo não foi gerado');
+            }
 
-        if (empty($id)) {
-            throw new \RuntimeException('ID do Cargo não foi gerado');
-        }
+            return $id;
+        });
 
         return (int) $id;
     }
 
-    public function atualizar(int $id, array $data): void
+    /**
+     * Atualiza um cargo existente.
+     *
+     * @throws \RuntimeException
+     */
+    public function atualizar(int $id, CargosDTO $dto): void
     {
-        $this->transactional(function () use ($id, $data) {
-            $model = new CargosModel();
-
-            if (! $model->update($id, $data)) {
+        $this->transactional(function () use ($id, $dto) {
+            if (! $this->repository->atualizar($id, $dto)) {
                 throw new \RuntimeException('Erro ao atualizar cargo');
             }
 
@@ -54,30 +66,65 @@ class CargoService
         });
     }
 
+    /**
+     * Remove um cargo.
+     *
+     * @throws \RuntimeException
+     */
     public function deletar(int $id): void
     {
         $this->transactional(function () use ($id) {
-            $model = new CargosModel();
-            if (! $model->delete($id)) {
+            if (! $this->repository->deletar($id)) {
                 throw new \RuntimeException('Erro ao excluir o Cargo');
             }
         });
     }
 
-    public function listarCargoPorId(int $id): ?object
+    /**
+     * Busca cargo por ID.
+     */
+    public function buscarPorId(int $id): ?object
     {
-        $model = new CargosModel();
-        return $model->find($id);
+        return $this->repository->buscarPorId($id);
     }
 
     /**
-     * @deprecated Use listarCargoPorId()
+     * Lista todos os cargos.
+     *
+     * @return array<object>
+     */
+    public function listarTodos(): array
+    {
+        return $this->repository->listarTodos();
+    }
+
+    /**
+     * Lista cargos por secretaria.
+     *
+     * @return array<object>
+     */
+    public function listarPorSecretaria(int $secretariaId): array
+    {
+        return $this->repository->buscarPorSecretaria($secretariaId);
+    }
+
+    /**
+     * @deprecated Use buscarPorId()
+     */
+    public function listarCargoPorId(int $id): ?object
+    {
+        return $this->buscarPorId($id);
+    }
+
+    /**
+     * @deprecated Use buscarPorId()
      */
     public function listarCargosId($idCargo = null)
     {
         if ($idCargo !== null) {
-            return $this->listarCargoPorId((int) $idCargo);
+            return $this->buscarPorId((int) $idCargo);
         }
+
         return null;
     }
 }

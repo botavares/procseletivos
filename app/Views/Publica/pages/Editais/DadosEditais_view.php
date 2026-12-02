@@ -63,68 +63,61 @@ Filtros
     </div>
 </div>
 
-<!------------------------
-Lista de editais (atualizada via AJAX)
--------------------------->
-<div id="lista-editais-container">
-    <?= view('Publica/pages/Editais/_listaEditais_view', ['editais' => $editais]) ?>
-</div>
+    <!------------------------
+    Lista de editais (atualizada via AJAX)
+    -------------------------->
+    <div id="lista-editais-container" style="overflow-anchor:none; min-height:120px;">
+        <?= view('Publica/pages/Editais/_listaEditais_view', ['editais' => $editais]) ?>
+    </div>
 
-<script>
-/* Atualiza a lista de editais via AJAX sem recarregar a página nem alterar a URL */
-document.addEventListener('DOMContentLoaded', function () {
-    var filtros   = document.getElementById('form-filtros-editais');
-    var container = document.getElementById('lista-editais-container');
+    <script>
+    /* Atualiza a lista de editais via AJAX sem recarregar a página nem alterar a URL */
+    document.addEventListener('DOMContentLoaded', function () {
+        var filtros   = document.getElementById('form-filtros-editais');
+        var container = document.getElementById('lista-editais-container');
 
-    if (!filtros) { console.error('Editais: container de filtros não encontrado'); return; }
-    if (!container) { console.error('Editais: container de lista não encontrado'); return; }
+        if (!filtros) { console.error('Editais: container de filtros não encontrado'); return; }
+        if (!container) { console.error('Editais: container de lista não encontrado'); return; }
 
-    function carregarEditais() {
-        var situacao   = document.getElementById('filtro-situacao').value;
-        var secretaria = document.getElementById('filtro-secretaria').value;
-        var cargo      = document.getElementById('filtro-cargo').value;
+        function carregarEditais() {
+            var situacao   = document.getElementById('filtro-situacao').value;
+            var secretaria = document.getElementById('filtro-secretaria').value;
+            var cargo      = document.getElementById('filtro-cargo').value;
 
-        var params = new URLSearchParams();
-        params.append('situacao', situacao);
-        params.append('secretaria', secretaria);
-        params.append('cargo', cargo);
+            var params = new URLSearchParams();
+            params.append('situacao', situacao);
+            params.append('secretaria', secretaria);
+            params.append('cargo', cargo);
 
-        var url = '<?= base_url('Editais/filtrar') ?>?' + params.toString();
-        console.log('Editais: carregando', url);
+            var url = '<?= base_url('Editais/filtrar') ?>?' + params.toString();
 
-        container.innerHTML = '<div class="home-vazio">Carregando...</div>';
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Erro ao buscar editais: ' + response.status);
+                return response.text();
+            })
+            .then(function (html) {
+                container.innerHTML = html;
+            })
+            .catch(function (error) {
+                container.innerHTML = '<div class="home-vazio" style="color:#A00000">Não foi possível carregar os editais. Tente novamente.</div>';
+                console.error('Editais: erro no fetch', error);
+            });
+        }
 
-        fetch(url, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
-        .then(function (response) {
-            console.log('Editais: resposta HTTP', response.status);
-            if (!response.ok) throw new Error('Erro ao buscar editais: ' + response.status);
-            return response.text();
-        })
-        .then(function (html) {
-            console.log('Editais: HTML recebido');
-            container.innerHTML = html;
-        })
-        .catch(function (error) {
-            container.innerHTML = '<div class="home-vazio" style="color:#A00000">Não foi possível carregar os editais. Tente novamente.</div>';
-            console.error('Editais: erro no fetch', error);
-        });
-    }
+        var selects = filtros.querySelectorAll('select');
 
-    var selects = filtros.querySelectorAll('select');
-    console.log('Editais: selects encontrados', selects.length);
-
-    selects.forEach(function (select) {
-        select.addEventListener('change', function () {
-            console.log('Editais: change em', select.id, 'valor', select.value);
-            carregarEditais();
+        selects.forEach(function (select) {
+            select.addEventListener('change', function () {
+                carregarEditais();
+            });
         });
     });
-});
-</script>
+    </script>
 
-</div>
+    </div>

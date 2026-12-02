@@ -9,12 +9,15 @@ class CargosModel extends Model{
     protected $primaryKey = 'pk_id_cargo';
     protected $useAutoIncrement = true;
     protected $allowedFields = [
-       'fk_id_secretaria','ds_nome_cargo','ds_carga_horaria','ds_nivel'
+       'fk_id_secretaria','ds_nome_cargo','nm_carga_horaria','nm_tipo_carga_horaria','ds_nivel'
     ];
 
     protected $validationRules = [
         'ds_nome_cargo'    => 'required',
         'fk_id_secretaria' => 'required|integer',
+        'nm_carga_horaria' => 'required',
+        'nm_tipo_carga_horaria' => 'required',
+        'ds_nivel' => 'required',
     ];
 
     protected $validationMessages = [
@@ -24,6 +27,15 @@ class CargosModel extends Model{
         'fk_id_secretaria' => [
             'required' => 'A secretaria do usuário não está definida na sessão. Faça login novamente.',
             'integer'  => 'O ID da secretaria deve ser um número inteiro.',
+        ],
+        'nm_carga_horaria' => [
+            'required' => 'A carga horária é obrigatória.',
+        ],
+        'nm_tipo_carga_horaria' => [
+            'required' => 'O tipo de carga horária é obrigatório.',
+        ],
+        'ds_nivel' => [
+            'required' => 'O nível de escolaridade é obrigatório.',
         ],
     ];
 

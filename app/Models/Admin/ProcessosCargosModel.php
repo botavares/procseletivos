@@ -99,7 +99,7 @@ class ProcessosCargosModel extends Model
     public function buscarPorProcesso(int $processoId): array
     {
         return $this->db->table('tb_processos_cargos')
-            ->select('tb_processos_cargos.*, tb_cargos.ds_nome_cargo')
+            ->select('tb_processos_cargos.*, tb_cargos.ds_nome_cargo, tb_cargos.nm_carga_horaria, tb_cargos.nm_tipo_carga_horaria')
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo')
             ->where('tb_processos_cargos.fk_id_processo', $processoId)
             ->orderBy('tb_cargos.ds_nome_cargo', 'ASC')

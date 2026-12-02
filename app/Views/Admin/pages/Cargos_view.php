@@ -59,7 +59,15 @@
 									<?php foreach ($cargos as $valueCargos): ?>
 										<tr>
 											<td><?php echo esc($valueCargos->ds_nome_cargo) ?></td>
-											<td class="text-center"><?php echo esc($valueCargos->ds_carga_horaria) ?></td>
+											<td class="text-center">
+												<?php
+												echo esc(
+													($valueCargos->nm_carga_horaria ?? '')
+													. 'h '
+													. (($valueCargos->nm_tipo_carga_horaria ?? '') == '1' ? 'semanais' : 'mensais')
+												);
+												?>
+											</td>
 											<td class="text-center">
 												<a class="btn btn-outline-primary btn-sm" href="<?php echo base_url_adm('/CargosExperiencias/formularioCargosExperiencia/' . $valueCargos->pk_id_cargo) ?>">
 													<i class="fas fa-briefcase"></i> Experiências

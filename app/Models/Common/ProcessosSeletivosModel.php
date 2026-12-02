@@ -111,7 +111,7 @@ class ProcessosSeletivosModel extends Model
     {
         $builder = $this->db->table('tb_processos_cargos')
             ->select('tb_cargos.pk_id_cargo, tb_cargos.ds_nome_cargo, tb_cargos.fk_id_secretaria, tb_processos_cargos.nm_vagas, tb_processos_cargos.nm_vagas_pcd,tb_processos_cargos.nm_remuneracao,
-            tb_processos_cargos.nm_carga_horaria,tb_processos_cargos.nm_tipo_carga_horaria,tb_processos_cargos.ds_requisito_provimento')
+            tb_cargos.nm_carga_horaria,tb_cargos.nm_tipo_carga_horaria,tb_processos_cargos.ds_requisito_provimento')
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo')
             ->where('tb_processos_cargos.fk_id_processo', $processoId);
 

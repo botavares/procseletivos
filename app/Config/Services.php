@@ -599,12 +599,21 @@ class Services extends BaseService
         return $getShared ? static::getSharedInstance('cursosModel') : new \App\Models\Admin\CursosModel();
     }
 
-    public static function cargoService(bool $getShared = true)
+    public static function cargoRepository(bool $getShared = true): \App\Repositories\Admin\Interfaces\ICargosRepository
     {
-        return $getShared ? static::getSharedInstance('cargoService') : new \App\Services\Admin\Cargos\CargoService();
+        return $getShared
+            ? static::getSharedInstance('cargoRepository')
+            : new \App\Repositories\Admin\CargosRepository(new \App\Models\Admin\CargosModel());
     }
 
-    public static function cargoGridService(bool $getShared = true)
+    public static function cargoService(bool $getShared = true): \App\Services\Admin\Cargos\CargoService
+    {
+        return $getShared
+            ? static::getSharedInstance('cargoService')
+            : new \App\Services\Admin\Cargos\CargoService(service('cargoRepository'));
+    }
+
+    public static function cargoGridService(bool $getShared = true): \App\Services\Admin\Cargos\CargoGridService
     {
         return $getShared ? static::getSharedInstance('cargoGridService') : new \App\Services\Admin\Cargos\CargoGridService();
     }

@@ -32,8 +32,6 @@ class ProcessosCargosDTO
             nmVagasPcd: isset($data['nm_vagas_pcd']) ? (int) $data['nm_vagas_pcd'] : null,
             nmCadastroReserva: (int) $data['nm_cadastro_reserva'],
             dsRequisitoProvimento: (string) $data['ds_requisito_provimento'],
-            nmCargaHoraria: (int) $data['nm_carga_horaria'],
-            nmTipoCargaHoraria: (int) $data['nm_tipo_carga_horaria'],
             nmRemuneracao: (float) $data['nm_remuneracao'],
         );
     }
