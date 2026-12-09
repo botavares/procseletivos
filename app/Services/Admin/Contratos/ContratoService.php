@@ -85,7 +85,6 @@ class ContratoService
                 'dt_data_inicio'     => $dto->dataInicio->format('Y-m-d'),
                 'dt_data_termino'    => $dto->dataTermino->format('Y-m-d'),
                 'ds_situacao'        => $dto->situacao ?? ContratoStatusEnum::ATIVO->value,
-                'is_deletado'        => 0,
             ];
 
             $this->repository->inserir($dados);

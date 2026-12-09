@@ -35,8 +35,12 @@ class ConvocacoesService implements IConvocacoesService
                 $candidatoId = (int) $convocado['fk_id_candidato'];
                 $cargoId     = (int) $convocacao['fk_id_cargo'];
 
-                // Os convocados publicados na convocação são exibidos independentemente
-                // da situação atual do candidato, mantendo a historicidade e a informação.
+                $situacaoAtual = $this->repository->buscarSituacao($processoId, $cargoId, $candidatoId);
+                if (!empty($situacaoAtual['nm_id_situacao'])
+                    && (int) $situacaoAtual['nm_id_situacao'] === SituacaoCandidatosEnum::DESCLASSIFICADO->value
+                ) {
+                    continue;
+                }
 
                 $classificacao = $this->repository->buscarClassificacao($processoId, $cargoId, $candidatoId);
                 $condicao      = (int) $convocado['nm_tipo'] === 1 ? 'TITULAR' : 'SUPLENTE';

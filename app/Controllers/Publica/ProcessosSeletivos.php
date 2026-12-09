@@ -56,12 +56,19 @@ class ProcessosSeletivos extends BaseController
 
     public function detalhes(int $idProcesso){
         $processo = $this->processosSeletivosService->buscarPorId($idProcesso);
-        
-        $secretaria = $this->secretariasService->getSecretariaById((int) ($processo->fk_id_secretaria ?? 0));
-        
-        if (!$processo) {
-            throw new PageNotFoundException('Processo seletivo não encontrado.');
+
+        if (! $processo || $this->processoInvalido($processo)) {
+            $layout = $this->sessaoService->estaLogado() ? 'Publica/layoutLogado' : 'Publica/layoutSimples';
+
+            return view($layout, [
+                'camada1' => 'pages',
+                'camada2' => 'ProcessosSeletivos',
+                'pagina'  => 'ProcessoInvalido',
+                'titulo'  => 'Processo inválido ou cancelado',
+            ]);
         }
+
+        $secretaria = $this->secretariasService->getSecretariaById((int) ($processo->fk_id_secretaria ?? 0));
 
         $cargosDoProcesso = $this->processosSeletivosService->buscarCargosPorProcesso($idProcesso);
 
@@ -327,5 +334,23 @@ class ProcessosSeletivos extends BaseController
     public function autenticarProcesso($token)
     {
         throw new PageNotFoundException('Funcionalidade descontinuada. Utilize os detalhes do processo seletivo.');
+    }
+
+    /**
+     * Verifica se o processo deve ser considerado invalido/inacessivel publicamente.
+     * Retorna true quando o registro esta deletado (soft delete) ou cancelado.
+     */
+    private function processoInvalido(?object $processo): bool
+    {
+        if ($processo === null) {
+            return true;
+        }
+
+        $deletado = ($processo->dt_deletado ?? null);
+        if ($deletado !== null && $deletado !== '' && $deletado !== '0000-00-00 00:00:00') {
+            return true;
+        }
+
+        return false;
     }
 }

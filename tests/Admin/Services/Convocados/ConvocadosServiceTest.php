@@ -110,7 +110,7 @@ final class ConvocadosServiceTest extends CIUnitTestCase
         $this->service->processarConvocacaoAnterior(1, 2, 10);
     }
 
-    public function testProcessarConvocacaoAnteriorDesclassificaTitularNaoContratado(): void
+    public function testProcessarConvocacaoAnteriorNaoDesclassificaTitularNaoContratado(): void
     {
         $this->configurarConvocacaoAnterior(5);
 
@@ -131,15 +131,8 @@ final class ConvocadosServiceTest extends CIUnitTestCase
                 'nm_id_situacao' => SituacaoCandidatosEnum::AGUARDANDO->value,
             ]);
 
-        $this->situacaoModelMock
-            ->expects($this->once())
-            ->method('atualizar')
-            ->with(50, $this->callback(function (array $data): bool {
-                return $data['nm_id_situacao'] === SituacaoCandidatosEnum::DESCLASSIFICADO->value
-                    && $data['fk_id_candidato'] === 1
-                    && $data['fk_id_cargo'] === 2
-                    && $data['fk_id_processo'] === 1;
-            }));
+        $this->situacaoModelMock->expects($this->never())->method('atualizar');
+        $this->situacaoModelMock->expects($this->never())->method('salvar');
 
         $this->service->processarConvocacaoAnterior(1, 2, 10);
     }

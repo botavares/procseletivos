@@ -6,6 +6,7 @@ enum SituacaoCandidatosEnum: int{
     case CONVOCADO = 1;
     case CONTRATADO = 2;
     case DESCLASSIFICADO = 3;
+    
     public function label(): string{
         return match ($this) {
             self::AGUARDANDO => 'Aguardando',

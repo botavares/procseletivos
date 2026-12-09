@@ -36,7 +36,7 @@ class EditaisModel extends Model
         $this->join('tb_editais_cargos', 'tb_editais.pk_id_edital = tb_editais_cargos.fk_id_edital');
         $this->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_editais_cargos.fk_id_cargo');
         $this->join('tb_secretarias', 'tb_secretarias.pk_id_secretaria = tb_editais.fk_id_secretaria');
-        $this->join('tb_processos', "tb_editais.ds_numero_edital = (tb_processos.nm_numero_processo * 10000 + tb_processos.nm_ano_processo) AND (tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')", 'left');
+        $this->join('tb_processos', "tb_editais.ds_numero_edital = (tb_processos.nm_numero_processo * 10000 + tb_processos.nm_ano_processo) AND (tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')", 'left');
         $this->join('tb_situacao_processos', 'tb_situacao_processos.fk_id_processo = tb_processos.pk_id_processo', 'left');
         $this->where('tb_editais.ds_status', EditalStatusEnum::ATIVO->value);
         $this->orderBy('tb_editais.ds_data_inicial', 'DESC');
@@ -49,7 +49,7 @@ class EditaisModel extends Model
         $this->join('tb_editais_cargos', 'tb_editais.pk_id_edital = tb_editais_cargos.fk_id_edital');
         $this->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_editais_cargos.fk_id_cargo');
         $this->join('tb_secretarias', 'tb_secretarias.pk_id_secretaria = tb_editais.fk_id_secretaria');
-        $this->join('tb_processos', "tb_editais.ds_numero_edital = (tb_processos.nm_numero_processo * 10000 + tb_processos.nm_ano_processo) AND (tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')", 'left');
+        $this->join('tb_processos', "tb_editais.ds_numero_edital = (tb_processos.nm_numero_processo * 10000 + tb_processos.nm_ano_processo) AND (tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')", 'left');
         $this->join('tb_situacao_processos', 'tb_situacao_processos.fk_id_processo = tb_processos.pk_id_processo', 'left');
         $this->where('tb_editais.ds_status', EditalStatusEnum::VIGENTE->value);
         $this->orderBy('tb_editais.ds_data_inicial', 'DESC');

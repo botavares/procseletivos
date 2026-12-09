@@ -48,7 +48,8 @@ class DesempateConfigService implements IDesempateConfigService
      */
     public function cargoPossuiConfiguracao(int $cargo, ?int $processo = null, ?int $secretaria = null): bool
     {
-        $builder = $this->model->where('fk_id_cargo', $cargo);
+        $builder = $this->model->where('fk_id_cargo', $cargo)
+                               ->where('ds_tipo_criterio !=', 'PONTUACAO_TOTAL');
 
         if ($secretaria !== null) {
             $builder->where('fk_id_secretaria', $secretaria);

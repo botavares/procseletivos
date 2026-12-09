@@ -22,6 +22,8 @@ class ComprovanteService implements IComprovanteService
 
     public function gerarComprovanteCompleto(int $idEdital, int $idCargo, int $idCandidato): object
     {
+        // O parâmetro $idEdital mantém o nome por compatibilidade da interface,
+        // mas após a eliminação da tabela tb_editais ele representa o ID do processo seletivo.
         $dadosComprovante = $this->obterDadosComprovante($idEdital, $idCargo, $idCandidato);
 
         if ($dadosComprovante === null) {
@@ -29,7 +31,7 @@ class ComprovanteService implements IComprovanteService
                 'conteudo'    => null,
                 'nomeArquivo' => null,
                 'tipoMime'    => null,
-                'erro'        => 'Protocolo não encontrado para este candidato, cargo e edital.',
+                'erro'        => 'Protocolo não encontrado para este candidato, cargo e processo.',
             ];
         }
 
@@ -50,7 +52,7 @@ class ComprovanteService implements IComprovanteService
         $dadosProtocolos = $this->modelProtocolos
             ->where('fk_id_cadastrado', $idCandidato)
             ->where('fk_id_cargo', $idCargo)
-            ->where('fk_id_edital', $idEdital)
+            ->where('fk_id_processo', $idEdital)
             ->first();
 
         if (!$dadosProtocolos) {
@@ -58,7 +60,7 @@ class ComprovanteService implements IComprovanteService
         }
 
         $def = DeficienciaFormatter::formatar(
-            $dadosCandidatos->fk_id_pne ?? null,
+            isset($dadosCandidatos->fk_id_pne) ? (int) $dadosCandidatos->fk_id_pne : null,
             $dadosCandidatos->ds_outra_pne ?? null
         );
 

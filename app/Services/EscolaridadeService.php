@@ -21,12 +21,12 @@ class EscolaridadeService
         return $this->escolaridadesModel->listarRequisitosEscolaridades($cargoId);
     }
 
-    public function buscarDadosCadastrados(int $candidatoId, int $cargoId, int $editalId): array
+    public function buscarDadosCadastrados(int $candidatoId, int $cargoId, int $processoId): array
     {
         $escolaridades = $this->escolaridadesCadastrados
             ->where('fk_id_cadastrado', $candidatoId)
             ->where('fk_id_cargo', $cargoId)
-            ->where('fk_id_edital', $editalId)
+            ->where('fk_id_processo', $processoId)
             ->findAll();
 
         $escolaridadesIndexadas = [];
@@ -46,13 +46,13 @@ class EscolaridadeService
         ];
     }
 
-    public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $editalId): void
+    public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $processoId, ?int $secretariaId = null): void
     {
-        $escolaridades = $this->extrairDoPost($post, $cargoId, $editalId);
-        $this->salvar($candidatoId, $escolaridades, $cargoId, $editalId);
+        $escolaridades = $this->extrairDoPost($post, $cargoId, $processoId);
+        $this->salvar($candidatoId, $escolaridades, $cargoId, $processoId, $secretariaId);
     }
 
-    private function extrairDoPost(array $post, int $cargoId, int $editalId): array
+    private function extrairDoPost(array $post, int $cargoId, int $processoId): array
     {
         $escolaridades = [];
         $lista = $this->escolaridadesCargo->where('fk_id_cargo', $cargoId)->findAll();
@@ -62,13 +62,16 @@ class EscolaridadeService
             $valor = $post[$campo] ?? null;
 
             if ($item->ds_tipo_campo === "CHECK") {
+                if (empty($valor)) {
+                    continue;
+                }
                 $quantidade = $valor;
             } else {
                 $quantidade = is_numeric($valor) ? (int) $valor : 0;
             }
 
             $escolaridades[] = [
-                'id_edital' => $editalId,
+                'id_processo' => $processoId,
                 'id_cargo' => $cargoId,
                 'id_escolaridade' => $item->fk_id_escolaridade,
                 'ds_quantidade' => $quantidade,
@@ -79,19 +82,20 @@ class EscolaridadeService
         return $escolaridades;
     }
 
-    private function salvar(int $candidatoId, array $escolaridades, int $cargoId, int $editalId): void
+    private function salvar(int $candidatoId, array $escolaridades, int $cargoId, int $processoId, ?int $secretariaId = null): void
     {
         $this->escolaridadesCadastrados
             ->where('fk_id_cadastrado', $candidatoId)
             ->where('fk_id_cargo', $cargoId)
-            ->where('fk_id_edital', $editalId)
+            ->where('fk_id_processo', $processoId)
             ->delete();
 
         foreach ($escolaridades as $esc) {
             $this->escolaridadesCadastrados->insert([
                 'fk_id_cadastrado' => $candidatoId,
-                'fk_id_edital' => $esc['id_edital'],
+                'fk_id_processo' => $esc['id_processo'],
                 'fk_id_cargo' => $esc['id_cargo'],
+                'fk_id_secretaria' => $secretariaId,
                 'fk_id_escolaridade' => $esc['id_escolaridade'],
                 'ds_quantidade' => $esc['ds_quantidade'],
                 'ds_multiplicador' => $esc['ds_multiplicador'],

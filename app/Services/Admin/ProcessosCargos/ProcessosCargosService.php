@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Admin\ProcessosCargos;
 
 use App\DTOs\Admin\ProcessosCargosDTO;
+use App\Models\Admin\CargosModel;
 use App\Repositories\Admin\Interfaces\IProcessosCargosRepository;
 use App\Services\Admin\Base\TransactionalTrait;
 
@@ -117,5 +118,14 @@ class ProcessosCargosService
     public function buscarPorCargo(int $cargoId): array
     {
         return $this->repository->buscarPorCargo($cargoId);
+    }
+
+    /**
+     * Busca os dados de carga horária do cargo na tabela tb_cargos.
+     */
+    public function buscarDadosCargo(int $cargoId): ?object
+    {
+        $cargosModel = new CargosModel();
+        return $cargosModel->getCargoComCargaHoraria($cargoId);
     }
 }

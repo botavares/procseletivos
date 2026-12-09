@@ -13,7 +13,7 @@ class ContratosModel extends Model
     protected $useAutoIncrement = true;
     protected $useTimestamps = false;
     protected $useSoftDeletes = true;
-    protected $deletedField = 'is_deletado';
+    protected $deletedField = 'dt_deletado';
     protected $returnType = 'object';
     protected $allowedFields = [
     'nm_numero_contrato'        ,

@@ -25,6 +25,19 @@
                             </div>
                         </div>
 
+                        <!-- MENSAGENS FLASH -->
+                        <?php if (session()->has('mensagemError')): ?>
+                            <div class="alert alert-danger m-3">
+                                <?= esc(session('mensagemError')) ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (session()->has('mensagemSuccess')): ?>
+                            <div class="alert alert-success m-3">
+                                <?= esc(session('mensagemSuccess')) ?>
+                            </div>
+                        <?php endif; ?>
+
                         <!-- ERROS -->
                         <?php if (session()->has('errors')): ?>
                             <div class="alert alert-danger m-3">
@@ -88,12 +101,17 @@
                                         <label for="nm_vagas">Número de Vagas *</label>
                                         <input type="number"
                                                id="nm_vagas"
-                                               class="form-control"
+                                               class="form-control <?= session('errors.nm_vagas') ? 'is-invalid' : '' ?>"
                                                name="nm_vagas"
                                                min="0"
                                                step="1"
                                                value="<?= set_value('nm_vagas', $dados->nm_vagas ?? '') ?>"
                                                required>
+                                        <?php if (session('errors.nm_vagas')): ?>
+                                            <div class="invalid-feedback d-block">
+                                                <?= esc(session('errors.nm_vagas')) ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
 
                                     <div class="form-group col-md-4">
@@ -110,7 +128,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="nm_cadastro_reserva">Cadastro Reserva *</label>
                                         <select id="nm_cadastro_reserva"
-                                                class="form-control"
+                                                class="form-control <?= session('errors.nm_cadastro_reserva') ? 'is-invalid' : '' ?>"
                                                 name="nm_cadastro_reserva"
                                                 required>
                                             <option value="">Selecione</option>
@@ -123,60 +141,61 @@
                                                 Não
                                             </option>
                                         </select>
+                                        <?php if (session('errors.nm_cadastro_reserva')): ?>
+                                            <div class="invalid-feedback d-block">
+                                                <?= esc(session('errors.nm_cadastro_reserva')) ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
 
                                 <div class="form-row">
                                     <div class="form-group col-md-4">
-                                        <label for="nm_carga_horaria">Carga Horária *</label>
-                                        <input type="number"
-                                               id="nm_carga_horaria"
+                                        <label>Carga Horária</label>
+                                        <input type="text"
                                                class="form-control"
-                                               name="nm_carga_horaria"
-                                               min="1"
-                                               step="1"
-                                               value="<?= set_value('nm_carga_horaria', $dados->nm_carga_horaria ?? '') ?>"
-                                               required>
+                                               value="<?= esc($cargoCargaHoraria->nm_carga_horaria ?? '') ?> horas"
+                                               readonly>
                                     </div>
 
                                     <div class="form-group col-md-4">
-                                        <label for="nm_tipo_carga_horaria">Tipo de Carga Horária *</label>
-                                        <select id="nm_tipo_carga_horaria"
-                                                class="form-control"
-                                                name="nm_tipo_carga_horaria"
-                                                required>
-                                            <option value="">Selecione</option>
-                                            <option value="1"
-                                                <?= set_value('nm_tipo_carga_horaria', $dados->nm_tipo_carga_horaria ?? '') == '1' ? 'selected' : '' ?>>
-                                                SEMANAIS
-                                            </option>
-                                            <option value="2"
-                                                <?= set_value('nm_tipo_carga_horaria', $dados->nm_tipo_carga_horaria ?? '') == '2' ? 'selected' : '' ?>>
-                                                MENSAIS
-                                            </option>
-                                        </select>
+                                        <label>Tipo de Carga Horária</label>
+                                        <input type="text"
+                                               class="form-control"
+                                               value="<?= ((int) ($cargoCargaHoraria->nm_tipo_carga_horaria ?? 0) === 1) ? 'SEMANAIS' : 'MENSAIS' ?>"
+                                               readonly>
                                     </div>
 
                                     <div class="form-group col-md-4">
                                         <label for="nm_remuneracao">Remuneração (R$) *</label>
                                         <input type="text"
                                                id="nm_remuneracao"
-                                               class="form-control moeda"
+                                               class="form-control moeda <?= session('errors.nm_remuneracao') ? 'is-invalid' : '' ?>"
                                                name="nm_remuneracao"
                                                placeholder="R$ 0,00"
                                                value="<?= set_value('nm_remuneracao', isset($dados->nm_remuneracao) ? number_format((float) $dados->nm_remuneracao, 2, ',', '.') : '') ?>"
                                                required>
+                                        <?php if (session('errors.nm_remuneracao')): ?>
+                                            <div class="invalid-feedback d-block">
+                                                <?= esc(session('errors.nm_remuneracao')) ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="ds_requisito_provimento">Requisito de Provimento *</label>
                                     <textarea id="ds_requisito_provimento"
-                                              class="form-control"
+                                              class="form-control <?= session('errors.ds_requisito_provimento') ? 'is-invalid' : '' ?>"
                                               name="ds_requisito_provimento"
                                               rows="3"
                                               maxlength="255"
                                               required><?= set_value('ds_requisito_provimento', $dados->ds_requisito_provimento ?? '') ?></textarea>
+                                    <?php if (session('errors.ds_requisito_provimento')): ?>
+                                        <div class="invalid-feedback d-block">
+                                            <?= esc(session('errors.ds_requisito_provimento')) ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
 
                                 <hr>

@@ -212,7 +212,7 @@ class ClassificacaoProcessorService
                 'p.fk_id_processo' => $processo,
                 'p.fk_id_cargo'    => $cargo
             ])
-            ->where("(pr.is_deletado IS NULL OR pr.is_deletado = '0000-00-00 00:00:00')", null, false);
+            ->where("(pr.dt_deletado IS NULL OR pr.dt_deletado = '0000-00-00 00:00:00')", null, false);
 
         if ($secretaria !== null && $secretaria > 0) {
             $builder->where('p.fk_id_secretaria', $secretaria);

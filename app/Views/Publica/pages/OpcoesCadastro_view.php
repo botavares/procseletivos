@@ -117,7 +117,7 @@
       <?php 
         foreach($cargosAtivos as $cargo){
             if($cargo->fk_id_cargo != null){
-                $numeroEdital = formatarNumeroEdital($cargo->ds_numero_edital);
+                $numeroEdital = formatarNumeroEdital(($cargo->nm_numero_processo ?? '') . ($cargo->nm_ano_processo ?? ''));
       ?>
     <div class="col-12 col-md-6 col-lg-6 mb-3">
       <a href="<?= base_url("Cadastros/dadosClassificatorios/".$cargo->fk_id_processo."/".$cargo->fk_id_cargo."/".$candidato) ?>" class="text-decoration-none">
@@ -157,7 +157,7 @@
   <legend>Meus Cadastros</legend>
 
   <?php foreach($recursos as $recurso): 
-      $numeroEditalRec = formatarNumeroEdital($recurso->ds_numero_edital);
+      $numeroEditalRec = formatarNumeroEdital(($recurso->nm_numero_processo ?? '') . ($recurso->nm_ano_processo ?? ''));
   ?>
     <div class="col-12 col-md-6 col-lg-4 mb-3">
       <a href="<?= base_url("Cadastros/detalhesRecurso/" . $recurso->ds_numero_protocolo) ?>" class="text-decoration-none">
@@ -191,7 +191,7 @@
     foreach($protocolos as $protocolo){
         
        
-        $numeroEdital = formatarNumeroEdital($protocolo->ds_numero_edital);
+        $numeroEdital = formatarNumeroEdital(($protocolo->nm_numero_processo ?? '') . ($protocolo->nm_ano_processo ?? ''));
   ?>
     <div class="col-12 col-md-6 col-lg-4 mb-3">
       <a href="<?= base_url("Cadastros/gerarComprovante/".$protocolo->fk_id_processo."/".$protocolo->fk_id_cargo."/".$protocolo->fk_id_cadastrado) ?>" class="text-decoration-none">

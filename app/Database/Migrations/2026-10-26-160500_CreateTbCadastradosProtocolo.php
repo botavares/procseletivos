@@ -27,7 +27,7 @@ class CreateTbCadastradosProtocolo extends Migration
                 'constraint' => 11,
                 'null'       => false,
             ],
-            'fk_id_edital' => [
+            'fk_id_processo' => [
                 'type'       => 'INT',
                 'constraint' => 11,
                 'null'       => false,
@@ -66,7 +66,7 @@ class CreateTbCadastradosProtocolo extends Migration
 
         $this->forge->addPrimaryKey('pk_id_processo');
         $this->forge->addKey('fk_id_cadastrado', false, false, 'fk_protocolo_cadastrado');
-        $this->forge->addKey('fk_id_edital', false, false, 'fk_id_edital');
+        $this->forge->addKey('fk_id_processo', false, false, 'fk_id_processo');
         $this->forge->addKey('fk_id_cargo', false, false, 'fk_id_cargo');
         $this->forge->addKey('fk_id_secretaria', false, false, 'fk_cad_prot_secretaria');
         $this->forge->addKey('ds_cpf_cadastrado', false, false, 'ds_cpf_cadastrado');
@@ -75,7 +75,7 @@ class CreateTbCadastradosProtocolo extends Migration
 
         $this->forge->addForeignKey('fk_id_cadastrado', 'tb_cadastrados', 'pk_id_cadastrado', '', 'CASCADE');
         $this->forge->addForeignKey('fk_id_secretaria', 'tb_secretarias', 'pk_id_secretaria', '', 'CASCADE');
-        $this->forge->addForeignKey('fk_id_edital', 'tb_editais', 'pk_id_edital', '', 'CASCADE');
+        $this->forge->addForeignKey('fk_id_processo', 'tb_processos', 'pk_id_processo', '', 'CASCADE');
         $this->forge->addForeignKey('fk_id_cargo', 'tb_cargos', 'pk_id_cargo', '', 'CASCADE');
 
         $this->forge->createTable('tb_cadastrados_protocolo');

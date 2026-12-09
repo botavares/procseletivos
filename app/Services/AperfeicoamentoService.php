@@ -21,12 +21,12 @@ class AperfeicoamentoService
         return $this->aperfeicoamentosModel->listarRequisitosAperfeicoamentos($cargoId);
     }
 
-    public function buscarDadosCadastrados(int $candidatoId, int $cargoId, int $editalId): array
+    public function buscarDadosCadastrados(int $candidatoId, int $cargoId, int $processoId): array
     {
         $aperfeicoamentos = $this->aperfeicoamentosCadastrados
             ->where('fk_id_cadastrado', $candidatoId)
             ->where('fk_id_cargo', $cargoId)
-            ->where('fk_id_edital', $editalId)
+            ->where('fk_id_processo', $processoId)
             ->findAll();
 
         $aperfeicoamentosIndexados = [];
@@ -46,13 +46,13 @@ class AperfeicoamentoService
         ];
     }
 
-    public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $editalId): void
+    public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $processoId, ?int $secretariaId = null): void
     {
-        $aperfeicoamentos = $this->extrairDoPost($post, $cargoId, $editalId);
-        $this->salvar($candidatoId, $aperfeicoamentos, $cargoId, $editalId);
+        $aperfeicoamentos = $this->extrairDoPost($post, $cargoId, $processoId);
+        $this->salvar($candidatoId, $aperfeicoamentos, $cargoId, $processoId, $secretariaId);
     }
 
-    private function extrairDoPost(array $post, int $cargoId, int $editalId): array
+    private function extrairDoPost(array $post, int $cargoId, int $processoId): array
     {
         $aperfeicoamentos = [];
         $lista = $this->aperfeicoamentosCargo->where('fk_id_cargo', $cargoId)->findAll();
@@ -68,7 +68,7 @@ class AperfeicoamentoService
             }
 
             $aperfeicoamentos[] = [
-                'id_edital' => $editalId,
+                'id_processo' => $processoId,
                 'id_cargo' => $cargoId,
                 'status' => $item->ds_obrigatorio,
                 'id_aperfeicoamento' => $item->fk_id_curso,
@@ -80,19 +80,20 @@ class AperfeicoamentoService
         return $aperfeicoamentos;
     }
 
-    private function salvar(int $candidatoId, array $aperfeicoamentos, int $cargoId, int $editalId): void
+    private function salvar(int $candidatoId, array $aperfeicoamentos, int $cargoId, int $processoId, ?int $secretariaId = null): void
     {
         $this->aperfeicoamentosCadastrados
             ->where('fk_id_cadastrado', $candidatoId)
             ->where('fk_id_cargo', $cargoId)
-            ->where('fk_id_edital', $editalId)
+            ->where('fk_id_processo', $processoId)
             ->delete();
 
         foreach ($aperfeicoamentos as $ap) {
             $this->aperfeicoamentosCadastrados->insert([
                 'fk_id_cadastrado' => $candidatoId,
-                'fk_id_edital' => $ap['id_edital'],
+                'fk_id_processo' => $ap['id_processo'],
                 'fk_id_cargo' => $ap['id_cargo'],
+                'fk_id_secretaria' => $secretariaId,
                 'fk_id_curso' => $ap['id_aperfeicoamento'],
                 'ds_quantidade' => $ap['ds_quantidade'],
                 'ds_multiplicador' => $ap['ds_multiplicador'],

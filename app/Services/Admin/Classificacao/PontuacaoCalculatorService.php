@@ -22,8 +22,8 @@ class PontuacaoCalculatorService
     /**
      * Calcula todas as pontuações de um candidato.
      *
-     * As tabelas classificatórias do candidato foram migradas para fk_id_processo;
-     * os tetos por processo ainda são lidos via edital legado (tb_pontuacoes_edital).
+     * As tabelas classificatórias do candidato foram migradas para fk_id_processo.
+     * Os tetos aplicados são os limites individuais por item de configuração do cargo.
      */
     public function calcular(int $candidato, int $processo, int $cargo, ?int $secretaria = null): array
     {
@@ -36,37 +36,6 @@ class PontuacaoCalculatorService
             'aperfeicoamentos'  => $this->calcularAperfeicoamentos($candidato, $processo, $cargo, $secretaria),
             'criterios_adicionais' => $this->calcularCriteriosAdicionais($candidato, $processo, $cargo, $secretaria),
         ];
-    }
-
-    /**
-     * Resolve o edital vinculado ao processo seletivo (numero/ano).
-     */
-    private function resolverEditalPorProcesso(int $processo): ?int
-    {
-        $query = $this->db
-            ->table('tb_processos')
-            ->select('nm_numero_processo, nm_ano_processo')
-            ->where('pk_id_processo', $processo)
-            ->where("(is_deletado IS NULL OR is_deletado = '0000-00-00 00:00:00')", null, false)
-            ->get();
-
-        $row = $query ? $query->getRow() : null;
-
-        if (!$row) {
-            return null;
-        }
-
-        $numeroCompleto = ((int) $row->nm_numero_processo * 10000) + (int) $row->nm_ano_processo;
-
-        $queryEdital = $this->db
-            ->table('tb_editais')
-            ->select('pk_id_edital')
-            ->where('ds_numero_edital', $numeroCompleto)
-            ->get();
-
-        $edital = $queryEdital ? $queryEdital->getRow() : null;
-
-        return $edital ? (int) $edital->pk_id_edital : null;
     }
 
     /**
@@ -95,7 +64,10 @@ class PontuacaoCalculatorService
             ]);
 
         if ($secretaria !== null && $secretaria > 0) {
-            $builder->where('fk_id_secretaria', $secretaria);
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builder->get()->getResultArray();
@@ -124,12 +96,6 @@ class PontuacaoCalculatorService
             $total += $this->aplicarTeto($pontuacao, $tetos[$idExp] ?? null);
         }
 
-        // Aplica limite do edital se houver
-        $limiteEdital = $this->obterLimiteEditalPorProcesso($processo, 'ds_total_experiencia');
-        if ($limiteEdital > 0) {
-            return min($total, $limiteEdital);
-        }
-
         return $total;
     }
 
@@ -149,7 +115,10 @@ class PontuacaoCalculatorService
             ]);
 
         if ($secretaria !== null && $secretaria > 0) {
-            $builder->where('escol.fk_id_secretaria', $secretaria);
+            $builder->groupStart()
+                ->where('escol.fk_id_secretaria', $secretaria)
+                ->orWhere('escol.fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builder->get()->getResultArray();
@@ -182,30 +151,22 @@ class PontuacaoCalculatorService
 
     private function calcularGraduacao(int $candidato, int $processo, int $cargo, ?int $secretaria = null): float
     {
-        $total = $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 3, $secretaria);
-        $limiteEdital = $this->obterLimiteEditalPorProcesso($processo, 'ds_total_graduacao');
-        return $limiteEdital > 0 ? min($total, $limiteEdital) : $total;
+        return $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 3, $secretaria);
     }
 
     private function calcularPosGraduacao(int $candidato, int $processo, int $cargo, ?int $secretaria = null): float
     {
-        $total = $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 4, $secretaria);
-        $limiteEdital = $this->obterLimiteEditalPorProcesso($processo, 'ds_total_pos_graduacao');
-        return $limiteEdital > 0 ? min($total, $limiteEdital) : $total;
+        return $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 4, $secretaria);
     }
 
     private function calcularMestrado(int $candidato, int $processo, int $cargo, ?int $secretaria = null): float
     {
-        $total = $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 5, $secretaria);
-        $limiteEdital = $this->obterLimiteEditalPorProcesso($processo, 'ds_total_mestrado');
-        return $limiteEdital > 0 ? min($total, $limiteEdital) : $total;
+        return $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 5, $secretaria);
     }
 
     private function calcularDoutorado(int $candidato, int $processo, int $cargo, ?int $secretaria = null): float
     {
-        $total = $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 6, $secretaria);
-        $limiteEdital = $this->obterLimiteEditalPorProcesso($processo, 'ds_total_doutorado');
-        return $limiteEdital > 0 ? min($total, $limiteEdital) : $total;
+        return $this->calcularEscolaridadesPorNivel($candidato, $processo, $cargo, 6, $secretaria);
     }
 
     // ===================================================================
@@ -222,7 +183,10 @@ class PontuacaoCalculatorService
             ]);
 
         if ($secretaria !== null && $secretaria > 0) {
-            $builder->where('fk_id_secretaria', $secretaria);
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builder->get()->getResultArray();
@@ -250,12 +214,11 @@ class PontuacaoCalculatorService
             $total += $this->aplicarTeto($pontuacao, $tetos[$idCurso] ?? null);
         }
 
-        $limiteEdital = $this->obterLimiteEditalPorProcesso($processo, 'ds_total_aperfeicoamento');
-        return $limiteEdital > 0 ? min($total, $limiteEdital) : $total;
+        return $total;
     }
 
     // ===================================================================
-    // Critérios Adicionais (NOVO - estava faltando!)
+    // Critérios Adicionais
     // ===================================================================
     private function calcularCriteriosAdicionais(int $candidato, int $processo, int $cargo, ?int $secretaria = null): float
     {
@@ -268,7 +231,10 @@ class PontuacaoCalculatorService
             ]);
 
         if ($secretaria !== null && $secretaria > 0) {
-            $builder->where('fk_id_secretaria', $secretaria);
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builder->get()->getResultArray();
@@ -299,28 +265,4 @@ class PontuacaoCalculatorService
         return $total;
     }
 
-    // ===================================================================
-    // Helper
-    // ===================================================================
-    private function obterLimiteEdital(int $edital, string $campo): float
-    {
-        $query = $this->db->table('tb_pontuacoes_edital')
-            ->select($campo)
-            ->where('fk_id_edital', $edital)
-            ->get();
-
-        $row = $query ? $query->getRow() : null;
-
-        return (float) ($row->{$campo} ?? 0);
-    }
-
-    private function obterLimiteEditalPorProcesso(int $processo, string $campo): float
-    {
-        $edital = $this->resolverEditalPorProcesso($processo);
-        if (!$edital) {
-            return 0;
-        }
-
-        return $this->obterLimiteEdital($edital, $campo);
-    }
 }

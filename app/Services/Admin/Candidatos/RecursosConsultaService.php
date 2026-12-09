@@ -116,7 +116,7 @@ class RecursosConsultaService
     {
         $fkIdSecretaria = (int) session('fk_id_secretaria');
         return $this->processosModel
-            ->where("(is_deletado IS NULL OR is_deletado = '0000-00-00 00:00:00')", null, false)
+            ->where("(dt_deletado IS NULL OR dt_deletado = '0000-00-00 00:00:00')", null, false)
             ->where('fk_id_secretaria', $fkIdSecretaria)
             ->orderBy('pk_id_processo', 'DESC')
             ->findAll();

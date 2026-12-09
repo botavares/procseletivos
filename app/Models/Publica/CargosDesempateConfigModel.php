@@ -93,7 +93,8 @@ class CargosDesempateConfigModel extends Model
     public function existePorProcessoCargo(int $idProcesso, int $idCargo, ?int $idSecretaria = null): bool
     {
         $builder = $this->where('fk_id_processo_seletivo', $idProcesso)
-                        ->where('fk_id_cargo', $idCargo);
+                        ->where('fk_id_cargo', $idCargo)
+                        ->where('ds_tipo_criterio !=', 'PONTUACAO_TOTAL');
 
         if ($idSecretaria !== null && $idSecretaria > 0) {
             $builder->where('fk_id_secretaria', $idSecretaria);

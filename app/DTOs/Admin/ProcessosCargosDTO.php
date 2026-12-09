@@ -14,8 +14,6 @@ class ProcessosCargosDTO
         public readonly ?int $nmVagasPcd,
         public readonly int $nmCadastroReserva,
         public readonly string $dsRequisitoProvimento,
-        public readonly int $nmCargaHoraria,
-        public readonly int $nmTipoCargaHoraria,
         public readonly float $nmRemuneracao,
     ) {}
 
@@ -49,8 +47,6 @@ class ProcessosCargosDTO
             'nm_vagas_pcd'            => $this->nmVagasPcd,
             'nm_cadastro_reserva'     => $this->nmCadastroReserva,
             'ds_requisito_provimento' => $this->dsRequisitoProvimento,
-            'nm_carga_horaria'        => $this->nmCargaHoraria,
-            'nm_tipo_carga_horaria'   => $this->nmTipoCargaHoraria,
             'nm_remuneracao'          => $this->nmRemuneracao,
         ];
     }

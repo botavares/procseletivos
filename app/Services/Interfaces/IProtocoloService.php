@@ -8,7 +8,7 @@ use App\DTOs\ProtocoloDTO;
 
 interface IProtocoloService
 {
-    public function buscarOuGerar(int $candidatoId, int $cargoId, int $editalId): ProtocoloDTO;
+    public function buscarOuGerar(int $candidatoId, int $cargoId, int $processoId): ProtocoloDTO;
 
     public function salvar(ProtocoloDTO $dto): bool;
 

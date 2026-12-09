@@ -104,23 +104,8 @@
                                         </small>
                                     </div>
                                 </div>
-                                <!-- TIPO DE CAMPO -->
-                                <div class="form-group">
-                                    <label>Como o candidato irá preencher os dados desse critério?</label>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="ds_tipo_campo" id="tipo_campo_digitar" value="INPUT">
-                                        <label class="form-check-label" for="tipo_campo_digitar">
-                                            O candidato vai digitar o total de itens, 
-                                        </label>
-                                    </div>
-                                    
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="ds_tipo_campo" id="tipo_campo_escolher" value="CHECK">
-                                        <label class="form-check-label" for="tipo_campo_escolher">
-                                            O candidato vai apontar se possui o determinado curso (ideal quando a pontuação por Criterio e pontuação máxima for igual). 
-                                        </label>
-                                    </div>
-                                </div>
+                                <!-- TIPO DE CAMPO (definido automaticamente por min/max) -->
+                                <input type="hidden" name="ds_tipo_campo" id="ds_tipo_campo" value="">
 
                                 <hr>
 
@@ -236,20 +221,21 @@
 </div>
 
 <script>
+    function atualizarTipoCampoCriterio() {
+        var min = parseFloat($('#ds_pontuacao_minima').val());
+        var max = parseFloat($('#ds_pontuacao_maxima').val());
+
+        if (!isNaN(min) && !isNaN(max) && min === max) {
+            $('#ds_tipo_campo').val('CHECK');
+        } else if (!isNaN(min) || !isNaN(max)) {
+            $('#ds_tipo_campo').val('INPUT');
+        }
+    }
+
     $(document).ready(function() {
-        // DataTable
-        var table = $('#tabela-Criterios-cargo').DataTable({
-            language: {
-                url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
-            },
-            pageLength: 10,
-            lengthChange: true,
-            searching: true,
-            ordering: true,
-            info: true,
-            autoWidth: false,
-            responsive: true
-        });
+        // Atualiza tipo de campo ao digitar pontuacao
+        $('#ds_pontuacao_minima, #ds_pontuacao_maxima').on('input', atualizarTipoCampoCriterio);
+        atualizarTipoCampoCriterio();
 
         // Abrir modal ao clicar em retirar
         $(document).on('click', '.btn-retirar-Criterio', function() {
@@ -261,42 +247,13 @@
             $('#modalRetirarCriterio').modal('show');
         });
 
-        // Carregar dados no formulário ao clicar em alterar
-        $(document).on('click', '.btn-alterar-Criterio', function() {
-            var id = $(this).data('id');
-
-            $.ajax({
-                url: '<?= base_url_adm('CargosCriterios/buscarAssociacao') ?>/' + id,
-                type: 'GET',
-                dataType: 'json',
-                success: function(data) {
-                    if (data && !data.erro) {
-                        $('#pk_id_cargo_criterio').val(data.pk_id_cargo_criterio);
-                        $('#acao').val('update');
-                        $('#fk_id_criterio').val(data.fk_id_criterio).trigger('change');
-                        $('#ds_pontuacao_minima').val(data.ds_pontuacao_minima);
-                        $('#ds_pontuacao_maxima').val(data.ds_pontuacao_maxima);
-
-                        if (data.ds_tipo_campo === 'INPUT') {
-                            $('#tipo_campo_digitar').prop('checked', true);
-                        } else if (data.ds_tipo_campo === 'CHECK') {
-                            $('#tipo_campo_escolher').prop('checked', true);
-                        } else {
-                            $('input[name="ds_tipo_campo"]').prop('checked', false);
-                        }
-
-                        // Rolar até o formulário
-                        $('html, body').animate({
-                            scrollTop: $('#formCriteriosCargo').offset().top - 100
-                        }, 500);
-                    } else {
-                        alert('Erro ao buscar dados da Criterio.');
-                    }
-                },
-                error: function() {
-                    alert('Erro ao buscar dados da Criterio.');
-                }
-            });
+        // Botao Limpar: reseta o formulario para nova associacao
+        $('#btnLimpar').on('click', function() {
+            $('#formCriteriosCargo')[0].reset();
+            $('#pk_id_cargo_criterio').val('');
+            $('#acao').val('create');
+            atualizarTipoCampoCriterio();
         });
-
+    });
+</script>
 

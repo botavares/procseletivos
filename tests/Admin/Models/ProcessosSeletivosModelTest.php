@@ -49,7 +49,7 @@ final class ProcessosSeletivosModelTest extends CIUnitTestCase
             dt_divulga_resultado TEXT,
             nm_meses_validade INTEGER NOT NULL DEFAULT 12,
             nm_prorrogado INTEGER NOT NULL DEFAULT 0,
-            is_deletado TEXT DEFAULT NULL
+            dt_deletado TEXT DEFAULT NULL
         )";
         $this->db->query($sql);
     }
@@ -95,19 +95,19 @@ final class ProcessosSeletivosModelTest extends CIUnitTestCase
         $deletado = $this->model->find($id);
         $this->assertNull($deletado);
 
-        // Mas deve existir no banco com is_deletado preenchido (CI4 grava datetime)
+        // Mas deve existir no banco com dt_deletado preenchido (CI4 grava datetime)
         $prefix = $this->db->getPrefix();
-        $raw = $this->db->query("SELECT is_deletado FROM {$prefix}tb_processos WHERE pk_id_processo = {$id}")->getRow();
+        $raw = $this->db->query("SELECT dt_deletado FROM {$prefix}tb_processos WHERE pk_id_processo = {$id}")->getRow();
         $this->assertNotNull($raw);
-        $this->assertNotNull($raw->is_deletado, 'Soft delete deve preencher is_deletado com datetime');
+        $this->assertNotNull($raw->dt_deletado, 'Soft delete deve preencher dt_deletado com datetime');
     }
 
     public function testPorAno(): void
     {
         $prefix = $this->db->getPrefix();
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (1, 1, 2026, 'Obj', 1, '2026-01-01', '2026-02-01', 12, 0, NULL)");
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (1, 2, 2025, 'Obj', 1, '2025-01-01', '2025-02-01', 12, 0, NULL)");
 
         $resultado = $this->model->porAno(2026);
@@ -118,7 +118,7 @@ final class ProcessosSeletivosModelTest extends CIUnitTestCase
     public function testPorSecretaria(): void
     {
         $prefix = $this->db->getPrefix();
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (5, 3, 2026, 'Obj', 1, '2026-01-01', '2026-02-01', 12, 0, NULL)");
 
         $resultado = $this->model->porSecretaria(5);
@@ -129,7 +129,7 @@ final class ProcessosSeletivosModelTest extends CIUnitTestCase
     public function testPorNumeroEAno(): void
     {
         $prefix = $this->db->getPrefix();
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (1, 4, 2024, 'Obj', 1, '2024-01-01', '2024-02-01', 12, 0, NULL)");
 
         $resultado = $this->model->porNumeroEAno(4, 2024);
@@ -140,7 +140,7 @@ final class ProcessosSeletivosModelTest extends CIUnitTestCase
     public function testPorSituacao(): void
     {
         $prefix = $this->db->getPrefix();
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (1, 5, 2026, 'Obj', 3, '2026-01-01', '2026-02-01', 12, 0, NULL)");
 
         $resultado = $this->model->porSituacao(3);
@@ -151,9 +151,9 @@ final class ProcessosSeletivosModelTest extends CIUnitTestCase
     public function testPorFaixaDeTempo(): void
     {
         $prefix = $this->db->getPrefix();
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (1, 6, 2026, 'Obj', 1, '2026-03-01', '2026-04-01', 12, 0, NULL)");
-        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, is_deletado)
+        $this->db->query("INSERT INTO {$prefix}tb_processos (fk_id_secretaria, nm_numero_processo, nm_ano_processo, ds_objeto, nm_situacao, dt_inicio_inscricao, dt_fim_inscricao, nm_meses_validade, nm_prorrogado, dt_deletado)
                               VALUES (1, 7, 2026, 'Obj', 1, '2026-05-01', '2026-06-01', 12, 0, NULL)");
 
         $resultado = $this->model->porFaixaDeTempo('2026-02-01', '2026-05-01');

@@ -182,4 +182,44 @@ final class ProcessosDocumentosRulesTest extends CIUnitTestCase
 
         $this->assertTrue($this->rules->arquivo_pdf_condicional('doc.pdf', null, []));
     }
+
+    public function testArquivoPdfCondicionalAceitaVazioNoUpdateComArquivoAtual(): void
+    {
+        $request = new IncomingRequest(new App(), new URI('http://example.com'), 'php://input', new UserAgent());
+        $request->setMethod('POST');
+        $request->setGlobal('post', [
+            'nm_tipo' => '1',
+            'acao' => 'update',
+            'ds_arquivo_atual' => 'edital_atual.pdf',
+        ]);
+        Services::injectMock('request', $request);
+
+        $this->assertTrue($this->rules->arquivo_pdf_condicional('', null, []));
+    }
+
+    public function testArquivoPdfCondicionalRejeitaVazioNoUpdateSemArquivoAtual(): void
+    {
+        $request = new IncomingRequest(new App(), new URI('http://example.com'), 'php://input', new UserAgent());
+        $request->setMethod('POST');
+        $request->setGlobal('post', [
+            'nm_tipo' => '1',
+            'acao' => 'update',
+        ]);
+        Services::injectMock('request', $request);
+
+        $this->assertFalse($this->rules->arquivo_pdf_condicional('', null, []));
+    }
+
+    public function testArquivoPdfCondicionalRejeitaVazioNoCreate(): void
+    {
+        $request = new IncomingRequest(new App(), new URI('http://example.com'), 'php://input', new UserAgent());
+        $request->setMethod('POST');
+        $request->setGlobal('post', [
+            'nm_tipo' => '1',
+            'acao' => 'create',
+        ]);
+        Services::injectMock('request', $request);
+
+        $this->assertFalse($this->rules->arquivo_pdf_condicional('', null, []));
+    }
 }

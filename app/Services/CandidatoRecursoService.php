@@ -58,7 +58,7 @@ class CandidatoRecursoService implements ICandidatoRecursoService
             'protocolo' => $protocolo,
             'numero_edital' => $numeroEdital,
             'nome_cargo' => $primeiro->ds_nome_cargo ?? '',
-            'fk_id_edital' => $primeiro->fk_id_edital,
+            'fk_id_processo' => $primeiro->fk_id_processo,
             'fk_id_cargo' => $primeiro->fk_id_cargo,
             'campos' => $campos,
         ];

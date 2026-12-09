@@ -14,7 +14,7 @@ class ProcessosSeletivosModel extends Model
     protected $returnType       = 'object';
     protected $useTimestamps    = false;
     protected $useSoftDeletes   = true;
-    protected $deletedField     = 'is_deletado';
+    protected $deletedField     = 'dt_deletado';
 
     protected $allowedFields = [
         'fk_id_secretaria',
@@ -28,7 +28,7 @@ class ProcessosSeletivosModel extends Model
         'dt_data_homologacao',
         'nm_meses_validade',
         'nm_prorrogado',
-        'is_deletado',
+        'dt_deletado',
     ];
 
     protected $validationRules = [
@@ -113,7 +113,8 @@ class ProcessosSeletivosModel extends Model
             ->select('tb_cargos.pk_id_cargo, tb_cargos.ds_nome_cargo, tb_cargos.fk_id_secretaria, tb_processos_cargos.nm_vagas, tb_processos_cargos.nm_vagas_pcd,tb_processos_cargos.nm_remuneracao,
             tb_cargos.nm_carga_horaria,tb_cargos.nm_tipo_carga_horaria,tb_processos_cargos.ds_requisito_provimento')
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo')
-            ->where('tb_processos_cargos.fk_id_processo', $processoId);
+            ->where('tb_processos_cargos.fk_id_processo', $processoId)
+            ->where('tb_processos_cargos.dt_deletado IS NULL');
 
         if ($idSecretaria !== null && $idSecretaria > 0) {
             $builder->where('tb_cargos.fk_id_secretaria', $idSecretaria);
@@ -140,7 +141,7 @@ class ProcessosSeletivosModel extends Model
             )
             ->join('tb_situacao_processos', 'tb_situacao_processos.fk_id_processo = tb_processos.pk_id_processo', 'left')
             ->join('tb_secretarias', 'tb_secretarias.pk_id_secretaria = tb_processos.fk_id_secretaria', 'left')
-            ->where("(tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')")
+            ->where("(tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')", null, false)
             ->groupBy('tb_processos.pk_id_processo')
             ->orderBy('tb_processos.pk_id_processo', 'DESC')
             ->get()
@@ -164,7 +165,8 @@ class ProcessosSeletivosModel extends Model
             )
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo')
             ->join('tb_processos', 'tb_processos.pk_id_processo = tb_processos_cargos.fk_id_processo')
-            ->where("(tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')")
+            ->where("(tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')", null, false)
+            ->where('tb_processos_cargos.dt_deletado IS NULL')
             ->whereIn('tb_processos.nm_situacao', [1, 6]) // INSCRICOES_ABERTAS ou AGENDADO
             ->groupStart()
                 ->where("EXISTS (

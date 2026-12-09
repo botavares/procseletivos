@@ -32,7 +32,7 @@ class EditaisCargosModel
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_editais_cargos.fk_id_cargo')
             ->join(
                 'tb_processos',
-                "tb_editais.ds_numero_edital = (tb_processos.nm_numero_processo * 10000 + tb_processos.nm_ano_processo) AND (tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')",
+                "tb_editais.ds_numero_edital = (tb_processos.nm_numero_processo * 10000 + tb_processos.nm_ano_processo) AND (tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')",
                 'left'
             )
             ->where('tb_editais.ds_status', '1')

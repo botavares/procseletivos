@@ -156,6 +156,7 @@ class ProcessosCargos extends BaseController
 
         $processo = $this->processosModel->find($idProcesso);
         $cargo    = $this->cargosModel->find($idCargo);
+        $cargoCargaHoraria = $this->processosCargosService->buscarDadosCargo($idCargo) ?? $cargo;
 
         if (!$processo) {
             return redirect()
@@ -183,11 +184,12 @@ class ProcessosCargos extends BaseController
             'pagina'        => $config['page'],
             'acao'          => $config['acao'],
             'dados'         => $dados,
-            'fk_id_processo'=> $idProcesso,
-            'fk_id_cargo'   => $idCargo,
-            'processo'      => $processo,
-            'cargo'         => $cargo,
-            'returnUrl'     => $returnUrl,
+            'fk_id_processo'     => $idProcesso,
+            'fk_id_cargo'        => $idCargo,
+            'processo'           => $processo,
+            'cargo'              => $cargo,
+            'cargoCargaHoraria'  => $cargoCargaHoraria,
+            'returnUrl'          => $returnUrl,
             'titulo'        => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Vínculo Processo × Cargo',
             'user'          => session('nome'),
         ]);
@@ -260,8 +262,6 @@ class ProcessosCargos extends BaseController
                 'nm_vagas_pcd'            => 'permit_empty|integer',
                 'nm_cadastro_reserva'     => 'required|integer|in_list[0,1]',
                 'ds_requisito_provimento' => 'required|string|max_length[255]',
-                'nm_carga_horaria'        => 'required|integer',
-                'nm_tipo_carga_horaria'   => 'required|integer|in_list[1,2]',
                 'nm_remuneracao'          => 'required',
             ];
 
@@ -287,15 +287,6 @@ class ProcessosCargos extends BaseController
                     'required'   => 'O requisito de provimento é obrigatório.',
                     'max_length' => 'O requisito de provimento deve ter no máximo 255 caracteres.',
                 ],
-                'nm_carga_horaria' => [
-                    'required' => 'A carga horária é obrigatória.',
-                    'integer'  => 'A carga horária deve ser um número inteiro.',
-                ],
-                'nm_tipo_carga_horaria' => [
-                    'required' => 'O tipo de carga horária é obrigatório.',
-                    'integer'  => 'O tipo de carga horária deve ser um número inteiro.',
-                    'in_list'  => 'O tipo de carga horária deve ser SEMANAIS ou MENSAIS.',
-                ],
                 'nm_remuneracao' => [
                     'required' => 'A remuneração é obrigatória.',
                 ],
@@ -318,8 +309,6 @@ class ProcessosCargos extends BaseController
                 nmVagasPcd: $this->request->getPost('nm_vagas_pcd') ? (int) $this->request->getPost('nm_vagas_pcd') : null,
                 nmCadastroReserva: (int) $this->request->getPost('nm_cadastro_reserva'),
                 dsRequisitoProvimento: (string) $this->request->getPost('ds_requisito_provimento'),
-                nmCargaHoraria: (int) $this->request->getPost('nm_carga_horaria'),
-                nmTipoCargaHoraria: (int) $this->request->getPost('nm_tipo_carga_horaria'),
                 nmRemuneracao: $remuneracao,
             );
 

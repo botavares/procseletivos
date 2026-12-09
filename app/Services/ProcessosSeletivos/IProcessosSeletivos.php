@@ -132,7 +132,10 @@ interface IProcessosSeletivos
     public function estaAtivoPorProcesso(int $idProcesso): bool;
 
     /**
-     * Retorna o ID do edital legado associado ao processo seletivo, se existir.
+     * Retorna o ID do processo como identificador do edital.
+     *
+     * Após a unificação da tabela legada tb_editais em tb_processos, o próprio
+     * ID do processo representa o edital.
      */
     public function buscarEditalIdPorProcesso(int $idProcesso): ?int;
 }

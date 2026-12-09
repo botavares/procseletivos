@@ -64,7 +64,6 @@ class ProcessosConvocacaoService
     {
         $existente = $this->model
             ->where('fk_id_documento', $documentoId)
-            ->where('is_deletado IS NULL')
             ->first();
 
         if ($existente) {
@@ -92,7 +91,6 @@ class ProcessosConvocacaoService
     {
         return $this->model
             ->where('fk_id_documento', $documentoId)
-            ->where('is_deletado IS NULL')
             ->first() ?: null;
     }
 

@@ -72,6 +72,13 @@ class ProcessosDocumentosRules
             return $value === null || $value === '';
         }
 
+        // Em alteração, se já existe arquivo atual, não exige novo upload
+        $acao = Services::request()->getPost('acao');
+        $arquivoAtual = Services::request()->getPost('ds_arquivo_atual');
+        if ($acao === 'update' && !empty($arquivoAtual)) {
+            return true;
+        }
+
         // Se é um tipo com arquivo obrigatório e o arquivo está vazio, é inválido
         if ($value === null || $value === '') {
             return false;

@@ -46,13 +46,6 @@
                     <li class="nav-header text-uppercase">Cadastros</li>
 
                     <li class="nav-item">
-                        <a href="<?php echo base_url_adm('Cargos') ?>" class="nav-link">
-                            <i class="nav-icon fas fa-book"></i>
-                            <p>Cargos</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
                         <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="nav-link">
                             <i class="nav-icon fas fa-bullhorn"></i>
                             <p>Processos Seletivos</p>
@@ -102,7 +95,14 @@
                                 <i class="right fas fa-angle-left"></i>
                             </p>
                         </a>
+                        
                         <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="<?php echo base_url_adm('Cargos') ?>" class="nav-link">
+                                    <i class="nav-icon fas fa-book"></i>
+                                    <p>Cargos</p>
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <a href="<?php echo base_url_adm('Experiencias') ?>" class="nav-link">
                                     <i class="nav-icon fas fa-briefcase"></i>
@@ -118,7 +118,7 @@
                             <li class="nav-item">
                                 <a href="<?php echo base_url_adm('Aperfeicoamentos') ?>" class="nav-link">
                                     <i class="nav-icon fas fa-chalkboard-teacher"></i>
-                                    <p>Cursos de Aperfeiçoamento</p>
+                                    <p>Cursos Aperf.</p>
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -127,12 +127,7 @@
                                     <p>Critérios Adicionais</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="<?php echo base_url_adm('CargosDesempateConfig') ?>" class="nav-link">
-                                    <i class="nav-icon fas fa-sliders-h"></i>
-                                    <p>Critérios de Desempate</p>
-                                </a>
-                            </li>
+                            
                         </ul>
                     </li>
 

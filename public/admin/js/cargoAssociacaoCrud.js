@@ -65,7 +65,7 @@
         // DataTable
         $table.DataTable({
             language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
+                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
             },
             pageLength: 10,
             lengthChange: true,
@@ -122,14 +122,30 @@
                             $form.find(campoMaxSelector).val(data[nomeCampoMax]);
                         }
 
-                        if (campoTipoSelector) {
-                            var $radios = $form.find(campoTipoSelector);
-                            $radios.prop('checked', false);
+                        var minAlterar = campoMinSelector ? parseFloat($form.find(campoMinSelector).val()) : NaN;
+                        var maxAlterar = campoMaxSelector ? parseFloat($form.find(campoMaxSelector).val()) : NaN;
 
-                            if (data.ds_tipo_campo === valorInput) {
-                                $radios.filter('[value="' + valorInput + '"]').prop('checked', true);
+                        if (campoTipoSelector) {
+                            var $campoTipo = $form.find(campoTipoSelector);
+                            $campoTipo.prop('checked', false);
+
+                            var tipoEscolhido = null;
+                            if (!isNaN(minAlterar) && !isNaN(maxAlterar) && minAlterar === maxAlterar) {
+                                tipoEscolhido = valorCheck;
+                            } else if (!isNaN(minAlterar) || !isNaN(maxAlterar)) {
+                                tipoEscolhido = valorInput;
+                            } else if (data.ds_tipo_campo === valorInput) {
+                                tipoEscolhido = valorInput;
                             } else if (data.ds_tipo_campo === valorCheck) {
-                                $radios.filter('[value="' + valorCheck + '"]').prop('checked', true);
+                                tipoEscolhido = valorCheck;
+                            }
+
+                            if (tipoEscolhido !== null) {
+                                if ($campoTipo.is(':radio')) {
+                                    $campoTipo.filter('[value="' + tipoEscolhido + '"]').prop('checked', true);
+                                } else if ($campoTipo.is('input[type="hidden"]')) {
+                                    $campoTipo.val(tipoEscolhido);
+                                }
                             }
                         }
 
@@ -153,6 +169,13 @@
                 $form.find(campoPkSelector).val('');
             }
             $form.find(campoAcaoSelector).val(acaoCreate);
+
+            if (campoTipoSelector) {
+                var $campoTipo = $form.find(campoTipoSelector);
+                if ($campoTipo.is('input[type="hidden"]')) {
+                    $campoTipo.val('');
+                }
+            }
         });
     }
 

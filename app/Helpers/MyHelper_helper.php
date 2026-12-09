@@ -54,9 +54,9 @@ if(! function_exists('sendMeAuth')){
 		 * Aplica uma máscara a uma string, substituindo '#' pelos caracteres informados.
 		 * Exemplo: mask('31999999999', '(##) #####-####') => '(31) 99999-9999'
 		 */
-		function mask(string $val, string $mask): string
+		function mask(?string $val, string $mask): string
 		{
-			$val = preg_replace('/\D/', '', $val);
+			$val = preg_replace('/\D/', '', $val ?? '');
 			$result = '';
 			$k = 0;
 
@@ -71,6 +71,19 @@ if(! function_exists('sendMeAuth')){
 			}
 
 			return $result;
+		}
+	}
+
+	if (!function_exists('imageToBase64')) {
+		/**
+		 * Converte o conteúdo de uma imagem em string base64/data URI.
+		 */
+		function imageToBase64(string $path): string
+		{
+			$type = pathinfo($path, PATHINFO_EXTENSION);
+			$data = file_get_contents($path);
+
+			return 'data:image/' . $type . ';base64,' . base64_encode($data);
 		}
 	}
 }

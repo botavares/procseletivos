@@ -16,8 +16,9 @@ class CadastradosCriteriosAdicionaisModel extends Model
     protected $useSoftDeletes = false;
     protected $allowedFields = [
         'fk_id_cadastrado',
-        'fk_id_edital',
+        'fk_id_processo',
         'fk_id_cargo',
+        'fk_id_secretaria',
         'fk_id_criterio',
         'ds_quantidade',
         'ds_multiplicador',
@@ -25,8 +26,9 @@ class CadastradosCriteriosAdicionaisModel extends Model
 
     protected $validationRules = [
         'fk_id_cadastrado' => 'required|integer',
-        'fk_id_edital' => 'required|integer',
+        'fk_id_processo' => 'required|integer',
         'fk_id_cargo' => 'required|integer',
+        'fk_id_secretaria' => 'permit_empty|integer',
         'fk_id_criterio' => 'required|integer',
         'ds_quantidade' => 'permit_empty|string',
         'ds_multiplicador' => 'permit_empty|string',

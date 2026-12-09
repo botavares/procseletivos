@@ -18,6 +18,7 @@ class Secretarias extends BaseController{
         $this->setoresModel     = new \App\Models\Admin\SetoresModel();
         
         $this->secretariasData = [
+            
            'secretarias'=> $this->secretariasModel->select()->orderBy('ds_nome_secretaria', 'asc')->findAll(),
            
         ];

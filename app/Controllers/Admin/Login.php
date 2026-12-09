@@ -42,12 +42,6 @@ class Login extends BaseController{
                     'status'           => $check->ds_status_user,
                     'administrador'    => $check->ds_administrador,
                     'fk_id_secretaria' => $check->fk_id_secretaria,
-                   
-                    'responde'      => $check->ds_responde_recursos,
-                    'alteraResposta'=> $check->ds_altera_resposta_manifesto,
-                    'tramita'       => $check->ds_tramita_manifesto,
-                    'alteratramite' => $check->ds_altera_tramite_manifesto,
-                    'encerra'       => $check->ds_encerra_manifesto,
                     'logged_in'     => true
                 ];
                 $this->session->set($data);

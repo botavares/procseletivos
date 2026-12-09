@@ -255,11 +255,25 @@ class Cadastros extends BaseController
         $processoId   = $post['idProcesso'] ?? null;
         $candidatoId  = $post['idCandidato'] ?? null;
 
-        $this->classificatorioService->processarFormulario($post, $candidatoId, $cargoId, $processoId);
+        try {
+            $this->classificatorioService->processarFormulario($post, (int) $candidatoId, (int) $cargoId, (int) $processoId);
 
-        $editalId = $this->processosSeletivosService->buscarEditalIdPorProcesso((int) $processoId);
-        $protocoloDto = $this->protocoloService->buscarOuGerar($candidatoId, $cargoId, $editalId ?? 0);
-        $this->protocoloService->salvar($protocoloDto);
+            $editalId = $this->processosSeletivosService->buscarEditalIdPorProcesso((int) $processoId);
+            // Após a unificação edital→processo, editalId equivale ao processoId.
+            $processoIdParaProtocolo = $editalId ?? 0;
+            $protocoloDto = $this->protocoloService->buscarOuGerar(
+                (int) $candidatoId,
+                (int) $cargoId,
+                (int) $processoIdParaProtocolo,
+                $this->request->getIPAddress()
+            );
+            $this->protocoloService->salvar($protocoloDto);
+        } catch (\Exception $e) {
+            log_message('error', 'Erro em registrarDadosClassificatorios: ' . $e->getMessage());
+            return redirect()->back()
+                ->withInput()
+                ->with('mensagemError', 'Ocorreu um erro ao salvar os dados. Tente novamente.');
+        }
 
         return redirect()->route('sucessoClassificatorio', [$candidatoId, $cargoId, $processoId])
             ->with('mensagemSuccess', 'Registro atualizado com sucesso!');
@@ -281,8 +295,20 @@ class Cadastros extends BaseController
 
     public function gerarComprovante($idProcesso, $idCargo, $idCandidato)
     {
+        return $this->retornarComprovante($idProcesso, $idCargo, $idCandidato, 'attachment');
+    }
+
+    public function visualizarComprovante($idProcesso, $idCargo, $idCandidato)
+    {
+        return $this->retornarComprovante($idProcesso, $idCargo, $idCandidato, 'inline');
+    }
+
+    private function retornarComprovante($idProcesso, $idCargo, $idCandidato, string $disposition)
+    {
         $editalId = $this->processosSeletivosService->buscarEditalIdPorProcesso((int) $idProcesso);
-        $comprovante = $this->comprovanteService->gerarComprovanteCompleto($editalId ?? 0, $idCargo, $idCandidato);
+        // Após a unificação edital→processo, editalId equivale ao idProcesso.
+        $processoIdParaComprovante = $editalId ?? 0;
+        $comprovante = $this->comprovanteService->gerarComprovanteCompleto($processoIdParaComprovante, $idCargo, $idCandidato);
 
         if ($comprovante->erro !== null) {
             return redirect()->route('home')->with('mensagemError', $comprovante->erro);
@@ -296,7 +322,7 @@ class Cadastros extends BaseController
 
         return $this->response
             ->setHeader('Content-Type', $comprovante->tipoMime)
-            ->setHeader('Content-Disposition', 'attachment; filename="' . $comprovante->nomeArquivo . '"')
+            ->setHeader('Content-Disposition', $disposition . '; filename="' . $comprovante->nomeArquivo . '"')
             ->setHeader('Content-coding', 'none')
             ->setBody($comprovante->conteudo);
     }

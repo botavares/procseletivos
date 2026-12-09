@@ -17,7 +17,7 @@ class CreateTbCadastradosRecursos extends Migration
                 'unsigned'       => true,
                 'auto_increment' => true,
             ],
-            'fk_id_edital' => [
+            'fk_id_processo' => [
                 'type'       => 'INT',
                 'constraint' => 11,
                 'null'       => false,
@@ -83,13 +83,13 @@ class CreateTbCadastradosRecursos extends Migration
 
         $this->forge->addPrimaryKey('pk_id_historico');
         $this->forge->addKey('fk_id_candidato', false, false, 'candidato_recursos');
-        $this->forge->addKey('fk_id_edital', false, false, 'fk_id_edital');
+        $this->forge->addKey('fk_id_processo', false, false, 'fk_id_processo');
         $this->forge->addKey('fk_id_cargo', false, false, 'fk_id_cargo');
         $this->forge->addKey('ds_numero_protocolo', false, false, 'ds_numero_protocolo');
         $this->forge->addKey('ds_data_alteracao', false, false, 'ds_data_alteracao');
 
         $this->forge->addForeignKey('fk_id_candidato', 'tb_cadastrados', 'pk_id_cadastrado', '', 'CASCADE');
-        $this->forge->addForeignKey('fk_id_edital', 'tb_editais', 'pk_id_edital', '', 'CASCADE');
+        $this->forge->addForeignKey('fk_id_processo', 'tb_processos', 'pk_id_processo', '', 'CASCADE');
         $this->forge->addForeignKey('fk_id_cargo', 'tb_cargos', 'pk_id_cargo', '', 'CASCADE');
 
         $this->forge->createTable('tb_cadastrados_recursos');

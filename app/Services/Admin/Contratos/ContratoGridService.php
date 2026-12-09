@@ -100,10 +100,10 @@ class ContratoGridService extends AbstractGridService
                 'pc.fk_id_cargo',
                 'cg.ds_nome_cargo',
             ])
-            ->join('tb_processos_convocacao pc', 'pc.pk_id_convocacao = cv.fk_id_convocacao AND pc.is_deletado IS NULL', 'inner')
+            ->join('tb_processos_convocacao pc', 'pc.pk_id_convocacao = cv.fk_id_convocacao AND pc.dt_deletado IS NULL', 'inner')
             ->join('tb_cadastrados c', 'c.pk_id_cadastrado = cv.fk_id_candidato', 'inner')
             ->join('tb_cargos cg', 'cg.pk_id_cargo = pc.fk_id_cargo', 'inner')
-            ->where('cv.is_deletado IS NULL')
+            ->where('cv.dt_deletado IS NULL')
             ->orderBy('c.ds_nome', 'ASC')
             ->orderBy('pc.nm_ano_convocacao', 'DESC')
             ->orderBy('pc.nm_numero_convocacao', 'DESC');

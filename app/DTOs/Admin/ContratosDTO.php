@@ -37,7 +37,7 @@ final class ContratosDTO
         $this->situacao        = self::requiredInt($data['ds_situacao'] ?? null, 'ds_situacao');
         $this->createdAt       = self::nullableDate($data['created_at'] ?? null);
         $this->updatedAt       = self::nullableDate($data['updated_at'] ?? null);
-        $this->deletedAt       = self::nullableDate($data['is_deletado'] ?? null);
+        $this->deletedAt       = self::nullableDate($data['dt_deletado'] ?? null);
     }
 
     public function toArray(): array

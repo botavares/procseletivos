@@ -167,8 +167,14 @@
         if (grupoArquivo) {
             if (tiposComArquivoObrigatorio.indexOf(tipo) !== -1) {
                 grupoArquivo.style.display = '';
-                arquivoInput.setAttribute('required', 'required');
-                grupoArquivo.querySelector('label').innerHTML = 'Arquivo (PDF) <span class="text-danger">*</span>';
+                // No update o arquivo atual já existe, portanto não obrigar novo upload
+                if (acao !== 'update') {
+                    arquivoInput.setAttribute('required', 'required');
+                    grupoArquivo.querySelector('label').innerHTML = 'Arquivo (PDF) <span class="text-danger">*</span>';
+                } else {
+                    arquivoInput.removeAttribute('required');
+                    grupoArquivo.querySelector('label').innerHTML = 'Arquivo (PDF)';
+                }
             } else {
                 grupoArquivo.style.display = 'none';
                 arquivoInput.removeAttribute('required');

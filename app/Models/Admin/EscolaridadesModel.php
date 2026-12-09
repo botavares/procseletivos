@@ -20,7 +20,7 @@ class EscolaridadesModel extends Model{
         return $this->orderBy('ds_nome_escolaridade', 'ASC')->findAll();
     }
 
-    public function listarEscolaridadesPorCargo(int $idCargo){
-        return service('escolaridadesCargosElegiveisModel')->listarEscolaridadesPorCargo($idCargo);
+     public function listarEscolaridadesPorCargo(int $idCargo, bool $somenteVinculadas = false){
+        return service('escolaridadesCargosElegiveisModel')->listarEscolaridadesPorCargo($idCargo, $somenteVinculadas);
     }
 }

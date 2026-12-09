@@ -68,7 +68,7 @@ class CreateTbProcessosDocumentos extends Migration
                 'null'       => false,
                 'default'    => 0,
             ],
-            'is_deletado' => [
+            'dt_deletado' => [
                 'type'    => 'DATETIME',
                 'null'    => true,
                 'default' => null,

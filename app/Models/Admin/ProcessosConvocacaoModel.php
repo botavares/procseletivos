@@ -15,7 +15,7 @@ class ProcessosConvocacaoModel extends Model
     protected $returnType       = 'object';
     protected $useTimestamps    = false;
     protected $useSoftDeletes   = true;
-    protected $deletedField     = 'is_deletado';
+    protected $deletedField     = 'dt_deletado';
 
     protected $allowedFields = [
         'fk_id_processo', //chave estrangeira referente ao processo seletivo =-)
@@ -61,7 +61,7 @@ class ProcessosConvocacaoModel extends Model
     public function contarPorProcesso(int $processoId): int
     {
         return $this->where('fk_id_processo', $processoId)
-                    ->where('is_deletado IS NULL')
+                    ->where("{$this->deletedField} IS NULL", null, false)
                     ->countAllResults();
     }
 
@@ -70,7 +70,7 @@ class ProcessosConvocacaoModel extends Model
         $builder = $this->db->table($this->table)
             ->select('tb_processos_convocacao.*, tb_cargos.ds_nome_cargo')
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_convocacao.fk_id_cargo')
-            ->where('tb_processos_convocacao.is_deletado', null);
+            ->where("tb_processos_convocacao.{$this->deletedField} IS NULL", null, false);
 
         if ($processoId > 0) {
             $builder->where('tb_processos_convocacao.fk_id_processo', $processoId);

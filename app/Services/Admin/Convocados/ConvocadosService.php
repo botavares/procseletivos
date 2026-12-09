@@ -33,7 +33,7 @@ class ConvocadosService
         return $this->processosConvocacaoModel
             ->where('fk_id_processo', $processoId)
             ->where('fk_id_cargo', $cargoId)
-            ->where('is_deletado IS NULL')
+            ->where('dt_deletado IS NULL')
             ->orderBy('nm_ano_convocacao', 'DESC')
             ->orderBy('nm_numero_convocacao', 'DESC')
             ->first();
@@ -53,7 +53,7 @@ class ConvocadosService
             ->where('fk_id_processo', $processoId)
             ->where('fk_id_cargo', $cargoId)
             ->where('pk_id_convocacao !=', $convocacaoAtualId)
-            ->where('is_deletado IS NULL')
+            ->where('dt_deletado IS NULL')
             ->groupStart()
                 ->where('nm_ano_convocacao <', $atual->nm_ano_convocacao)
                 ->orGroupStart()
@@ -103,15 +103,9 @@ class ConvocadosService
             $ehTitular   = (int) $convocado->nm_tipo === 1;
             $situacao    = $this->buscarSituacao($processoId, $cargoId, $idCandidato);
 
+            // Titulares da convocação anterior não são desclassificados automaticamente.
+            // A desclassificação deve ser publicada por um agente humano no Diário Oficial.
             if ($ehTitular) {
-                if (!$this->estaContratado($situacao)) {
-                    $this->atualizarOuCriarSituacao(
-                        $processoId,
-                        $cargoId,
-                        $idCandidato,
-                        SituacaoCandidatosEnum::DESCLASSIFICADO->value
-                    );
-                }
                 continue;
             }
 
@@ -209,18 +203,15 @@ class ConvocadosService
      * garantindo que ele não apareça em futuras convocações (a tela já filtra
      * situações bloqueantes).
      */
-    public function contratarCandidato(int $processoId, int $cargoId, int $candidatoId): void
-    {
+    public function contratarCandidato(int $processoId, int $cargoId, int $candidatoId): void{
         $this->transactional(function () use ($processoId, $cargoId, $candidatoId) {
             $convocacaoAtual = $this->buscarConvocacaoAtual($processoId, $cargoId);
-
             if ($convocacaoAtual !== null) {
                 $this->convocadosModel
                     ->where('fk_id_convocacao', (int) $convocacaoAtual->pk_id_convocacao)
                     ->where('fk_id_candidato', $candidatoId)
                     ->delete(null, true);
             }
-
             $this->atualizarOuCriarSituacao(
                 $processoId,
                 $cargoId,

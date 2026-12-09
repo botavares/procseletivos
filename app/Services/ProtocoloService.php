@@ -19,19 +19,21 @@ class ProtocoloService implements IProtocoloService{
         private IProtocoloRepository $protocoloRepository,
     ) {}
 
-    public function buscarOuGerar(int $candidatoId, int $cargoId, int $editalId): ProtocoloDTO
+    public function buscarOuGerar(int $candidatoId, int $cargoId, int $processoId, ?string $ip = null): ProtocoloDTO
     {
         $dadosCargo = $this->cargosModel
             ->where('pk_id_cargo', $cargoId)
             ->select('fk_id_secretaria')
             ->first();
 
-        $secretariaId = $dadosCargo->fk_id_secretaria ?? null;
+        $secretariaId = isset($dadosCargo->fk_id_secretaria)
+            ? (int) $dadosCargo->fk_id_secretaria
+            : null;
 
         $protocoloExistente = $this->protocoloModel
             ->where('fk_id_cadastrado', $candidatoId)
             ->where('fk_id_cargo', $cargoId)
-            ->where('fk_id_edital', $editalId)
+            ->where('fk_id_processo', $processoId)
             ->where('fk_id_secretaria', $secretariaId)
             ->first();
 
@@ -45,20 +47,22 @@ class ProtocoloService implements IProtocoloService{
             return ProtocoloDTO::fromDados(
                 $candidatoId,
                 $secretariaId,
-                $editalId,
+                $processoId,
                 $cargoId,
                 $cpfCandidato,
-                $protocoloExistente->ds_protocolo
+                $protocoloExistente->ds_protocolo,
+                $ip
             );
         }
 
         return ProtocoloDTO::fromDados(
             $candidatoId,
             $secretariaId,
-            $editalId,
+            $processoId,
             $cargoId,
             $cpfCandidato,
-            null
+            null,
+            $ip
         );
     }
 
@@ -69,7 +73,7 @@ class ProtocoloService implements IProtocoloService{
         $existe = $this->protocoloModel
             ->where('fk_id_cadastrado', $dto->idCadastrado)
             ->where('fk_id_cargo', $dto->idCargo)
-            ->where('fk_id_edital', $dto->idEdital)
+            ->where('fk_id_processo', $dto->idProcesso)
             ->where('fk_id_secretaria', $dto->idSecretaria)
             ->first();
 
@@ -77,7 +81,7 @@ class ProtocoloService implements IProtocoloService{
             return $this->protocoloModel
                 ->where('fk_id_cadastrado', $dto->idCadastrado)
                 ->where('fk_id_cargo', $dto->idCargo)
-                ->where('fk_id_edital', $dto->idEdital)
+                ->where('fk_id_processo', $dto->idProcesso)
                 ->where('fk_id_secretaria', $dto->idSecretaria)
                 ->set($dados)
                 ->update() !== false;

@@ -10,7 +10,7 @@ class CargosCursosModel extends Model{
     protected $useAutoIncrement = false;
     protected $allowedFields = [
         'fk_id_secretaria',
-        'fk_id_processos_seletivo',
+        'fk_id_processo',
         'fk_id_cargo',
         'fk_id_curso',
         'ds_pontuacao_minima',
@@ -40,7 +40,7 @@ class CargosCursosModel extends Model{
             ->where('tb_cargos_aperfeicoamentos.fk_id_cargo', $idCargo);
 
         if ($idProcesso !== null) {
-            $builder->where('tb_cargos_aperfeicoamentos.fk_id_processos_seletivo', $idProcesso);
+            $builder->where('tb_cargos_aperfeicoamentos.fk_id_processo_seletivo', $idProcesso);
         }
 
         return $builder->orderBy('tb_cursos_aperfeicoamentos.ds_nome_curso', 'ASC')

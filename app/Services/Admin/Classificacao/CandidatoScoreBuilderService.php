@@ -168,7 +168,12 @@ class CandidatoScoreBuilderService
             ->select("{$campoFk}, ds_pontuacao_maxima")
             ->where('fk_id_cargo', $cargo);
 
-        if ($secretaria !== null) {
+        if ($secretaria !== null && (int) $secretaria > 0) {
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
+        } elseif ($secretaria !== null) {
             $builder->where('fk_id_secretaria', $secretaria);
         }
 
@@ -209,7 +214,12 @@ class CandidatoScoreBuilderService
             ->where('fk_id_cargo', $cargo)
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
-        if ($secretaria !== null) {
+        if ($secretaria !== null && (int) $secretaria > 0) {
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
+        } elseif ($secretaria !== null) {
             $builder->where('fk_id_secretaria', $secretaria);
         }
 
@@ -243,7 +253,12 @@ class CandidatoScoreBuilderService
             ->where('fk_id_cargo', $cargo)
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
-        if ($secretaria !== null) {
+        if ($secretaria !== null && (int) $secretaria > 0) {
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
+        } elseif ($secretaria !== null) {
             $builder->where('fk_id_secretaria', $secretaria);
         }
 
@@ -277,7 +292,12 @@ class CandidatoScoreBuilderService
             ->where('fk_id_cargo', $cargo)
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
-        if ($secretaria !== null) {
+        if ($secretaria !== null && (int) $secretaria > 0) {
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
+        } elseif ($secretaria !== null) {
             $builder->where('fk_id_secretaria', $secretaria);
         }
 
@@ -311,7 +331,12 @@ class CandidatoScoreBuilderService
             ->where('fk_id_cargo', $cargo)
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
-        if ($secretaria !== null) {
+        if ($secretaria !== null && (int) $secretaria > 0) {
+            $builder->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
+        } elseif ($secretaria !== null) {
             $builder->where('fk_id_secretaria', $secretaria);
         }
 

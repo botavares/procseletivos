@@ -40,7 +40,7 @@ final class ProcessosDocumentosIntegrationTest extends CIUnitTestCase
                 dt_divulga_resultado TEXT,
                 nm_meses_validade INTEGER NOT NULL DEFAULT 12,
                 nm_prorrogado INTEGER NOT NULL DEFAULT 0,
-                is_deletado TEXT
+                dt_deletado TEXT
             )
         ");
 
@@ -59,7 +59,7 @@ final class ProcessosDocumentosIntegrationTest extends CIUnitTestCase
                 nm_documento_retificado INTEGER NOT NULL DEFAULT 0,
                 dt_data_publicacao TEXT,
                 dt_data_substituicao TEXT,
-                is_deletado TEXT
+                dt_deletado TEXT
             )
         ");
 
@@ -120,7 +120,7 @@ final class ProcessosDocumentosIntegrationTest extends CIUnitTestCase
         $this->assertSame(100, (int) $registro->nm_numero_documento);
         $this->assertSame(2026, (int) $registro->nm_ano_documento);
         $this->assertSame('COD-001', $registro->ds_codigo_oficial);
-        $this->assertNull($registro->is_deletado);
+        $this->assertNull($registro->dt_deletado);
     }
 
     public function testAlteracaoDocumento(): void
@@ -194,7 +194,7 @@ final class ProcessosDocumentosIntegrationTest extends CIUnitTestCase
         // Mas deve existir se consultar com withDeleted()
         $registroDeletado = $this->model->withDeleted()->find($id);
         $this->assertNotNull($registroDeletado);
-        $this->assertNotNull($registroDeletado->is_deletado);
+        $this->assertNotNull($registroDeletado->dt_deletado);
     }
 
     public function testRetificacaoAtualizaEditalDeAbertura(): void

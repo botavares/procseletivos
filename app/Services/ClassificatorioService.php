@@ -24,29 +24,7 @@ class ClassificatorioService implements IClassificatorioService
         return $this->cargosModel->where('pk_id_cargo', $cargoId)->first();
     }
 
-    private function resolverEditalPorProcesso(int $processoId): ?int
-    {
-        $row = $this->db->table('tb_processos')
-            ->select('nm_numero_processo, nm_ano_processo')
-            ->where('pk_id_processo', $processoId)
-            ->where("(is_deletado IS NULL OR is_deletado = '0000-00-00 00:00:00')", null, false)
-            ->get()
-            ->getRow();
 
-        if (!$row) {
-            return null;
-        }
-
-        $numeroCompleto = ((int) $row->nm_numero_processo * 10000) + (int) $row->nm_ano_processo;
-
-        $edital = $this->db->table('tb_editais')
-            ->select('pk_id_edital')
-            ->where('ds_numero_edital', $numeroCompleto)
-            ->get()
-            ->getRow();
-
-        return $edital ? (int) $edital->pk_id_edital : null;
-    }
 
     public function buscarRequisitos(int $cargoId): array
     {
@@ -60,12 +38,10 @@ class ClassificatorioService implements IClassificatorioService
 
     public function buscarDadosCadastrados(int $candidatoId, int $cargoId, int $processoId): array
     {
-        $editalId = $this->resolverEditalPorProcesso($processoId);
-
         $experiencias = $this->experienciaService->buscarDadosCadastrados($candidatoId, $cargoId, $processoId);
-        $escolaridades = $this->escolaridadeService->buscarDadosCadastrados($candidatoId, $cargoId, $editalId ?? 0);
-        $aperfeicoamentos = $this->aperfeicoamentoService->buscarDadosCadastrados($candidatoId, $cargoId, $editalId ?? 0);
-        $criterios = $this->criterioAdicionalService->buscarDadosCadastrados($candidatoId, $cargoId, $editalId ?? 0);
+        $escolaridades = $this->escolaridadeService->buscarDadosCadastrados($candidatoId, $cargoId, $processoId);
+        $aperfeicoamentos = $this->aperfeicoamentoService->buscarDadosCadastrados($candidatoId, $cargoId, $processoId);
+        $criterios = $this->criterioAdicionalService->buscarDadosCadastrados($candidatoId, $cargoId, $processoId);
 
         return array_merge(
             $experiencias,
@@ -86,15 +62,16 @@ class ClassificatorioService implements IClassificatorioService
 
     public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $processoId): bool
     {
-        $editalId = $this->resolverEditalPorProcesso($processoId);
+        $dadosCargo = $this->buscarDadosCargo($cargoId);
+        $secretariaId = $dadosCargo?->fk_id_secretaria ?? null;
 
         $this->db->transStart();
 
         try {
-            $this->experienciaService->processarFormulario($post, $candidatoId, $cargoId, $processoId);
-            $this->escolaridadeService->processarFormulario($post, $candidatoId, $cargoId, $editalId ?? 0);
-            $this->aperfeicoamentoService->processarFormulario($post, $candidatoId, $cargoId, $editalId ?? 0);
-            $this->criterioAdicionalService->processarFormulario($post, $candidatoId, $cargoId, $editalId ?? 0);
+            $this->experienciaService->processarFormulario($post, $candidatoId, $cargoId, $processoId, $secretariaId);
+            $this->escolaridadeService->processarFormulario($post, $candidatoId, $cargoId, $processoId, $secretariaId);
+            $this->aperfeicoamentoService->processarFormulario($post, $candidatoId, $cargoId, $processoId, $secretariaId);
+            $this->criterioAdicionalService->processarFormulario($post, $candidatoId, $cargoId, $processoId, $secretariaId);
 
             $this->db->transComplete();
 

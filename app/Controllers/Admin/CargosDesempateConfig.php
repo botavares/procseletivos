@@ -69,6 +69,11 @@ class CargosDesempateConfig extends BaseController
             $idCargo = $this->request->getGet('cargo');
         }
 
+        //quando não houve nenhum parâmetro redirecionar para tela de processos seletivos
+        if(!$idCargo && !$idProcesso){
+            return redirect()->to(base_url_adm('ProcessosSeletivos'));
+        }
+
         $cargoSelecionado = null;
         $processo = null;
         $configuracoes = [];
@@ -99,6 +104,27 @@ class CargosDesempateConfig extends BaseController
                 $idProcesso ? (int)$idProcesso : null,
                 $fkIdSecretaria
             );
+
+            // Se ainda nao existe nenhum criterio, cria automaticamente o primeiro critério "Pontuacao Total"
+            if (empty($configuracoes)) {
+                $this->cargosDesempateConfigModel->insert([
+                    'fk_id_secretaria'        => $fkIdSecretaria,
+                    'fk_id_cargo'             => (int)$idCargo,
+                    'fk_id_processo_seletivo' => $idProcesso ? (int)$idProcesso : null,
+                    'ds_ordem'                => 1,
+                    'ds_tipo_criterio'        => 'PONTUACAO_TOTAL',
+                    'fk_id_referencia'        => null,
+                    'ds_direcao'              => 'DESC',
+                    'ds_descricao'            => 'Total de Pontos',
+                    'ds_parametro_extra'      => null,
+                ]);
+
+                $configuracoes = service('adminDesempateConfigService')->buscarConfiguracao(
+                    (int)$idCargo,
+                    $idProcesso ? (int)$idProcesso : null,
+                    $fkIdSecretaria
+                );
+            }
 
             // Carrega referencias do cargo para os dropdowns
             $referencias['experiencias'] = $this->experienciasModel->listarExperienciasPorCargo((int)$idCargo);

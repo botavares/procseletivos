@@ -8,6 +8,7 @@
 				<div class="col-sm-6">
 					<ol class="breadcrumb float-sm-right">
 						<li class="breadcrumb-item"><a href="<?= base_url_adm('Dashboard') ?>">Home</a></li>
+						<li class="breadcrumb-item"><a href="<?= base_url_adm('ProcessosSeletivos') ?>">Processos Seletivos</a></li>
 						<li class="breadcrumb-item active">Processos × Cargos</li>
 					</ol>
 				</div>
@@ -112,14 +113,24 @@
 												<th class="text-center">C. Horária</th>
 												<th class="text-right">Remuneração</th>
 												<th class="text-center" style="width: 120px;">Alterar</th>
-												<th class="text-center" style="width: 170px;">Adicionar Classificatórios</th>
-												<th class="text-center" style="width: 120px;">Excluir</th>
+												<th class="text-center" style="width: 170px;">Classificatórios</th>
+												<th class="text-center" style="width: 140px;">Desempate</th>
+												<th class="text-center" style="width: 100px;">Excluir</th>
 											</tr>
 										</thead>
 										<tbody>
 											<?php foreach ($vinculados as $v): ?>
+												<?php
+												$temClassificatorios = (bool) ($v->tem_dados_classificatorios ?? 0);
+												$temDesempate        = (bool) ($v->tem_criterio_desempate ?? 0);
+												?>
 												<tr>
-													<td class="align-middle"><?= esc($v->ds_nome_cargo) ?></td>
+													<td class="align-middle">
+														<?= esc($v->ds_nome_cargo) ?>
+														<?php if ($temClassificatorios && $temDesempate): ?>
+															<i class="fas fa-check-double text-success ml-1" title="Dados classificatórios e critério de desempate cadastrados"></i>
+														<?php endif; ?>
+													</td>
 													<td class="text-center align-middle"><?= esc($v->nm_vagas) ?></td>
 													<td class="text-center align-middle"><?= esc($v->nm_vagas_pcd ?? '-') ?></td>
 													<td class="text-center align-middle">
@@ -136,10 +147,18 @@
 													</td>
 													<td class="text-center align-middle">
 														<a href="<?= base_url_adm('ProcessosCargos/classificatorios/' . ($processo->pk_id_processo ?? 0) . '/' . $v->fk_id_cargo) ?>"
-														   class="btn btn-success btn-sm"
-														   title="Gerenciar dados classificatórios do cargo">
-															<i class="fas fa-clipboard-list mr-1"></i> Classificatórios
+														   class="btn btn-<?= $temClassificatorios ? 'success' : 'outline-secondary' ?> btn-sm"
+														   title="<?= $temClassificatorios ? 'Dados classificatórios cadastrados' : 'Cadastrar dados classificatórios' ?>">
+															<i class="fas fa-clipboard-list mr-1"></i>
+															<?= $temClassificatorios ? 'Completo' : 'Pendente' ?>
 														</a>
+													</td>
+													<td class="text-center align-middle">
+														<span class="badge badge-<?= $temDesempate ? 'success' : 'secondary' ?> badge-pill py-1 px-2"
+															  title="<?= $temDesempate ? 'Critério de desempate cadastrado' : 'Critério de desempate pendente' ?>">
+															<i class="fas fa-<?= $temDesempate ? 'check' : 'minus' ?> mr-1"></i>
+															<?= $temDesempate ? 'Configurado' : 'Pendente' ?>
+														</span>
 													</td>
 													<td class="text-center align-middle">
 														<button type="button"

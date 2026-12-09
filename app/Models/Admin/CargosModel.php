@@ -48,12 +48,23 @@ class CargosModel extends Model{
         return $this->where('pk_id_cargo', $id)->first();
     }
 
+    /**
+     * Retorna os dados de carga horária do cargo diretamente da tabela tb_cargos.
+     */
+    public function getCargoComCargaHoraria(int $id): ?object
+    {
+        return $this->select('pk_id_cargo, ds_nome_cargo, nm_carga_horaria, nm_tipo_carga_horaria, fk_id_secretaria')
+                    ->where('pk_id_cargo', $id)
+                    ->first();
+    }
+
 
     public function getCargosByProcesso($idProcesso){
         $builder = $this->db->table('tb_processos_cargos');
         $builder->select('tb_cargos.*');
         $builder->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo');
         $builder->where('tb_processos_cargos.fk_id_processo', $idProcesso);
+        $builder->where('tb_processos_cargos.dt_deletado IS NULL');
         $query = $builder->get();
         return $query->getResult();
     }
@@ -64,6 +75,7 @@ class CargosModel extends Model{
         $builder->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo');
         $builder->where('tb_processos_cargos.fk_id_processo', $processo);
         $builder->where('tb_processos_cargos.fk_id_cargo', $cargo);
+        $builder->where('tb_processos_cargos.dt_deletado IS NULL');
         $query = $builder->get();
         return $query->getRow();
     }

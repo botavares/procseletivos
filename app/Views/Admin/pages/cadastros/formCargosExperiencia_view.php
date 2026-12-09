@@ -107,25 +107,9 @@
                                                <small class="form-text text-muted">
                                                    Insira qual é a pontuação máxima que o candidato pode obter com essa experiência.
                                                </small>
+                                        <input type="hidden" name="ds_tipo_campo" id="ds_tipo_campo" value="SELECT">
                                     </div>
                                 </div>
-                                <!-- TIPO DE CAMPO -->
-                                <div class="form-group">
-                                    <label>Como o candidato irá preencher os dados dessa experiência?</label>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="ds_tipo_campo" id="tipo_campo_digitar" value="INPUT">
-                                        <label class="form-check-label" for="tipo_campo_digitar">
-                                            O candidato vai digitar o total de experiência que ele possui
-                                        </label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="ds_tipo_campo" id="tipo_campo_escolher" value="SELECT">
-                                        <label class="form-check-label" for="tipo_campo_escolher">
-                                            O candidato vai escolher o valor oferecido a ele (recomendado)
-                                        </label>
-                                    </div>
-                                </div>
-
                                 <hr>
 
                                 <!-- FOOTER -->
@@ -241,20 +225,6 @@
 
 <script>
     $(document).ready(function() {
-        // DataTable
-        var table = $('#tabela-experiencias-cargo').DataTable({
-            language: {
-                url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
-            },
-            pageLength: 10,
-            lengthChange: true,
-            searching: true,
-            ordering: true,
-            info: true,
-            autoWidth: false,
-            responsive: true
-        });
-
         // Abrir modal ao clicar em retirar
         $(document).on('click', '.btn-retirar-experiencia', function() {
             var id   = $(this).data('id');

@@ -49,13 +49,27 @@ class EscolaridadesCargosElegiveisModel extends Model{
 
     /**
      * Retorna escolaridades elegíveis para um cargo.
-     * Se a escolaridade não tiver vínculos, ela é considerada elegível para todos.
+     *
+     * Quando $somenteVinculadas for false (padrão), mantém a compatibilidade
+     * anterior: escolaridades explicitamente vinculadas ao cargo OU sem
+     * nenhum vínculo (disponíveis para todos).
+     *
+     * Quando $somenteVinculadas for true, retorna APENAS as escolaridades
+     * que possuem vínculo explícito com o cargo na tb_escolaridades_cargos_elegiveis.
      */
-    public function listarEscolaridadesPorCargo(int $idCargo)
+    public function listarEscolaridadesPorCargo(int $idCargo, bool $somenteVinculadas = false)
     {
         $builder = $this->db->table('tb_escolaridades e')
             ->select('e.*')
             ->orderBy('e.ds_nome_escolaridade', 'ASC');
+
+        if ($somenteVinculadas) {
+            $builder
+                ->join('tb_escolaridades_cargos_elegiveis ele', 'ele.fk_id_escolaridade = e.pk_id_escolaridade', 'inner')
+                ->where('ele.fk_id_cargo', $idCargo);
+
+            return $builder->get()->getResult();
+        }
 
         $subQuery = $this->db->table('tb_escolaridades_cargos_elegiveis')
             ->select('fk_id_escolaridade')

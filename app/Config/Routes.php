@@ -41,6 +41,7 @@ $routes->get('/Cadastros/dadosCandidato', 'Cadastros::dadosCandidato', ['as' => 
 $routes->get('/Cadastros/dadosClassificatorios/(:num)/(:num)/(:num)', 'Cadastros::dadosClassificatorios/$1/$2/$3', ['as' => 'dadosClassificatorios']);
 $routes->get('/Cadastros/sucessoClassificatorio/(:num)/(:num)/(:num)', 'Cadastros::sucessoClassificatorio/$1/$2/$3', ['as' => 'sucessoClassificatorio']);
 $routes->get('/Cadastros/gerarComprovante/(:num)/(:num)/(:num)', 'Cadastros::gerarComprovante/$1/$2/$3', ['as' => 'gerarComprovante']);
+$routes->get('/Cadastros/visualizarComprovante/(:num)/(:num)/(:num)', 'Cadastros::visualizarComprovante/$1/$2/$3', ['as' => 'visualizarComprovante']);
 $routes->get('/Cadastros/detalhesRecurso/(:any)', 'Cadastros::detalhesRecurso/$1', ['as' => 'detalhesRecurso']);
 $routes->get('/Cadastros/logOut', 'Cadastros::logOut', ['as' => 'logOut']);
 

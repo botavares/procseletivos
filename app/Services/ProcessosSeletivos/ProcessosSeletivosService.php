@@ -337,9 +337,9 @@ class ProcessosSeletivosService implements IProcessosSeletivos
             )
             ->join('tb_situacao_processos', 'tb_situacao_processos.fk_id_processo = tb_processos.pk_id_processo', 'left')
             ->join('tb_secretarias', 'tb_secretarias.pk_id_secretaria = tb_processos.fk_id_secretaria', 'left')
-            ->join('tb_processos_cargos', 'tb_processos_cargos.fk_id_processo = tb_processos.pk_id_processo', 'left')
+            ->join('tb_processos_cargos', 'tb_processos_cargos.fk_id_processo = tb_processos.pk_id_processo AND tb_processos_cargos.dt_deletado IS NULL', 'left')
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo', 'left')
-            ->where("(tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')")
+            ->where("(tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')", null, false)
             ->whereNotIn('tb_processos.nm_situacao', [4, 5]); // exclui VIGENTE e ENCERRADO
 
         if ($idSecretaria > 0) {
@@ -370,7 +370,7 @@ class ProcessosSeletivosService implements IProcessosSeletivos
             )
             ->join('tb_situacao_processos', 'tb_situacao_processos.fk_id_processo = tb_processos.pk_id_processo', 'left')
             ->join('tb_secretarias', 'tb_secretarias.pk_id_secretaria = tb_processos.fk_id_secretaria', 'left')
-            ->where("(tb_processos.is_deletado IS NULL OR tb_processos.is_deletado = '0000-00-00 00:00:00')")
+            ->where("(tb_processos.dt_deletado IS NULL OR tb_processos.dt_deletado = '0000-00-00 00:00:00')", null, false)
             ->whereIn('tb_processos.nm_situacao', [3, 4]); // RESULTADO PUBLICADO ou VIGENTE
 
         if ($idSecretaria !== null && $idSecretaria > 0) {
@@ -681,24 +681,15 @@ class ProcessosSeletivosService implements IProcessosSeletivos
     }
 
     /**
-     * Retorna o ID do edital legado associado ao processo seletivo, se existir.
+     * Retorna o próprio ID do processo como identificador do edital.
+     *
+     * Anteriormente buscava o ID em tb_editais; essa tabela legada foi
+     * eliminada e o processo seletivo agora representa o edital.
      */
     public function buscarEditalIdPorProcesso(int $idProcesso): ?int
     {
         $processo = $this->model->find($idProcesso);
 
-        if (!$processo) {
-            return null;
-        }
-
-        $numeroCompleto = ((int) $processo->nm_numero_processo * 10000) + (int) $processo->nm_ano_processo;
-
-        $edital = \Config\Database::connect()
-            ->table('tb_editais')
-            ->where('ds_numero_edital', $numeroCompleto)
-            ->get()
-            ->getRow();
-
-        return $edital ? (int) $edital->pk_id_edital : null;
+        return $processo ? (int) $processo->pk_id_processo : null;
     }
 }

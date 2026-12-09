@@ -8,6 +8,7 @@
 				<div class="col-sm-6">
 					<ol class="breadcrumb float-sm-right">
 						<li class="breadcrumb-item"><a href="<?= base_url_adm("Dashboard") ?>">Home</a></li>
+						<li class="breadcrumb-item"><a href="<?= base_url_adm('ProcessosCargos/classificatorios/' . $idProcesso . '/' . $cargoSelecionado->pk_id_cargo) ?>">Classificatório</a></li>
 						<li class="breadcrumb-item active">Config Desempate</li>
 					</ol>
 				</div>
@@ -40,17 +41,27 @@
 									</strong>.
 								</div>
 							<?php endif; ?>
-							<div class="form-group">
-								<label for="cargo">Cargo:</label>
-								<select class="form-control" name="cargo" id="cargo" onchange="if(this.value) window.location.href = '<?= !empty($idProcesso) ? base_url_adm('CargosDesempateConfig') . '/' . $idProcesso : base_url_adm('CargosDesempateConfig') ?>/' + this.value;">
-									<option value="">-- Selecione --</option>
-									<?php foreach ($cargos as $cargo): ?>
-											<option value="<?= $cargo->pk_id_cargo ?>" <?= ($cargoSelecionado && $cargoSelecionado->pk_id_cargo == $cargo->pk_id_cargo) ? 'selected' : '' ?>>
-												<?= esc($cargo->ds_nome_cargo) ?>
-											</option>
-										<?php endforeach; ?>
-									</select>
+							<?php if ($cargoSelecionado): ?>
+								<div class="form-group">
+									<label>Cargo:</label>
+									<p class="form-control-plaintext border rounded p-2 bg-light">
+										<strong><?= esc($cargoSelecionado->ds_nome_cargo) ?></strong>
+									</p>
+									<input type="hidden" name="cargo" id="cargo" value="<?= $cargoSelecionado->pk_id_cargo ?>">
 								</div>
+							<?php else: ?>
+								<div class="form-group">
+									<label for="cargo">Cargo:</label>
+									<select class="form-control" name="cargo" id="cargo" onchange="if(this.value) window.location.href = '<?= !empty($idProcesso) ? base_url_adm('CargosDesempateConfig') . '/' . $idProcesso : base_url_adm('CargosDesempateConfig') ?>/' + this.value;">
+										<option value="">-- Selecione --</option>
+										<?php foreach ($cargos as $cargo): ?>
+												<option value="<?= $cargo->pk_id_cargo ?>" <?= ($cargoSelecionado && $cargoSelecionado->pk_id_cargo == $cargo->pk_id_cargo) ? 'selected' : '' ?>>
+													<?= esc($cargo->ds_nome_cargo) ?>
+												</option>
+											<?php endforeach; ?>
+										</select>
+									</div>
+							<?php endif; ?>
 						</div>
 					</div>
 				</div>
@@ -151,9 +162,9 @@
 										<div class="col-md-3">
 											<div class="form-group">
 												<label>Tipo de Critério <span class="text-danger">*</span></label>
-												<select class="form-control" name="ds_tipo_criterio" id="tipo-criterio" required onchange="atualizarReferencia()">
-													<option value="">-- Selecione --</option>
-													<option value="PONTUACAO_TOTAL">Pontuacao Total</option>
+											<select class="form-control" name="ds_tipo_criterio" id="tipo-criterio" required onchange="atualizarReferencia(); atualizarDescricaoAutomatica();">
+												<option value="">-- Selecione --</option>
+												<option value="PONTUACAO_TOTAL">Pontuacao Total</option>
 													<option value="PONTUACAO_EXPERIENCIAS">Total Experiencias</option>
 													<option value="PONTUACAO_ESCOLARIDADES">Total Escolaridades</option>
 													<option value="PONTUACAO_CRITERIOS_ADICIONAIS">Total Criterios Adicionais</option>
@@ -243,9 +254,9 @@
 						<div class="col-md-4">
 							<div class="form-group">
 								<label>Tipo de Critério <span class="text-danger">*</span></label>
-								<select class="form-control" name="ds_tipo_criterio" id="edit_tipo_criterio" required onchange="atualizarReferenciaEdicao()">
-									<option value="">-- Selecione --</option>
-									<option value="PONTUACAO_TOTAL">Pontuacao Total</option>
+										<select class="form-control" name="ds_tipo_criterio" id="edit_tipo_criterio" required onchange="atualizarReferenciaEdicao(); atualizarDescricaoAutomaticaEdicao();">
+											<option value="">-- Selecione --</option>
+											<option value="PONTUACAO_TOTAL">Pontuacao Total</option>
 									<option value="PONTUACAO_EXPERIENCIAS">Total Experiencias</option>
 									<option value="PONTUACAO_ESCOLARIDADES">Total Escolaridades</option>
 									<option value="PONTUACAO_CRITERIOS_ADICIONAIS">Total Criterios Adicionais</option>
@@ -358,6 +369,22 @@ function atualizarReferencia() {
     }
 }
 
+function atualizarDescricaoAutomatica() {
+    const tipo = document.getElementById('tipo-criterio').value;
+    const descricao = document.getElementById('ds_descricao');
+    if (tipo === 'PONTUACAO_TOTAL') {
+        descricao.value = 'Total de Pontos';
+    }
+}
+
+function atualizarDescricaoAutomaticaEdicao() {
+    const tipo = document.getElementById('edit_tipo_criterio').value;
+    const descricao = document.getElementById('edit_descricao');
+    if (tipo === 'PONTUACAO_TOTAL') {
+        descricao.value = 'Total de Pontos';
+    }
+}
+
 function atualizarReferenciaEdicao(valorSelecionado = null) {
     const tipoCriterio = document.getElementById('edit_tipo_criterio').value;
     const container = document.getElementById('edit-referencia-container');
@@ -437,6 +464,7 @@ function atualizarCsrfPorResposta(data) {
 
 document.addEventListener('DOMContentLoaded', function() {
     atualizarReferencia();
+    atualizarDescricaoAutomatica();
     atualizarCsrf();
 });
 
@@ -531,6 +559,7 @@ function editarCriterio(idDesempate) {
     document.getElementById('edit_descricao').value = config.descricao;
 
     atualizarReferenciaEdicao(config.idReferencia);
+    atualizarDescricaoAutomaticaEdicao();
 
     $('#modalEditar').modal('show');
 }

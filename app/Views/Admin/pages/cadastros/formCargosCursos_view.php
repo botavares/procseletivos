@@ -109,22 +109,8 @@
                                                </small>
                                     </div>
                                 </div>
-                                <!-- TIPO DE CAMPO -->
-                                <div class="form-group">
-                                    <label>Como o candidato ira preencher os dados desse curso de aperfeicoamento?</label>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="ds_tipo_campo" id="tipo_campo_digitar" value="INPUT">
-                                        <label class="form-check-label" for="tipo_campo_digitar">
-                                            O candidato vai digitar o total de cursos de aperfeicoamento que ele possui. (Recomendado)
-                                        </label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="ds_tipo_campo" id="tipo_campo_escolher" value="SELECT">
-                                        <label class="form-check-label" for="tipo_campo_escolher">
-                                            O candidato vai escolher o valor oferecido a ele.
-                                        </label>
-                                    </div>
-                                </div>
+                                <!-- TIPO DE CAMPO (definido automaticamente por min/max) -->
+                                <input type="hidden" name="ds_tipo_campo" id="ds_tipo_campo" value="">
 
                                 <hr>
 
@@ -240,20 +226,21 @@
 </div>
 
 <script>
+    function atualizarTipoCampoCurso() {
+        var min = parseFloat($('#ds_pontuacao_minima').val());
+        var max = parseFloat($('#ds_pontuacao_maxima').val());
+
+        if (!isNaN(min) && !isNaN(max) && min === max) {
+            $('#ds_tipo_campo').val('SELECT');
+        } else if (!isNaN(min) || !isNaN(max)) {
+            $('#ds_tipo_campo').val('INPUT');
+        }
+    }
+
     $(document).ready(function() {
-        // DataTable
-        var table = $('#tabela-cursos-cargo').DataTable({
-            language: {
-                url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
-            },
-            pageLength: 10,
-            lengthChange: true,
-            searching: true,
-            ordering: true,
-            info: true,
-            autoWidth: false,
-            responsive: true
-        });
+        // Atualiza tipo de campo ao digitar pontuacao
+        $('#ds_pontuacao_minima, #ds_pontuacao_maxima').on('input', atualizarTipoCampoCurso);
+        atualizarTipoCampoCurso();
 
         // Abrir modal ao clicar em retirar
         $(document).on('click', '.btn-retirar-curso', function() {
@@ -265,42 +252,13 @@
             $('#modalRetirarCurso').modal('show');
         });
 
-        // Carregar dados no formulario ao clicar em alterar
-        $(document).on('click', '.btn-alterar-curso', function() {
-            var id = $(this).data('id');
-
-            $.ajax({
-                url: '<?= base_url_adm('CargosCursos/buscarAssociacao') ?>/' + id,
-                type: 'GET',
-                dataType: 'json',
-                success: function(data) {
-                    if (data && !data.erro) {
-                        $('#pk_id_cargo_aperfeicoamento').val(data.pk_id_cargo_aperfeicoamento);
-                        $('#acao').val('update');
-                        $('#fk_id_curso').val(data.fk_id_curso).trigger('change');
-                        $('#ds_pontuacao_minima').val(data.ds_pontuacao_minima);
-                        $('#ds_pontuacao_maxima').val(data.ds_pontuacao_maxima);
-
-                        if (data.ds_tipo_campo === 'INPUT') {
-                            $('#tipo_campo_digitar').prop('checked', true);
-                        } else if (data.ds_tipo_campo === 'SELECT') {
-                            $('#tipo_campo_escolher').prop('checked', true);
-                        } else {
-                            $('input[name="ds_tipo_campo"]').prop('checked', false);
-                        }
-
-                        // Rolar ate o formulario
-                        $('html, body').animate({
-                            scrollTop: $('#formCursosCargo').offset().top - 100
-                        }, 500);
-                    } else {
-                        alert('Erro ao buscar dados do curso.');
-                    }
-                },
-                error: function() {
-                    alert('Erro ao buscar dados do curso.');
-                }
-            });
+        // Botao Limpar: reseta o formulario para nova associacao
+        $('#btnLimpar').on('click', function() {
+            $('#formCursosCargo')[0].reset();
+            $('#pk_id_cargo_aperfeicoamento').val('');
+            $('#acao').val('create');
+            atualizarTipoCampoCurso();
         });
-
+    });
+</script>
 

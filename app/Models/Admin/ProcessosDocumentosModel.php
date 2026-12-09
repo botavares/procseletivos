@@ -15,7 +15,7 @@ class ProcessosDocumentosModel extends Model
     protected $returnType       = 'object';
     protected $useTimestamps    = false;
     protected $useSoftDeletes   = true;
-    protected $deletedField     = 'is_deletado';
+    protected $deletedField     = 'dt_deletado';
 
     protected $allowedFields = [
         'fk_id_secretaria',
@@ -152,7 +152,7 @@ class ProcessosDocumentosModel extends Model
     public function porProcessoId(int $idProcesso): array
     {
         return $this->where('fk_processo_referencia', $idProcesso)
-                    ->where('is_deletado IS NULL')
+                    ->where("{$this->deletedField} IS NULL")
                     ->orderBy('nm_tipo', 'ASC')
                     ->orderBy('nm_numero_documento', 'DESC')
                     ->findAll();
@@ -165,7 +165,7 @@ class ProcessosDocumentosModel extends Model
     {
         $builder = $this->where('fk_processo_referencia', $idProcesso)
                        ->where('nm_tipo', TiposDocumentosEnum::EDITAL_ABERTURA->value)
-                       ->where('is_deletado IS NULL');
+                       ->where("{$this->deletedField} IS NULL");
 
         if ($excetoId) {
             $builder->where('pk_id_documento !=', $excetoId);
@@ -181,7 +181,7 @@ class ProcessosDocumentosModel extends Model
     {
         return $this->where('fk_processo_referencia', $idProcesso)
                     ->where('nm_tipo', TiposDocumentosEnum::EDITAL_ABERTURA->value)
-                    ->where('is_deletado IS NULL')
+                    ->where("{$this->deletedField} IS NULL")
                     ->orderBy('pk_id_documento', 'DESC')
                     ->first() ?: null;
     }
@@ -194,7 +194,7 @@ class ProcessosDocumentosModel extends Model
         $builder = $this->where('fk_processo_referencia', $idProcesso)
                         ->where('nm_tipo', TiposDocumentosEnum::RETIFICACAO->value)
                         ->where('nm_versao_vigente', 1)
-                        ->where('is_deletado IS NULL');
+                        ->where("{$this->deletedField} IS NULL");
 
         if ($excetoId) {
             $builder->where('pk_id_documento !=', $excetoId);
@@ -220,7 +220,7 @@ class ProcessosDocumentosModel extends Model
                     TiposDocumentosEnum::HOMOLOGACAO->value,
                 ]
             )
-            ->where('is_deletado', null)
+            ->where("{$this->deletedField} IS NULL")
             ->set(['nm_versao_vigente' => 0])
             ->update();
     }

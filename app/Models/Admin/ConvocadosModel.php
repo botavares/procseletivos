@@ -14,7 +14,7 @@ class ConvocadosModel extends Model
     protected $returnType       = 'object';
     protected $useTimestamps    = false;
     protected $useSoftDeletes   = true;
-    protected $deletedField     = 'is_deletado';
+    protected $deletedField     = 'dt_deletado';
 
     protected $allowedFields = [
         'fk_id_convocacao', //chave primaria da convocação

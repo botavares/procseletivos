@@ -78,8 +78,7 @@ class SituacaoProcessosService
         $builder = $this->processosModel->builder();
 
         $processos = $builder
-            ->where('is_deletado IS NULL')
-            ->orWhere("is_deletado = '0000-00-00 00:00:00'")
+            ->where("(dt_deletado IS NULL OR dt_deletado = '0000-00-00 00:00:00')", null, false)
             ->get()
             ->getResult();
 

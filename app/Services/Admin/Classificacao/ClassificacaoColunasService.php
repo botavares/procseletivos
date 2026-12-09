@@ -73,7 +73,7 @@ class ClassificacaoColunasService
             ->join('tb_cursos_aperfeicoamentos c', 'c.pk_id_curso = ca.fk_id_curso')
             ->where('ca.fk_id_cargo', $cargo)
             ->orderBy('c.ds_nome_curso', 'ASC');
-        $this->aplicarFiltroProcesso($builder, $processo, 'ca', 'fk_id_processos_seletivo');
+        $this->aplicarFiltroProcesso($builder, $processo, 'ca', 'fk_id_processo_seletivo');
         $this->aplicarFiltroSecretaria($builder, $secretaria, 'ca');
         $aperfeicoamentos = $builder->get()->getResultArray();
 
@@ -131,7 +131,10 @@ class ClassificacaoColunasService
     private function aplicarFiltroSecretaria($builder, ?int $secretaria, string $alias, string $coluna = 'fk_id_secretaria'): void
     {
         if ($secretaria !== null) {
-            $builder->where("{$alias}.{$coluna}", $secretaria);
+            $builder->groupStart()
+                ->where("{$alias}.{$coluna}", $secretaria)
+                ->orWhere("{$alias}.{$coluna} IS NULL", null, false)
+                ->groupEnd();
         }
     }
 
@@ -168,7 +171,10 @@ class ClassificacaoColunasService
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
         if ($secretaria !== null) {
-            $builderExp->where('fk_id_secretaria', $secretaria);
+            $builderExp->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builderExp->get()->getResultArray();
@@ -193,7 +199,10 @@ class ClassificacaoColunasService
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
         if ($secretaria !== null) {
-            $builderEsc->where('fk_id_secretaria', $secretaria);
+            $builderEsc->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builderEsc->get()->getResultArray();
@@ -218,7 +227,10 @@ class ClassificacaoColunasService
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
         if ($secretaria !== null) {
-            $builderApe->where('fk_id_secretaria', $secretaria);
+            $builderApe->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builderApe->get()->getResultArray();
@@ -243,7 +255,10 @@ class ClassificacaoColunasService
             ->whereIn('fk_id_cadastrado', $idsCandidatos);
 
         if ($secretaria !== null) {
-            $builderCrit->where('fk_id_secretaria', $secretaria);
+            $builderCrit->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
         }
 
         $rows = $builderCrit->get()->getResultArray();
@@ -273,7 +288,12 @@ class ClassificacaoColunasService
             ->where('fk_id_cargo', $cargo)
             ->where('ds_pontuacao_maxima >', 0);
 
-        if ($secretaria !== null) {
+        if ($secretaria !== null && (int) $secretaria > 0) {
+            $builderTetos->groupStart()
+                ->where('fk_id_secretaria', $secretaria)
+                ->orWhere('fk_id_secretaria IS NULL', null, false)
+                ->groupEnd();
+        } elseif ($secretaria !== null) {
             $builderTetos->where('fk_id_secretaria', $secretaria);
         }
 

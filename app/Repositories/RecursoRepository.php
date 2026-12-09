@@ -17,13 +17,13 @@ class RecursoRepository implements IRecursoRepository
             $query = $this->db->table('tb_cadastrados_recursos hr')
                 ->select([
                     'hr.ds_numero_protocolo',
-                    'hr.fk_id_edital',
+                    'hr.fk_id_processo',
                     'hr.fk_id_cargo',
                     'hr.fk_id_secretaria',
-                    'e.ds_numero_edital',
+                    "CONCAT(pr.nm_numero_processo, '/', pr.nm_ano_processo) AS ds_numero_edital",
                     'cg.ds_nome_cargo',
                 ])
-                ->join('tb_editais e', 'e.pk_id_edital = hr.fk_id_edital', 'left')
+                ->join('tb_processos pr', 'pr.pk_id_processo = hr.fk_id_processo', 'left')
                 ->join('tb_cargos cg', 'cg.pk_id_cargo = hr.fk_id_cargo', 'left')
                 ->where('hr.fk_id_candidato', $candidatoId)
                 ->groupBy('hr.ds_numero_protocolo')
@@ -43,10 +43,10 @@ class RecursoRepository implements IRecursoRepository
             $query = $this->db->table('tb_cadastrados_recursos hr')
                 ->select([
                     'hr.*',
-                    'e.ds_numero_edital',
+                    "CONCAT(pr.nm_numero_processo, '/', pr.nm_ano_processo) AS ds_numero_edital",
                     'cg.ds_nome_cargo',
                 ])
-                ->join('tb_editais e', 'e.pk_id_edital = hr.fk_id_edital', 'left')
+                ->join('tb_processos pr', 'pr.pk_id_processo = hr.fk_id_processo', 'left')
                 ->join('tb_cargos cg', 'cg.pk_id_cargo = hr.fk_id_cargo', 'left')
                 ->where('hr.ds_numero_protocolo', $protocolo)
                 ->get();

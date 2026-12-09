@@ -137,7 +137,9 @@ class ProcessosDocumentos extends BaseController
 
         $returnUrl = match ($config['from']) {
             'alteracao' => 'ProcessosSeletivos/formularioAlteracao/' . ($config['idProcesso'] ?? 0),
-            default     => 'ProcessosDocumentos',
+            default     => !empty($config['idProcesso'])
+                ? 'ProcessosSeletivos'
+                : 'ProcessosDocumentos',
         };
 
         $fkProcessoSelecionado = (int) ($dados->fk_processo_referencia ?? $config['idProcesso'] ?? 0);

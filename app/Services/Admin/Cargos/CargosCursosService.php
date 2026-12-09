@@ -33,8 +33,8 @@ class CargosCursosService
                 ->where('fk_id_cargo', $data['fk_id_cargo'])
                 ->where('fk_id_curso', $data['fk_id_curso']);
 
-            if (isset($data['fk_id_processos_seletivo']) && $data['fk_id_processos_seletivo'] !== '' && $data['fk_id_processos_seletivo'] !== null) {
-                $builderExistente->where('fk_id_processos_seletivo', $data['fk_id_processos_seletivo']);
+            if (isset($data['fk_id_processo_seletivo']) && $data['fk_id_processo_seletivo'] !== '' && $data['fk_id_processo_seletivo'] !== null) {
+                $builderExistente->where('fk_id_processo_seletivo', $data['fk_id_processo_seletivo']);
             }
 
             $existente = $builderExistente->first();

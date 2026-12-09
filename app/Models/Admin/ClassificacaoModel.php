@@ -22,7 +22,7 @@ class ClassificacaoModel extends Model
         'nr_total_pontos',
         'nr_total_experiencias',
         'nr_total_graduacao',
-        'nr_total_pos_graduacao',
+        'nr_total_posgraduacao',
         'nr_total_mestrado',
         'nr_total_doutorado',
         'nr_total_aperfeicoamentos',

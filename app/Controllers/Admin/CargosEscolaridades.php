@@ -47,7 +47,7 @@ class CargosEscolaridades extends BaseController{
                 ->with('mensagemError', 'Cargo não encontrado');
         }
 
-        $escolaridades = $this->escolaridadesModel->listarEscolaridadesPorCargo((int) $id);
+        $escolaridades = $this->escolaridadesModel->listarEscolaridadesPorCargo((int) $id, true);
         
         // Form sempre inicia em branco para nova associação
         $action = 'create';

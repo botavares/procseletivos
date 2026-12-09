@@ -108,7 +108,7 @@ class CandidatosModel extends Model{
 
         ->where('p.fk_id_processo', $idProcesso)
         ->where('p.fk_id_cargo', $idCargo)
-        ->where("(pr.is_deletado IS NULL OR pr.is_deletado = '0000-00-00 00:00:00')", null, false);
+        ->where("(pr.dt_deletado IS NULL OR pr.dt_deletado = '0000-00-00 00:00:00')", null, false);
 
         if ($idSecretaria !== null) {
             $builder->where('p.fk_id_secretaria', $idSecretaria);
@@ -156,7 +156,7 @@ class CandidatosModel extends Model{
         ->join('tb_cadastrados_recursos AS r', 'r.fk_id_candidato = c.pk_id_cadastrado AND r.fk_id_processo = p.fk_id_processo AND r.fk_id_cargo = p.fk_id_cargo', 'inner')
         ->where('p.fk_id_processo', $idProcesso)
         ->where('p.fk_id_cargo', $idCargo)
-        ->where("(pr.is_deletado IS NULL OR pr.is_deletado = '0000-00-00 00:00:00')", null, false);
+        ->where("(pr.dt_deletado IS NULL OR pr.dt_deletado = '0000-00-00 00:00:00')", null, false);
 
         if ($idSecretaria !== null) {
             $builder->where('p.fk_id_secretaria', $idSecretaria);

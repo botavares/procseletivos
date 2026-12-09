@@ -130,7 +130,7 @@
 
 								<div class="form-group col-md-3">
 									<label for="dt_data_publicacao">Data da Publicação <span class="text-danger">*</span></label>
-									<input type="text" class="form-control datepicker" id="dt_data_publicacao" name="dt_data_publicacao"
+									<input type="text" class="form-control input-data datepicker" id="dt_data_publicacao" name="dt_data_publicacao"
 										   value="<?= old('dt_data_publicacao', isset($dados->dt_data_publicacao) ? date('d/m/Y', strtotime($dados->dt_data_publicacao)) : '') ?>"
 										   placeholder="dd/mm/aaaa" required
 										   inputmode="numeric" maxlength="10" />

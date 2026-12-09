@@ -40,10 +40,10 @@ class ExperienciaService
         ];
     }
 
-    public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $processoId): void
+    public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $processoId, ?int $secretariaId = null): void
     {
         $experiencias = $this->extrairDoPost($post, $cargoId, $processoId);
-        $this->salvar($candidatoId, $experiencias, $cargoId, $processoId);
+        $this->salvar($candidatoId, $experiencias, $cargoId, $processoId, $secretariaId);
     }
 
     private function extrairDoPost(array $post, int $cargoId, int $processoId): array
@@ -70,7 +70,7 @@ class ExperienciaService
         return $experiencias;
     }
 
-    private function salvar(int $candidatoId, array $experiencias, int $cargoId, int $processoId): void
+    private function salvar(int $candidatoId, array $experiencias, int $cargoId, int $processoId, ?int $secretariaId = null): void
     {
         $this->experienciasCadastrados
             ->where('fk_id_cadastrado', $candidatoId)
@@ -83,6 +83,7 @@ class ExperienciaService
                 'fk_id_cadastrado' => $candidatoId,
                 'fk_id_cargo' => $exp['id_cargo'],
                 'fk_id_processo' => $exp['id_processo'],
+                'fk_id_secretaria' => $secretariaId,
                 'fk_id_experiencia' => $exp['id_experiencia'],
                 'ds_quantidade' => $exp['ds_quantidade'],
                 'ds_multiplicador' => $exp['ds_multiplicador'],

@@ -90,7 +90,7 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $this->assertSame('SEPLAG', $resultado[0]['secretaria']->sigla);
         $this->assertCount(1, $resultado[0]['cargos']);
         $this->assertCount(1, $resultado[0]['editais']);
-        $this->assertSame('home-tag--aberto', $resultado[0]['tag_class']);
+        $this->assertSame('processo-status--aberto', $resultado[0]['tag_class']);
         $this->assertTrue($resultado[0]['inscricao_aberta']);
     }
 
