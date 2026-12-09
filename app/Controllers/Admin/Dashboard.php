@@ -30,6 +30,7 @@ class Dashboard extends BaseController{
 
         $processosAtivos = $this->ProcessosSeletivosService->listarAtivosComSituacaoPorSecretaria($idSecretaria);
         $todosProcessos = $this->ProcessosSeletivosService->listarTodosPorSecretaria($idSecretaria);
+        $nomeSecretaria = $this->ProcessosSeletivosService->getNomeSecretaria($idSecretaria);
         //$cargosComContagem = $this->ProcessosSeletivosService->getCargosComContagemCandidatosPorEditalAtivo();
         
 
@@ -39,7 +40,7 @@ class Dashboard extends BaseController{
             'pagina'            =>  $page,
             'processosAtivos'   =>  $processosAtivos,
             'todosProcessos'    =>  $todosProcessos,
-            //'cargosContagem'    =>  $cargosComContagem,
+            'nomeSecretaria'    =>  $nomeSecretaria,
             'perfil'            =>  session('perfil'),
             'administrador'     =>  session('administrador'),
 			'user'		        =>	session('nome'),

@@ -14,11 +14,13 @@ class CriterioAdicionalGridService extends AbstractGridService
              ->setOrder('ds_nome_criterio', 'asc');
     }
 
-    public function criterios(): array
+    public function criterios(int $secretariaId): array
     {
         $resultados = $this->model
             ->select('tb_criterios_adicionais.*, tb_cargos.ds_nome_cargo')
-            ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_criterios_adicionais.fk_id_cargo', 'left')
+            ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_criterios_adicionais.fk_id_cargo', 'inner')
+            ->where('tb_cargos.fk_id_secretaria', $secretariaId)
+            ->where('tb_criterios_adicionais.fk_id_cargo IS NOT NULL', null, false)
             ->orderBy('tb_criterios_adicionais.ds_nome_criterio', 'asc')
             ->findAll();
 

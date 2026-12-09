@@ -25,7 +25,15 @@ class Experiencias extends BaseController
         $this->validarSessao();
         $this->validarView($camada1, $camada2, $page);
 
-        $grid = service('experienciaGridService')->experiencias();
+        $secretariaId = (int) session('fk_id_secretaria');
+
+        if ($secretariaId <= 0) {
+            return redirect()
+                ->route('home')
+                ->with('error', 'Sua sessão não contém a secretaria vinculada. Faça login novamente.');
+        }
+
+        $grid = service('experienciaGridService')->experiencias($secretariaId);
 
         if (!is_array($grid) || !isset($grid['data'], $grid['columns'])) {
             throw new \RuntimeException('Grid retornado em formato inválido');
@@ -76,13 +84,24 @@ class Experiencias extends BaseController
         $this->validarView($config['camada1'], $config['camada2'], $config['page']);
         $this->validarSessao();
 
+        $secretariaId = (int) session('fk_id_secretaria');
+
+        if ($secretariaId <= 0) {
+            return redirect()
+                ->route('home')
+                ->with('error', 'Sua sessão não contém a secretaria vinculada. Faça login novamente.');
+        }
+
         $dados = null;
         if ($config['acao'] === 'update' && $config['id']) {
             $dados = $this->experienciasModel->find($config['id']);
         }
 
         $cargosModel = new \App\Models\Admin\CargosModel();
-        $cargos = $cargosModel->orderBy('ds_nome_cargo', 'asc')->findAll();
+        $cargos = $cargosModel
+            ->where('fk_id_secretaria', $secretariaId)
+            ->orderBy('ds_nome_cargo', 'asc')
+            ->findAll();
 
         $viewData = [
             'camada1' => $config['camada1'],

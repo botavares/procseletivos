@@ -28,7 +28,15 @@ class Cargos extends BaseController
         $this->validarSessao();
         $this->validarView($camada1, $camada2, $page);
 
-        $grid = $this->cargoGridService->cargos();
+        $secretariaId = (int) session('fk_id_secretaria');
+
+        if ($secretariaId <= 0) {
+            return redirect()
+                ->route('home')
+                ->with('error', 'Sua sessão não contém a secretaria vinculada. Faça login novamente.');
+        }
+
+        $grid = $this->cargoGridService->cargos($secretariaId);
 
         if (! is_array($grid) || ! isset($grid['data'], $grid['columns'])) {
             throw new \RuntimeException('Grid retornado em formato inválido');
@@ -186,16 +194,14 @@ class Cargos extends BaseController
     /* =====================================================
      * VALIDAÇÕES AUXILIARES
      * ===================================================== */
-    private function validarSessao(): void
-    {
+    private function validarSessao(): void{
         if (! checklogged()) {
             redirect()->route('home')->with('error', 'Sua sessão expirou')->send();
             exit;
         }
     }
 
-    private function validarView(string $camada1, string $camada2, string $page): void
-    {
+    private function validarView(string $camada1, string $camada2, string $page): void{
         if (! is_file(APPPATH . "Views/Admin/{$camada1}/{$camada2}/{$page}_view.php")) {
             throw new PageNotFoundException("Página não encontrada: {$page}");
         }

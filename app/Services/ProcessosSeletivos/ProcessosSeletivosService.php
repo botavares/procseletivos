@@ -478,6 +478,11 @@ class ProcessosSeletivosService implements IProcessosSeletivos
             ->orderBy('ds_nome_secretaria', 'ASC')
             ->findAll();
     }
+    public function getNomeSecretaria(int $idSecretaria): ?string
+    {
+        $secretaria = $this->secretariasModel->find($idSecretaria);
+        return $secretaria ? $secretaria->ds_nome_secretaria : null;
+    }
 
     /**
      * Retorna os cargos disponíveis para o filtro da página pública.

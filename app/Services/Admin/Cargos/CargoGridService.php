@@ -12,7 +12,7 @@ class CargoGridService extends AbstractGridService{
         $this->setColumns(['Nome do cargo', 'Carga Horária', 'Experiências','Escolaridades','Curso de aperfeiçoamento','Critérios Adicionais'])->setOrder('ds_nome_cargo', 'asc');
     }
 
-    public function cargos(): array{
-        return $this->get();
+    public function cargos(int $secretariaId): array{
+        return $this->get(['fk_id_secretaria' => $secretariaId]);
     }
 }

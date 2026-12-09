@@ -6,7 +6,7 @@
             <div class="login-form-section">
                 <div class="login-brand">
                     <img src="<?php echo base_url('admin/external/img/logo/prefeitura.jpg') ?>" alt="Prefeitura Municipal de Divinópolis" class="login-secretaria">
-                    <h1 class="login-title">Processos Seletivos - SEPLAG</h1>
+                    <h1 class="login-title">Processos Seletivos</h1>
                     <p class="login-subtitle">Acesso ao Painel Administrativo</p>
                 </div>
 
@@ -96,7 +96,7 @@
                 <div class="login-image-overlay">
                     <div class="login-image-content">
                         <i class="fas fa-briefcase login-image-icon"></i>
-                        <h2>Processos Seletivos - SEPLAG</h2>
+                        <h2>Processos Seletivos</h2>
                         <p>Gerencie editais, candidatos, classificações e convocações de forma integrada e eficiente.</p>
                     </div>
                 </div>
