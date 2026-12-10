@@ -80,6 +80,7 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$processo]);
         $this->processosModel->method('cargosPorProcesso')->with(1)->willReturn([$cargo]);
         $this->documentosModel->method('porProcessoId')->with(1)->willReturn([$edital]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais();
 
@@ -101,8 +102,12 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $encerrado            = $this->criarProcessoStub(id: 3, situacao: 5);
 
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$aberto, $inscricoesEncerradas, $encerrado]);
-        $this->processosModel->method('cargosPorProcesso')->willReturn([]);
+        $this->processosModel->method('cargosPorProcesso')->willReturnCallback(fn(int $id) => match ($id) {
+            2, 3 => [$this->criarCargoStub()],
+            default => [],
+        });
         $this->documentosModel->method('porProcessoId')->willReturn([]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais(['situacao' => 'Encerrados']);
 
@@ -120,8 +125,12 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $encerrado = $this->criarProcessoStub(id: 3, situacao: 5);
 
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$aberto, $vigente, $encerrado]);
-        $this->processosModel->method('cargosPorProcesso')->willReturn([]);
+        $this->processosModel->method('cargosPorProcesso')->willReturnCallback(fn(int $id) => match ($id) {
+            1, 2, 3 => [$this->criarCargoStub()],
+            default => [],
+        });
         $this->documentosModel->method('porProcessoId')->willReturn([]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais(['situacao' => 'Todas']);
 
@@ -135,8 +144,12 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $encerrado = $this->criarProcessoStub(id: 3, situacao: 5);   // Encerrado
 
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$aberto, $vigente, $encerrado]);
-        $this->processosModel->method('cargosPorProcesso')->willReturn([]);
+        $this->processosModel->method('cargosPorProcesso')->willReturnCallback(fn(int $id) => match ($id) {
+            2 => [$this->criarCargoStub()],
+            default => [],
+        });
         $this->documentosModel->method('porProcessoId')->willReturn([]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais(['situacao' => 'Vigentes']);
 
@@ -151,8 +164,12 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $processoOutra  = $this->criarProcessoStub(id: 2, secretariaId: 99);
 
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$processoSeplag, $processoOutra]);
-        $this->processosModel->method('cargosPorProcesso')->willReturn([]);
+        $this->processosModel->method('cargosPorProcesso')->willReturnCallback(fn(int $id) => match ($id) {
+            1 => [$this->criarCargoStub()],
+            default => [],
+        });
         $this->documentosModel->method('porProcessoId')->willReturn([]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais(['secretaria' => '1']);
 
@@ -169,6 +186,7 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$processo]);
         $this->processosModel->method('cargosPorProcesso')->with(1)->willReturn([$cargoCorreto, $cargoOutro]);
         $this->documentosModel->method('porProcessoId')->willReturn([]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais(['cargo' => 'Agente Administrativo']);
 
@@ -183,8 +201,9 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $ret      = $this->criarDocumentoStub(TiposDocumentosEnum::RETIFICACAO, vigente: true);
 
         $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([$processo]);
-        $this->processosModel->method('cargosPorProcesso')->willReturn([]);
+        $this->processosModel->method('cargosPorProcesso')->with(1)->willReturn([$this->criarCargoStub()]);
         $this->documentosModel->method('porProcessoId')->with(1)->willReturn([$edital, $ret]);
+        $this->configurarAptidaoPadrao();
 
         $resultado = $this->service->listarEditais();
 
@@ -201,6 +220,42 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $resultado = $this->service->listarEditais();
 
         $this->assertSame([], $resultado);
+    }
+
+    public function testListarEditaisOcultaProcessosSemConfiguracoesObrigatorias(): void
+    {
+        $completo              = $this->criarProcessoStub(id: 1, situacao: 4);
+        $semEdital             = $this->criarProcessoStub(id: 2, situacao: 4);
+        $semDadosClassificatorios = $this->criarProcessoStub(id: 3, situacao: 4);
+        $semDesempate          = $this->criarProcessoStub(id: 4, situacao: 4);
+
+        $this->processosModel->method('listarComSituacaoESecretaria')->willReturn([
+            $completo,
+            $semEdital,
+            $semDadosClassificatorios,
+            $semDesempate,
+        ]);
+
+        $this->processosModel->method('cargosPorProcesso')->willReturnCallback(fn(int $id) => match ($id) {
+            1, 3, 4 => [$this->criarCargoStub()],
+            default => [],
+        });
+
+        $this->documentosModel->method('existeEditalAbertura')->willReturnCallback(fn(int $id) => $id !== 2);
+
+        $this->cargosEscolaridadesModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 4);
+        $this->cargosExperienciasModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 4);
+        $this->cargosAperfeicoamentosModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 4);
+        $this->cargosCriteriosAdicionaisModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 4);
+
+        $this->cargosDesempateConfigModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 3);
+
+        $this->documentosModel->method('porProcessoId')->willReturn([]);
+
+        $resultado = $this->service->listarEditais(['situacao' => 'Todas']);
+
+        $this->assertCount(1, $resultado);
+        $this->assertSame(1, $resultado[0]['id']);
     }
 
     public function testListarAbertosParaHomeExibeApenasProcessosComEditalECargos(): void
@@ -368,6 +423,17 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $resultado = $this->service->obterCargosFiltro();
 
         $this->assertSame($cargos, $resultado);
+    }
+
+    private function configurarAptidaoPadrao(): void
+    {
+        $this->documentosModel->method('existeEditalAbertura')->willReturn(true);
+
+        $this->cargosEscolaridadesModel->method('existePorProcessoCargo')->willReturn(true);
+        $this->cargosExperienciasModel->method('existePorProcessoCargo')->willReturn(true);
+        $this->cargosAperfeicoamentosModel->method('existePorProcessoCargo')->willReturn(true);
+        $this->cargosCriteriosAdicionaisModel->method('existePorProcessoCargo')->willReturn(true);
+        $this->cargosDesempateConfigModel->method('existePorProcessoCargo')->willReturn(true);
     }
 
     private function criarServiceComStub(array $processosStub): ProcessosSeletivosService

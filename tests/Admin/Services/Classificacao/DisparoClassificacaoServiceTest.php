@@ -7,7 +7,6 @@ namespace Tests\Admin\Services\Classificacao;
 use App\Models\Admin\LogsModel;
 use App\Models\Admin\UsuarioModel;
 use App\Models\Common\ProcessosSeletivosModel;
-use App\Models\Common\SituacaoProcessosModel;
 use App\Services\Admin\Classificacao\ClassificacaoService;
 use App\Services\Admin\Classificacao\DisparoClassificacaoService;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -19,27 +18,24 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
 {
     private DisparoClassificacaoService $service;
     private $usuarioModelMock;
-    private $situacaoProcessosModelMock;
-    private $processosModelMock;
     private $logsModelMock;
     private $classificacaoServiceMock;
+    private $processosModelMock;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->usuarioModelMock            = $this->createMock(UsuarioModel::class);
-        $this->situacaoProcessosModelMock    = $this->createMock(SituacaoProcessosModel::class);
-        $this->processosModelMock            = $this->createMock(ProcessosSeletivosModel::class);
-        $this->logsModelMock                 = $this->createMock(LogsModel::class);
-        $this->classificacaoServiceMock     = $this->createMock(ClassificacaoService::class);
+        $this->usuarioModelMock         = $this->createMock(UsuarioModel::class);
+        $this->logsModelMock            = $this->createMock(LogsModel::class);
+        $this->classificacaoServiceMock = $this->createMock(ClassificacaoService::class);
+        $this->processosModelMock       = $this->createMock(ProcessosSeletivosModel::class);
 
         $this->service = new DisparoClassificacaoService(
             $this->usuarioModelMock,
-            $this->situacaoProcessosModelMock,
-            $this->processosModelMock,
             $this->logsModelMock,
             $this->classificacaoServiceMock,
+            $this->processosModelMock,
         );
     }
 
@@ -56,66 +52,34 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
     }
 
     /**
-     * Cria um objeto stdClass simulando um registro de situacao existente.
+     * Configura o processo para fora do periodo de inscricao.
      */
-    private function situacaoExistente(): \stdClass
-    {
-        $situacao = new \stdClass();
-        $situacao->pk_id_situacao_processo = 10;
-        $situacao->fk_id_processo          = 5;
-        $situacao->nm_id_situacao          = 2;
-        return $situacao;
-    }
-
-    /**
-     * Cria um objeto stdClass simulando um processo seletivo.
-     */
-    private function processo(int $situacao = 2): \stdClass
+    private function configurarProcessoForaDoPeriodoDeInscricao(): void
     {
         $processo = new \stdClass();
-        $processo->pk_id_processo = 5;
-        $processo->nm_situacao     = $situacao;
-        return $processo;
+        $processo->pk_id_processo       = 5;
+        $processo->dt_inicio_inscricao = '2020-01-01';
+        $processo->dt_fim_inscricao    = '2020-01-31';
+
+        $this->processosModelMock
+            ->method('find')
+            ->with(5)
+            ->willReturn($processo);
     }
 
-    public function testDisparoPreliminarAtualizaSituacaoEReprocessa(): void
+    public function testDisparoPreliminarReprocessaSemAlterarSituacao(): void
     {
+        $this->configurarProcessoForaDoPeriodoDeInscricao();
+
         $this->usuarioModelMock
             ->method('find')
             ->with(1)
             ->willReturn($this->usuarioAdmin());
 
-        $this->situacaoProcessosModelMock
-            ->method('porProcesso')
-            ->with(5)
-            ->willReturn($this->situacaoExistente());
-
-        $this->situacaoProcessosModelMock
-            ->expects($this->once())
-            ->method('update')
-            ->with(
-                10,
-                $this->callback(function (array $data) {
-                    return $data['fk_id_processo'] === 5
-                        && $data['nm_id_situacao'] === 3
-                        && !empty($data['dt_ultima_alteracao']);
-                })
-            );
-
-        $this->processosModelMock
-            ->method('find')
-            ->with(5)
-            ->willReturn($this->processo());
-
-        $this->processosModelMock
-            ->expects($this->once())
-            ->method('update')
-            ->with(5, ['nm_situacao' => 3]);
-
         $this->classificacaoServiceMock
             ->expects($this->once())
             ->method('reprocessar')
-            ->with(5, 7);
+            ->with(5, 7, null, 'preliminar');
 
         $this->logsModelMock
             ->expects($this->once())
@@ -135,44 +99,19 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
         $this->assertTrue(true);
     }
 
-    public function testDisparoHomologacaoInsereSituacaoQuandoNaoExiste(): void
+    public function testDisparoHomologacaoReprocessaSemAlterarSituacao(): void
     {
+        $this->configurarProcessoForaDoPeriodoDeInscricao();
+
         $this->usuarioModelMock
             ->method('find')
             ->with(1)
             ->willReturn($this->usuarioAdmin());
 
-        $this->situacaoProcessosModelMock
-            ->method('porProcesso')
-            ->with(5)
-            ->willReturn(null);
-
-        $this->situacaoProcessosModelMock
-            ->expects($this->once())
-            ->method('insert')
-            ->with($this->callback(function (array $data) {
-                return $data['fk_id_processo'] === 5
-                    && $data['nm_id_situacao'] === 4
-                    && !empty($data['dt_ultima_alteracao']);
-            }));
-
-        $this->processosModelMock
-            ->method('find')
-            ->with(5)
-            ->willReturn($this->processo(4));
-
-        // situacao ja igual, nao deve atualizar tb_processos
-        $this->processosModelMock
-            ->method('update')
-            ->with(5, $this->anything())
-            ->willReturnCallback(function () {
-                $this->fail('tb_processos.nm_situacao ja estava igual; update nao deveria ser chamado');
-            });
-
         $this->classificacaoServiceMock
             ->expects($this->once())
             ->method('reprocessar')
-            ->with(5, 7);
+            ->with(5, 7, null, 'homologacao');
 
         $this->logsModelMock
             ->expects($this->once())
@@ -221,5 +160,44 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
         $this->expectExceptionMessage('Apenas administradores podem disparar');
 
         $this->service->disparar(5, 7, 'preliminar', 99);
+    }
+
+    public function testDisparoEmPeriodoDeInscricaoLancaExcecao(): void
+    {
+        $this->configurarProcessoEmPeriodoDeInscricao();
+
+        $this->usuarioModelMock
+            ->method('find')
+            ->with(1)
+            ->willReturn($this->usuarioAdmin());
+
+        $this->classificacaoServiceMock
+            ->expects($this->never())
+            ->method('reprocessar');
+
+        $this->logsModelMock
+            ->expects($this->never())
+            ->method('insert');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('periodo de inscricao');
+
+        $this->service->disparar(5, 7, 'preliminar', 1);
+    }
+
+    /**
+     * Configura o processo dentro do periodo de inscricao.
+     */
+    private function configurarProcessoEmPeriodoDeInscricao(): void
+    {
+        $processo = new \stdClass();
+        $processo->pk_id_processo       = 5;
+        $processo->dt_inicio_inscricao = date('Y-m-d', strtotime('-5 days'));
+        $processo->dt_fim_inscricao    = date('Y-m-d', strtotime('+5 days'));
+
+        $this->processosModelMock
+            ->method('find')
+            ->with(5)
+            ->willReturn($processo);
     }
 }

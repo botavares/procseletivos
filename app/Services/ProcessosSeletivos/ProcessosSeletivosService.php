@@ -445,6 +445,13 @@ class ProcessosSeletivosService implements IProcessosSeletivos
                 continue;
             }
 
+            // Regra de aptidão: exibe apenas processos com edital de abertura,
+            // ao menos um cargo vinculado, dados classificatórios e critérios
+            // de desempate configurados (mesma regra da home pública).
+            if (!empty($this->obterAlertasAptidaoProcesso($processo))) {
+                continue;
+            }
+
             $idProcesso = (int) $processo->pk_id_processo;
             $secretaria = $this->formatarSecretaria($processo);
             $cargos = $this->buscarCargosPorProcesso($idProcesso);

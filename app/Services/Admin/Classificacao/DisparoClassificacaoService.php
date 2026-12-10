@@ -4,35 +4,35 @@ declare(strict_types=1);
 
 namespace App\Services\Admin\Classificacao;
 
-use App\Enums\Admin\SituacaoProcessosEnum;
 use App\Models\Admin\UsuarioModel;
-use App\Models\Common\SituacaoProcessosModel;
-use App\Models\Common\ProcessosSeletivosModel;
 use App\Models\Admin\LogsModel;
+use App\Models\Common\ProcessosSeletivosModel;
 
 
 /**
  * Servico responsavel pelo disparo controlado de classificacao.
  *
  * - Verifica se o usuario e administrador.
- * - Atualiza a situacao do processo em tb_situacao_processos.
- * - Aciona o reprocessamento da classificacao.
+ * - Aciona o reprocessamento da classificacao (sem alterar a situacao do processo).
  * - Registra log da acao em tb_logs.
+ *
+ * A alteracao da situacao do processo (RESULTADO_PUBLICADO / VIGENTE) passa a ser
+ * responsabilidade do registro do documento oficial em ProcessosDocumentosService.
  */
 class DisparoClassificacaoService
 {
+    protected ProcessosSeletivosModel $processosModel;
+
     public function __construct(
         protected ?UsuarioModel $usuarioModel = null,
-        protected ?SituacaoProcessosModel $situacaoProcessosModel = null,
-        protected ?ProcessosSeletivosModel $processosModel = null,
         protected ?LogsModel $logsModel = null,
         protected ?ClassificacaoService $classificacaoService = null,
+        ?ProcessosSeletivosModel $processosModel = null,
     ) {
-        $this->usuarioModel            ??= new UsuarioModel();
-        $this->situacaoProcessosModel  ??= new SituacaoProcessosModel();
-        $this->processosModel          ??= new ProcessosSeletivosModel();
-        $this->logsModel               ??= new LogsModel();
-        $this->classificacaoService   ??= service('classificacaoService');
+        $this->usuarioModel         ??= new UsuarioModel();
+        $this->logsModel            ??= new LogsModel();
+        $this->classificacaoService ??= service('classificacaoService');
+        $this->processosModel        = $processosModel ?? new ProcessosSeletivosModel();
     }
 
     /**
@@ -48,19 +48,17 @@ class DisparoClassificacaoService
     public function disparar(int $processo, int $cargo, string $tipo, int $usuarioId): void
     {
         if (!in_array($tipo, ['preliminar', 'homologacao'], true)) {
-            throw new \RuntimeException('Tipo de classificacao invalido. Use preliminar ou homologacao.');
+            throw new \RuntimeException('Tipo de classificação invalido. Use preliminar ou homologação.');
         }
 
         $usuario = $this->usuarioModel->find($usuarioId);
         if (!$usuario || (string) $usuario->ds_administrador !== '1') {
-            throw new \RuntimeException('Apenas administradores podem disparar a classificacao.');
+            throw new \RuntimeException('Apenas administradores podem disparar a classificação.');
         }
 
-        $novaSituacao = $tipo === 'preliminar'
-            ? SituacaoProcessosEnum::RESULTADO_PUBLICADO->value
-            : SituacaoProcessosEnum::VIGENTE->value;
-
-        $this->atualizarSituacaoProcesso($processo, $novaSituacao);
+        if ($this->estaEmPeriodoDeInscricao($processo)) {
+            throw new \RuntimeException('Não é permitido disparar classificação enquanto o processo estiver em período de inscrição.');
+        }
 
         $this->classificacaoService->reprocessar($processo, $cargo, null, $tipo);
 
@@ -74,33 +72,29 @@ class DisparoClassificacaoService
     }
 
     /**
-     * Atualiza ou insere a situacao do processo em tb_situacao_processos,
-     * mantendo tb_processos.nm_situacao sincronizado.
+     * Verifica se o processo seletivo esta dentro do periodo de inscricao.
      */
-    private function atualizarSituacaoProcesso(int $processo, int $novaSituacao): void
+    private function estaEmPeriodoDeInscricao(int $processoId): bool
     {
-        $registro = $this->situacaoProcessosModel->porProcesso($processo);
-
-        $dados = [
-            'fk_id_processo'      => $processo,
-            'nm_id_situacao'      => $novaSituacao,
-            'dt_ultima_alteracao' => date('Y-m-d H:i:s'),
-        ];
-
-        if ($registro) {
-            $this->situacaoProcessosModel->update($registro->pk_id_situacao_processo, $dados);
-        } else {
-            $this->situacaoProcessosModel->insert($dados);
+        $processo = $this->processosModel->find($processoId);
+        if (!$processo) {
+            return false;
         }
 
-        $processoRow = $this->processosModel->find($processo);
-        if ($processoRow && (int) $processoRow->nm_situacao !== $novaSituacao) {
-            $this->processosModel->update($processo, ['nm_situacao' => $novaSituacao]);
+        $inicio = $processo->dt_inicio_inscricao ?? null;
+        $fim    = $processo->dt_fim_inscricao ?? null;
+
+        if (empty($inicio) || empty($fim)) {
+            return false;
         }
+
+        $hoje = date('Y-m-d');
+
+        return $hoje >= $inicio && $hoje <= $fim;
     }
 
     /**
-     * Registra log da acao de disparo de classificacao.
+     * Registra log da acao de disparo de classificação.
      */
     private function registrarLog(
         int $processo,
@@ -114,9 +108,9 @@ class DisparoClassificacaoService
         $this->logsModel->insert([
             'id_usuario'  => $usuarioId,
             'ds_usuario'  => $nomeUsuario,
-            'ds_acao'     => 'DISPARO DE CLASSIFICACAO',
+            'ds_acao'     => 'DISPARO DE CLASSIFICAÇÃO',
             'ds_tabela'   => 'tb_situacao_processos',
-            'ds_mensagem' => "Classificacao {$labelTipo} disparada para o processo {$processo} e cargo {$cargo}.",
+            'ds_mensagem' => "Classificação {$labelTipo} disparada para o processo {$processo} e cargo {$cargo}.",
             'ds_data'     => date('Y-m-d'),
             'ds_hora'     => date('H:i:s'),
         ]);

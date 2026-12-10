@@ -5,25 +5,26 @@ declare(strict_types=1);
 namespace App\Services\ProcessosDocumentos;
 
 use App\DTOs\Admin\ProcessosDocumentosDTO;
+use App\Enums\Admin\SituacaoProcessosEnum;
 use App\Enums\Admin\TiposDocumentosEnum;
 use App\Models\Admin\ProcessosDocumentosModel;
 use App\Models\Common\ProcessosSeletivosModel;
+use App\Models\Common\SituacaoProcessosModel;
 use App\Services\Admin\LogsService;
-use App\Services\SituacaoProcessosService;
 
 class ProcessosDocumentosService implements IProcessosDocumentos
 {
     protected ProcessosSeletivosModel $processosModel;
-    protected SituacaoProcessosService $situacaoService;
+    protected SituacaoProcessosModel $situacaoModel;
 
     public function __construct(
         protected ProcessosDocumentosModel $model,
         protected LogsService $logsService,
         ?ProcessosSeletivosModel $processosModel = null,
-        ?SituacaoProcessosService $situacaoService = null,
+        ?SituacaoProcessosModel $situacaoModel = null,
     ) {
         $this->processosModel = $processosModel ?? new ProcessosSeletivosModel();
-        $this->situacaoService = $situacaoService ?? new SituacaoProcessosService();
+        $this->situacaoModel   = $situacaoModel ?? new SituacaoProcessosModel();
     }
 
     public function criar(ProcessosDocumentosDTO $dto): int
@@ -48,6 +49,7 @@ class ProcessosDocumentosService implements IProcessosDocumentos
 
             $this->sincronizarDatasProcesso($dto);
             $this->aplicarRegrasHomologacao($dto, (int) $id);
+            $this->atualizarSituacaoPorDocumento($dto);
         }
 
         return (int) $id;
@@ -74,6 +76,7 @@ class ProcessosDocumentosService implements IProcessosDocumentos
         if ($resultado) {
             $this->sincronizarDatasProcesso($dto);
             $this->aplicarRegrasHomologacao($dto, $id);
+            $this->atualizarSituacaoPorDocumento($dto);
             $camposAlterados = [];
             foreach ($atual as $campo => $valor) {
                 if (!property_exists($anterior, $campo)) {
@@ -144,7 +147,6 @@ class ProcessosDocumentosService implements IProcessosDocumentos
     /**
      * Sincroniza as datas de divulgação de resultado e homologação do processo
      * com base no tipo do documento recém-salvo e na data de publicação informada.
-     * Após atualizar as datas, recalcula e persiste a situação do processo.
      */
     protected function sincronizarDatasProcesso(ProcessosDocumentosDTO $dto): void
     {
@@ -179,12 +181,46 @@ class ProcessosDocumentosService implements IProcessosDocumentos
         }
 
         $this->processosModel->update($idProcesso, $dadosAtualizacao);
+    }
 
-        // Recarrega o processo após a atualização para recalcular a situação
-        $processoAtualizado = $this->processosModel->find($idProcesso);
-        if ($processoAtualizado) {
-            $situacaoCalculada = $this->situacaoService->calcularSituacao($processoAtualizado);
-            $this->processosModel->update($idProcesso, ['nm_situacao' => $situacaoCalculada->value]);
+    /**
+     * Atualiza a situação do processo quando um documento oficial for registrado.
+     * - Resultado Parcial  -> RESULTADO_PUBLICADO (3)
+     * - Homologação        -> VIGENTE (4)
+     *
+     * A situação só muda quando o documento efetivamente existir no Diário Oficial,
+     * nunca no momento do disparo da classificação.
+     */
+    protected function atualizarSituacaoPorDocumento(ProcessosDocumentosDTO $dto): void
+    {
+        $novaSituacao = match ($dto->tipo) {
+            TiposDocumentosEnum::RESULTADO_PARCIAL->value => SituacaoProcessosEnum::RESULTADO_PUBLICADO->value,
+            TiposDocumentosEnum::HOMOLOGACAO->value         => SituacaoProcessosEnum::VIGENTE->value,
+            default                                        => null,
+        };
+
+        if ($novaSituacao === null || $dto->processoReferencia <= 0) {
+            return;
+        }
+
+        $idProcesso = $dto->processoReferencia;
+        $registro   = $this->situacaoModel->porProcesso($idProcesso);
+
+        $dados = [
+            'fk_id_processo'      => $idProcesso,
+            'nm_id_situacao'      => $novaSituacao,
+            'dt_ultima_alteracao' => date('Y-m-d H:i:s'),
+        ];
+
+        if ($registro) {
+            $this->situacaoModel->update($registro->pk_id_situacao_processo, $dados);
+        } else {
+            $this->situacaoModel->insert($dados);
+        }
+
+        $processo = $this->processosModel->find($idProcesso);
+        if ($processo && (int) $processo->nm_situacao !== $novaSituacao) {
+            $this->processosModel->update($idProcesso, ['nm_situacao' => $novaSituacao]);
         }
     }
 

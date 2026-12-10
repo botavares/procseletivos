@@ -19,7 +19,7 @@ class CadastrosCriteriosAdicionaisModel extends Model{
 
     protected $returnType = 'object';
 
-    public function buscarCriteriosParaClassificacao($cadastrado, $edital, $cargo)
+    public function buscarCriteriosParaClassificacao($cadastrado, $processo, $cargo)
     {
         return $this->select([
             'tb_cadastrados_criterios.fk_id_cadastrado',

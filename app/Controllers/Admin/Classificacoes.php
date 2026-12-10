@@ -10,6 +10,7 @@ use App\Models\Admin\ProtocolosModel;
 use App\Models\Admin\CadastrosExperienciasModel;
 use App\Models\Admin\CadastrosEscolaridadesModel;
 use App\Models\Admin\CadastrosAperfeicoamentosModel;
+use App\Models\Admin\CadastrosCriteriosAdicionaisModel;
 use App\Models\Common\ProcessosSeletivosModel;
 
 class Classificacoes extends BaseController{
@@ -218,6 +219,26 @@ class Classificacoes extends BaseController{
                     'fk_id_tipo_classificacao' => $ape->fk_id_curso,
                     'ds_nome_tipo'             => $ape->ds_nome_curso,
                     'ds_quantidade'            => $ape->ds_quantidade,
+                    'ds_total_tipo'            => $total,
+                ]);
+            }
+
+            // Critérios adicionais
+            $criterios = (new CadastrosCriteriosAdicionaisModel())
+                ->buscarCriteriosParaClassificacao($idCandidato, $processo, $cargo);
+            foreach ($criterios as $crit) {
+                $total = (float) $crit->ds_quantidade * (float) $crit->ds_multiplicador;
+                $max   = (float) ($crit->ds_pontuacao_maxima ?? 0);
+                if ($max > 0 && $total > $max) $total = $max;
+                $this->classificacaoModel->insert([
+                    'fk_id_secretaria'         => $secretaria,
+                    'fk_id_candidato'          => $idCandidato,
+                    'fk_id_processo'           => $processo,
+                    'fk_id_cargo'              => $cargo,
+                    'ds_tipo_classificacao'    => 'CRIT',
+                    'fk_id_tipo_classificacao' => $crit->fk_id_criterio,
+                    'ds_nome_tipo'             => $crit->ds_nome_criterio,
+                    'ds_quantidade'            => $crit->ds_quantidade,
                     'ds_total_tipo'            => $total,
                 ]);
             }

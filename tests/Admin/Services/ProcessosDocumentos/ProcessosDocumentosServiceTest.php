@@ -9,9 +9,9 @@ use App\Enums\Admin\SituacaoProcessosEnum;
 use App\Enums\Admin\TiposDocumentosEnum;
 use App\Models\Admin\ProcessosDocumentosModel;
 use App\Models\Common\ProcessosSeletivosModel;
+use App\Models\Common\SituacaoProcessosModel;
 use App\Services\Admin\LogsService;
 use App\Services\ProcessosDocumentos\ProcessosDocumentosService;
-use App\Services\SituacaoProcessosService;
 use CodeIgniter\Test\CIUnitTestCase;
 
 /**
@@ -23,21 +23,21 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
     private $modelMock;
     private $logsMock;
     private $processosModelMock;
-    private $situacaoServiceMock;
+    private $situacaoModelMock;
 
     protected function setUp(): void
     {
         parent::setUp();
         helper('edital');
-        $this->modelMock             = $this->createMock(ProcessosDocumentosModel::class);
-        $this->logsMock              = $this->createMock(LogsService::class);
-        $this->processosModelMock    = $this->createMock(ProcessosSeletivosModel::class);
-        $this->situacaoServiceMock   = $this->createMock(SituacaoProcessosService::class);
-        $this->service               = new ProcessosDocumentosService(
+        $this->modelMock          = $this->createMock(ProcessosDocumentosModel::class);
+        $this->logsMock           = $this->createMock(LogsService::class);
+        $this->processosModelMock = $this->createMock(ProcessosSeletivosModel::class);
+        $this->situacaoModelMock  = $this->createMock(SituacaoProcessosModel::class);
+        $this->service            = new ProcessosDocumentosService(
             $this->modelMock,
             $this->logsMock,
             $this->processosModelMock,
-            $this->situacaoServiceMock
+            $this->situacaoModelMock
         );
     }
 
@@ -367,19 +367,36 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
     public function testCriarResultadoParcialSincronizaDataDivulgacaoESituacao(): void
     {
         $dto = $this->criarDto(tipo: TiposDocumentosEnum::RESULTADO_PARCIAL->value);
-        $processoAntes = $this->criarProcessoStub();
-        $processoDepois = clone $processoAntes;
-        $processoDepois->dt_divulga_resultado = '2026-10-28 10:00:00';
+        $processo = $this->criarProcessoStub();
 
         $this->modelMock->method('insert')->willReturn(50);
 
-        $chamadasFind = [$processoAntes, $processoDepois];
-        $indiceFind = 0;
         $this->processosModelMock
             ->method('find')
-            ->willReturnCallback(function () use (&$chamadasFind, &$indiceFind) {
-                return $chamadasFind[$indiceFind++];
-            });
+            ->with(1)
+            ->willReturn($processo);
+
+        $situacaoExistente = (object) [
+            'pk_id_situacao_processo' => 100,
+            'fk_id_processo'          => 1,
+            'nm_id_situacao'          => SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+        ];
+        $this->situacaoModelMock
+            ->method('porProcesso')
+            ->with(1)
+            ->willReturn($situacaoExistente);
+
+        $this->situacaoModelMock
+            ->expects($this->once())
+            ->method('update')
+            ->with(
+                100,
+                $this->callback(function (array $data) {
+                    return $data['fk_id_processo'] === 1
+                        && $data['nm_id_situacao'] === SituacaoProcessosEnum::RESULTADO_PUBLICADO->value
+                        && !empty($data['dt_ultima_alteracao']);
+                })
+            );
 
         $atualizacoes = [];
         $this->processosModelMock
@@ -388,11 +405,6 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
                 $atualizacoes[] = $data;
                 return true;
             });
-
-        $this->situacaoServiceMock
-            ->method('calcularSituacao')
-            ->with($processoDepois)
-            ->willReturn(SituacaoProcessosEnum::RESULTADO_PUBLICADO);
 
         $id = $this->service->criar($dto);
 
@@ -404,9 +416,7 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
     public function testCriarHomologacaoSincronizaDataHomologacaoESituacao(): void
     {
         $dto = $this->criarDto(tipo: TiposDocumentosEnum::HOMOLOGACAO->value);
-        $processoAntes = $this->criarProcessoStub();
-        $processoDepois = clone $processoAntes;
-        $processoDepois->dt_data_homologacao = '2026-10-29 10:00:00';
+        $processo = $this->criarProcessoStub();
 
         $this->modelMock->method('insert')
             ->with($this->callback(function (array $data) {
@@ -422,13 +432,32 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
             ->with(1, 60)
             ->willReturn(true);
 
-        $chamadasFind = [$processoAntes, $processoDepois];
-        $indiceFind = 0;
         $this->processosModelMock
             ->method('find')
-            ->willReturnCallback(function () use (&$chamadasFind, &$indiceFind) {
-                return $chamadasFind[$indiceFind++];
-            });
+            ->with(1)
+            ->willReturn($processo);
+
+        $situacaoExistente = (object) [
+            'pk_id_situacao_processo' => 100,
+            'fk_id_processo'          => 1,
+            'nm_id_situacao'          => SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+        ];
+        $this->situacaoModelMock
+            ->method('porProcesso')
+            ->with(1)
+            ->willReturn($situacaoExistente);
+
+        $this->situacaoModelMock
+            ->expects($this->once())
+            ->method('update')
+            ->with(
+                100,
+                $this->callback(function (array $data) {
+                    return $data['fk_id_processo'] === 1
+                        && $data['nm_id_situacao'] === SituacaoProcessosEnum::VIGENTE->value
+                        && !empty($data['dt_ultima_alteracao']);
+                })
+            );
 
         $atualizacoes = [];
         $this->processosModelMock
@@ -437,11 +466,6 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
                 $atualizacoes[] = $data;
                 return true;
             });
-
-        $this->situacaoServiceMock
-            ->method('calcularSituacao')
-            ->with($processoDepois)
-            ->willReturn(SituacaoProcessosEnum::VIGENTE);
 
         $id = $this->service->criar($dto);
 
@@ -466,9 +490,7 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
             'nm_documento_retificado' => 0,
         ];
 
-        $processoAntes = $this->criarProcessoStub();
-        $processoDepois = clone $processoAntes;
-        $processoDepois->dt_data_homologacao = '2026-10-28 10:00:00';
+        $processo = $this->criarProcessoStub();
 
         $this->modelMock->method('find')
             ->with(70)
@@ -485,18 +507,32 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
             ->with(1, 70)
             ->willReturn(true);
 
-        $chamadasFind = [$processoAntes, $processoDepois];
-        $indiceFind = 0;
         $this->processosModelMock
             ->method('find')
-            ->willReturnCallback(function () use (&$chamadasFind, &$indiceFind) {
-                return $chamadasFind[$indiceFind++];
-            });
+            ->with(1)
+            ->willReturn($processo);
 
-        $this->situacaoServiceMock
-            ->method('calcularSituacao')
-            ->with($processoDepois)
-            ->willReturn(SituacaoProcessosEnum::VIGENTE);
+        $situacaoExistente = (object) [
+            'pk_id_situacao_processo' => 100,
+            'fk_id_processo'          => 1,
+            'nm_id_situacao'          => SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+        ];
+        $this->situacaoModelMock
+            ->method('porProcesso')
+            ->with(1)
+            ->willReturn($situacaoExistente);
+
+        $this->situacaoModelMock
+            ->expects($this->once())
+            ->method('update')
+            ->with(
+                100,
+                $this->callback(function (array $data) {
+                    return $data['fk_id_processo'] === 1
+                        && $data['nm_id_situacao'] === SituacaoProcessosEnum::VIGENTE->value
+                        && !empty($data['dt_ultima_alteracao']);
+                })
+            );
 
         $resultado = $this->service->atualizar(70, $dto);
 
@@ -520,21 +556,38 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
             'nm_documento_retificado' => 0,
         ];
 
-        $processoAntes = $this->criarProcessoStub();
-        $processoAntes->dt_divulga_resultado = '2026-10-20 10:00:00';
-        $processoDepois = clone $processoAntes;
-        $processoDepois->dt_divulga_resultado = '2026-10-28 10:00:00';
+        $processo = $this->criarProcessoStub();
+        $processo->dt_divulga_resultado = '2026-10-20 10:00:00';
 
         $this->modelMock->method('find')->with(5)->willReturn($anterior);
         $this->modelMock->method('update')->with(5, $dto->toArray())->willReturn(true);
 
-        $chamadasFind = [$processoAntes, $processoDepois];
-        $indiceFind = 0;
         $this->processosModelMock
             ->method('find')
-            ->willReturnCallback(function () use (&$chamadasFind, &$indiceFind) {
-                return $chamadasFind[$indiceFind++];
-            });
+            ->with(1)
+            ->willReturn($processo);
+
+        $situacaoExistente = (object) [
+            'pk_id_situacao_processo' => 100,
+            'fk_id_processo'          => 1,
+            'nm_id_situacao'          => SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+        ];
+        $this->situacaoModelMock
+            ->method('porProcesso')
+            ->with(1)
+            ->willReturn($situacaoExistente);
+
+        $this->situacaoModelMock
+            ->expects($this->once())
+            ->method('update')
+            ->with(
+                100,
+                $this->callback(function (array $data) {
+                    return $data['fk_id_processo'] === 1
+                        && $data['nm_id_situacao'] === SituacaoProcessosEnum::RESULTADO_PUBLICADO->value
+                        && !empty($data['dt_ultima_alteracao']);
+                })
+            );
 
         $atualizacoes = [];
         $this->processosModelMock
@@ -543,11 +596,6 @@ final class ProcessosDocumentosServiceTest extends CIUnitTestCase
                 $atualizacoes[] = $data;
                 return true;
             });
-
-        $this->situacaoServiceMock
-            ->method('calcularSituacao')
-            ->with($processoDepois)
-            ->willReturn(SituacaoProcessosEnum::RESULTADO_PUBLICADO);
 
         $this->service->atualizar(5, $dto);
 
