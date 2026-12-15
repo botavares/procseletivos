@@ -26,6 +26,9 @@
   --home-nt-bg: #F8F8F8;
   --home-nt-tx: #555555;
   --home-nt-bd: #CCCCCC;
+  --home-rs-bg: #FFF5C2;
+  --home-rs-tx: #7A5918;
+  --home-rs-bd: #C2A30A;
   font-family: "Rawline", "Raleway", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
   color: var(--home-texto);
@@ -87,6 +90,11 @@
   background: var(--home-lr-bg);
   color: var(--home-lr-tx);
   border-color: var(--home-lr-bd);
+}
+.processo-status--resultado {
+  background: var(--home-rs-bg);
+  color: var(--home-rs-tx);
+  border-color: var(--home-rs-bd);
 }
 
 /* ---- botoes ---- */
@@ -273,7 +281,18 @@
   gap: 16px;
   flex-wrap: wrap;
 }
-.home-edital__sec { font-size: 11px; color: var(--home-sec); letter-spacing: .3px; }
+.home-edital__sec {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--home-navy);
+  background: var(--home-az-bg);
+  border: 1px solid var(--home-az-bd);
+  border-radius: 12px;
+  padding: 3px 10px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
 .home-edital h4 {
   font-size: 16px;
   color: var(--home-navy);

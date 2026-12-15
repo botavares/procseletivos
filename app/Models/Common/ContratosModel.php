@@ -21,22 +21,24 @@ class ContratosModel extends Model
     'fk_id_processo'            ,
     'fk_id_candidato'           ,
     'fk_id_cargo'               ,
-    'fk_id_setor'                ,
+    'fk_id_setor'               ,
+    'ds_codigo_oficial'         ,
     'dt_data_inicio'            ,
-    'dt_data_termino'             ,
-    'ds_situacao'                 ,
+    'dt_data_termino'           ,
+    'ds_situacao'               ,
     ];
 
     protected $validationRules = [
-        'nm_numero_contrato'        => 'required',
-        'nm_ano_contrato'           => 'required',
-        'fk_id_processo'            => 'required',
-        'fk_id_candidato'           => 'required',
-        'fk_id_cargo'               => 'required',
-        'fk_id_setor'                => 'required',
-        'dt_data_inicio'            => 'required',
-        'dt_data_termino'             => 'required',
-        'ds_situacao'                 => 'required',
+        'nm_numero_contrato'    => 'required',
+        'nm_ano_contrato'       => 'required',
+        'fk_id_processo'        => 'required',
+        'fk_id_candidato'       => 'required',
+        'fk_id_cargo'           => 'required',
+        'fk_id_setor'           => 'required',
+        'ds_codigo_oficial'     => 'required',
+        'dt_data_inicio'        => 'required',
+        'dt_data_termino'       => 'required',
+        'ds_situacao'           => 'required',
     ];
 
     public function getDadosContrato()
@@ -66,6 +68,7 @@ class ContratosModel extends Model
             'tb_contratos.dt_data_inicio',
             'tb_contratos.dt_data_termino',
             'tb_contratos.ds_situacao',
+            'tb_contratos.ds_codigo_oficial',
         ]);
 
         $this->join('tb_processos', 'tb_processos.pk_id_processo = tb_contratos.fk_id_processo', 'left');

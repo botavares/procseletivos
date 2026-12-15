@@ -11,6 +11,7 @@ final class ContratoAditivoDTO
 {
     public readonly ?int $id;
     public readonly int $contratoId;
+    public readonly ?string $codigoOficial;
     public readonly int $tipo;
     public readonly ?DateTimeImmutable $dataInicio;
     public readonly ?DateTimeImmutable $dataTermino;
@@ -21,6 +22,7 @@ final class ContratoAditivoDTO
     {
         $this->id          = self::nullableInt($data['pk_id_aditivo'] ?? null);
         $this->contratoId  = self::requiredInt($data['fk_id_contrato'] ?? null, 'fk_id_contrato');
+        $this->codigoOficial = self::requiredString($data['ds_codigo_oficial'] ?? null, 'ds_codigo_oficial');
         $this->tipo        = self::requiredIntInList($data['nm_tipo'] ?? null, 'nm_tipo', [1, 2]);
         $this->dataInicio  = self::nullableDate($data['dt_data_inicio'] ?? null);
         $this->dataTermino = self::nullableDate($data['ds_data_termino'] ?? null);
@@ -33,13 +35,14 @@ final class ContratoAditivoDTO
     public function toArray(): array
     {
         return [
-            'pk_id_aditivo'   => $this->id,
-            'fk_id_contrato'  => $this->contratoId,
-            'nm_tipo'         => $this->tipo,
-            'dt_data_inicio'  => $this->dataInicio?->format('Y-m-d'),
-            'ds_data_termino' => $this->dataTermino?->format('Y-m-d'),
-            'fk_id_setor'     => $this->setorId,
-            'ds_observacao'   => $this->observacao,
+            'pk_id_aditivo'     => $this->id,
+            'fk_id_contrato'    => $this->contratoId,
+            'ds_codigo_oficial' => $this->codigoOficial,
+            'nm_tipo'           => $this->tipo,
+            'dt_data_inicio'    => $this->dataInicio?->format('Y-m-d'),
+            'ds_data_termino'   => $this->dataTermino?->format('Y-m-d'),
+            'fk_id_setor'       => $this->setorId,
+            'ds_observacao'     => $this->observacao,
         ];
     }
 
@@ -67,6 +70,14 @@ final class ContratoAditivoDTO
         if ($this->ehAlteracaoDeLotacao() && $this->setorId === null) {
             throw new InvalidArgumentException('Para alteração de lotação, o setor deve ser informado.');
         }
+    }
+
+    private static function requiredString($value, string $field): string
+    {
+        if ($value === null || $value === '') {
+            throw new InvalidArgumentException("O campo {$field} é obrigatório.");
+        }
+        return (string) $value;
     }
 
     private static function requiredInt($value, string $field): int

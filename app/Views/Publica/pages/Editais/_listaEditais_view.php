@@ -30,7 +30,7 @@
                     <?php else : ?>
                         <div class="home-edital__prazo">
                             <b>Inscrições de <?= esc($edital['data_inicio']) ?> a <?= esc($edital['data_fim']) ?></b>
-                            — <?= $edital['inscricao_aberta'] ? 'Inscrições abertas' : 'Encerradas' ?>
+                            — <?= $edital['inscricao_aberta'] ? 'Inscrições abertas' : esc($edital['situacao_label']) ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -41,6 +41,8 @@
             <div class="home-hero__acoes">
                 <?php if ($edital['inscricao_aberta']) : ?>
                     <a href="<?= base_url('Cadastros') ?>" class="home-btn">Inscrever-se</a>
+                <?php elseif ($edital['situacao_id'] === \App\Enums\Admin\SituacaoProcessosEnum::AGENDADO->value) : ?>
+                    <span class="home-btn home-btn--disabled">Inscrições iniciam em <?= esc($edital['data_inicio']) ?></span>
                 <?php elseif ($edital['situacao_id'] !== 5) : ?>
                     <span class="home-btn home-btn--disabled">Inscrições encerradas em <?= esc($edital['data_fim']) ?></span>
                 <?php endif; ?>

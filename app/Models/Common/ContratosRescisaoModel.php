@@ -20,13 +20,15 @@ class ContratosRescisaoModel extends Model
 
     protected $allowedFields = [
         'fk_id_contrato',
+        'ds_codigo_oficial',
         'dt_rescisao',
         'ds_observacao',
     ];
 
     protected $validationRules = [
-        'fk_id_contrato' => 'required|integer',
-        'dt_rescisao'    => 'required|valid_date[Y-m-d]',
+        'fk_id_contrato'    => 'required|integer',
+        'ds_codigo_oficial' => 'required',
+        'dt_rescisao'       => 'required|valid_date[Y-m-d]',
     ];
 
     /**

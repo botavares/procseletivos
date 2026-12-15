@@ -223,7 +223,14 @@ class ProcessosSeletivosService implements IProcessosSeletivos
     {
         $situacaoId = (int) ($processo->nm_id_situacao ?? 0);
 
-        if ($situacaoId !== SituacaoProcessosEnum::INSCRICOES_ABERTAS->value) {
+        $situacoesPermitidas = [
+            SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+            SituacaoProcessosEnum::INSCRICOES_ENCERRADAS->value,
+            SituacaoProcessosEnum::RESULTADO_PUBLICADO->value,
+            SituacaoProcessosEnum::AGENDADO->value,
+        ];
+
+        if (!in_array($situacaoId, $situacoesPermitidas, true)) {
             return false;
         }
 
@@ -554,8 +561,37 @@ class ProcessosSeletivosService implements IProcessosSeletivos
     }
 
     /**
-     * Monta o array final de um edital/processos seletivo para a view.
+     * Verifica se um processo seletivo está apto a receber inscrições no momento.
+     *
+     * Regras:
+     * - Situação deve ser INSCRICOES_ABERTAS;
+     * - Data atual deve estar entre dt_inicio_inscricao e dt_fim_inscricao (inclusive);
+     * - Processo não pode estar deletado.
      */
+    public function permiteInscricao(object $processo): bool
+    {
+        $situacaoId = (int) ($processo->nm_id_situacao ?? $processo->nm_situacao ?? 0);
+
+        if ($situacaoId !== SituacaoProcessosEnum::INSCRICOES_ABERTAS->value) {
+            return false;
+        }
+
+        $deletado = $processo->dt_deletado ?? null;
+        if ($deletado !== null && $deletado !== '0000-00-00 00:00:00') {
+            return false;
+        }
+
+        $hoje   = date('Y-m-d');
+        $inicio = $processo->dt_inicio_inscricao ?? null;
+        $fim    = $processo->dt_fim_inscricao ?? null;
+
+        if (empty($inicio) || empty($fim)) {
+            return false;
+        }
+
+        return $hoje >= $inicio && $hoje <= $fim;
+    }
+
     private function montarEdital(
         object $processo,
         object $secretaria,
@@ -565,10 +601,7 @@ class ProcessosSeletivosService implements IProcessosSeletivos
         $situacaoId = (int) ($processo->nm_id_situacao ?? 0);
         $enum = SituacaoProcessosEnum::tryFrom($situacaoId);
 
-        $inscricaoAberta = in_array($situacaoId, [
-            SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
-            SituacaoProcessosEnum::AGENDADO->value,
-        ], true);
+        $inscricaoAberta = $this->permiteInscricao($processo);
 
         $dataInicio = isset($processo->dt_inicio_inscricao)
             ? date('d/m/Y', strtotime($processo->dt_inicio_inscricao))
@@ -619,6 +652,7 @@ class ProcessosSeletivosService implements IProcessosSeletivos
             SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
             SituacaoProcessosEnum::AGENDADO->value => 'processo-status--aberto',
             SituacaoProcessosEnum::VIGENTE->value => 'processo-status--vigente',
+            SituacaoProcessosEnum::RESULTADO_PUBLICADO->value => 'processo-status--resultado',
             SituacaoProcessosEnum::ENCERRADO->value => 'processo-status--encerrado',
             default => 'processo-status--encerrado',
         };
@@ -657,17 +691,20 @@ class ProcessosSeletivosService implements IProcessosSeletivos
     }
 
     /**
-     * Retorna os cargos dos processos seletivos ativos para exibição na área logada.
+     * Retorna os cargos dos processos seletivos que estão aptos a receber
+     * inscrições no momento (situação INSCRICOES_ABERTAS e dentro do prazo).
      *
      * @return array<int, object>
      */
     public function buscarCargosAtivos(): array
     {
-        return $this->model->cargosPorProcessosAtivos();
+        $cargos = $this->model->cargosPorProcessosAtivos();
+
+        return array_values(array_filter($cargos, fn($cargo) => $this->permiteInscricao($cargo)));
     }
 
     /**
-     * Verifica se o processo seletivo está dentro do período de inscrição.
+     * Verifica se o processo seletivo pode receber inscrições no momento.
      *
      * @throws \App\Exceptions\Domain\EditalForaDoPrazoException
      */
@@ -679,11 +716,14 @@ class ProcessosSeletivosService implements IProcessosSeletivos
             throw new \App\Exceptions\Domain\EditalForaDoPrazoException('Processo seletivo não encontrado.');
         }
 
-        $dataInicial = date('d/m/Y', strtotime($dadosProcesso->dt_inicio_inscricao));
-        $dataFinal   = date('d/m/Y', strtotime($dadosProcesso->dt_fim_inscricao));
+        if (!$this->permiteInscricao($dadosProcesso)) {
+            $dataInicial = !empty($dadosProcesso->dt_inicio_inscricao)
+                ? date('d/m/Y', strtotime($dadosProcesso->dt_inicio_inscricao))
+                : '—';
+            $dataFinal = !empty($dadosProcesso->dt_fim_inscricao)
+                ? date('d/m/Y', strtotime($dadosProcesso->dt_fim_inscricao))
+                : '—';
 
-        $hoje = date('Y-m-d');
-        if ($hoje < $dadosProcesso->dt_inicio_inscricao || $hoje > $dadosProcesso->dt_fim_inscricao) {
             throw new \App\Exceptions\Domain\EditalForaDoPrazoException(
                 "O período de cadastro para este processo seletivo é de {$dataInicial} a {$dataFinal}."
             );

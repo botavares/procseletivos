@@ -63,7 +63,7 @@ class ClassificatorioService implements IClassificatorioService
     public function processarFormulario(array $post, int $candidatoId, int $cargoId, int $processoId): bool
     {
         $dadosCargo = $this->buscarDadosCargo($cargoId);
-        $secretariaId = $dadosCargo?->fk_id_secretaria ?? null;
+        $secretariaId = $dadosCargo?->fk_id_secretaria !== null ? (int) $dadosCargo->fk_id_secretaria : null;
 
         $this->db->transStart();
 

@@ -8,17 +8,20 @@ use App\DTOs\Admin\ProcessosCargosDTO;
 use App\Models\Admin\CargosModel;
 use App\Models\Common\ProcessosSeletivosModel;
 use App\Services\Admin\ProcessosCargos\ProcessosCargosService;
+use App\Services\Admin\ProcessosCargos\RepetirEditalService;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class ProcessosCargos extends BaseController
 {
     protected $processosCargosService;
+    protected $repetirEditalService;
     protected $cargosModel;
     protected $processosModel;
 
     public function __construct()
     {
         $this->processosCargosService = service('processosCargosService');
+        $this->repetirEditalService   = service('repetirEditalService');
         $this->cargosModel              = new CargosModel();
         $this->processosModel           = new ProcessosSeletivosModel();
     }
@@ -384,6 +387,107 @@ class ProcessosCargos extends BaseController
                 'status'  => 'error',
                 'message' => $e->getMessage(),
             ]);
+        }
+    }
+
+    /* =====================================================
+     * REPETIR DADOS DO EDITAL ANTERIOR
+     * ===================================================== */
+
+    /**
+     * Replica dados classificatórios do edital anterior para o atual.
+     */
+    public function repetirClassificatorios(int $idProcesso, int $idCargo)
+    {
+        try {
+            $this->validarRepeticaoEdital($idProcesso, $idCargo);
+
+            $resultado = $this->repetirEditalService->repetirClassificatorios(
+                $idProcesso,
+                $idCargo,
+                (int) session('fk_id_secretaria')
+            );
+
+            return $this->response->setJSON([
+                'status'  => 'success',
+                'message' => 'Dados classificatórios replicados com sucesso.',
+                'data'    => $resultado,
+            ]);
+        } catch (\App\Exceptions\Admin\RepetirEditalException $e) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', '[ProcessosCargos::repetirClassificatorios] ERRO: ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON([
+                'status'  => 'error',
+                'message' => 'Erro ao replicar dados classificatórios.',
+            ]);
+        }
+    }
+
+    /**
+     * Replica critérios de desempate do edital anterior para o atual.
+     */
+    public function repetirDesempate(int $idProcesso, int $idCargo)
+    {
+        try {
+            $this->validarRepeticaoEdital($idProcesso, $idCargo);
+
+            $resultado = $this->repetirEditalService->repetirDesempate(
+                $idProcesso,
+                $idCargo,
+                (int) session('fk_id_secretaria')
+            );
+
+            return $this->response->setJSON([
+                'status'  => 'success',
+                'message' => 'Critérios de desempate replicados com sucesso.',
+                'data'    => $resultado,
+            ]);
+        } catch (\App\Exceptions\Admin\RepetirEditalException $e) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', '[ProcessosCargos::repetirDesempate] ERRO: ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON([
+                'status'  => 'error',
+                'message' => 'Erro ao replicar critérios de desempate.',
+            ]);
+        }
+    }
+
+    /**
+     * Valida sessão, secretaria e permissão sobre o processo/cargo.
+     */
+    private function validarRepeticaoEdital(int $idProcesso, int $idCargo): void
+    {
+        $this->validarSessao();
+
+        $fkIdSecretaria = (int) session('fk_id_secretaria');
+        if ($fkIdSecretaria <= 0) {
+            throw new \App\Exceptions\Admin\RepetirEditalException('Secretaria não identificada na sessão.');
+        }
+
+        $processo = $this->processosModel->find($idProcesso);
+        if (!$processo) {
+            throw new \App\Exceptions\Admin\RepetirEditalException('Processo seletivo não encontrado.');
+        }
+
+        if ((int) $processo->fk_id_secretaria !== $fkIdSecretaria) {
+            throw new \App\Exceptions\Admin\RepetirEditalException('Processo não pertence à secretaria do usuário logado.');
+        }
+
+        $cargo = $this->cargosModel->find($idCargo);
+        if (!$cargo) {
+            throw new \App\Exceptions\Admin\RepetirEditalException('Cargo não encontrado.');
+        }
+
+        if ((int) $cargo->fk_id_secretaria !== $fkIdSecretaria) {
+            throw new \App\Exceptions\Admin\RepetirEditalException('Cargo não pertence à secretaria do usuário logado.');
         }
     }
 

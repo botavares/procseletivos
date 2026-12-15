@@ -106,17 +106,17 @@
 								<div class="table-responsive">
 									<table class="table table-sm table-bordered table-striped table-hover mb-0">
 										<thead class="thead-light">
-											<tr>
-												<th class="text-left">Cargo</th>
-												<th class="text-center">Vagas</th>
-												<th class="text-center">Vagas PCD</th>
-												<th class="text-center">C. Horária</th>
-												<th class="text-right">Remuneração</th>
-												<th class="text-center" style="width: 120px;">Alterar</th>
-												<th class="text-center" style="width: 170px;">Classificatórios</th>
-												<th class="text-center" style="width: 140px;">Desempate</th>
-												<th class="text-center" style="width: 100px;">Excluir</th>
-											</tr>
+																<tr>
+																							<th class="text-left">Cargo</th>
+																							<th class="text-center">Vagas</th>
+																							<th class="text-center">Vagas PCD</th>
+																							<th class="text-center">C. Horária</th>
+																							<th class="text-right">Remuneração</th>
+																							<th class="text-center" style="width: 120px;">Alterar</th>
+																							<th class="text-center" style="width: 260px;">Classificatórios</th>
+																							<th class="text-center" style="width: 260px;">Desempate</th>
+																							<th class="text-center" style="width: 100px;">Excluir</th>
+																</tr>
 										</thead>
 										<tbody>
 											<?php foreach ($vinculados as $v): ?>
@@ -145,22 +145,48 @@
 															<i class="fas fa-edit"></i>
 														</a>
 													</td>
-													<td class="text-center align-middle">
-														<a href="<?= base_url_adm('ProcessosCargos/classificatorios/' . ($processo->pk_id_processo ?? 0) . '/' . $v->fk_id_cargo) ?>"
-														   class="btn btn-<?= $temClassificatorios ? 'success' : 'outline-secondary' ?> btn-sm"
-														   title="<?= $temClassificatorios ? 'Dados classificatórios cadastrados' : 'Cadastrar dados classificatórios' ?>">
-															<i class="fas fa-clipboard-list mr-1"></i>
-															<?= $temClassificatorios ? 'Completo' : 'Pendente' ?>
-														</a>
-													</td>
-													<td class="text-center align-middle">
-														<span class="badge badge-<?= $temDesempate ? 'success' : 'secondary' ?> badge-pill py-1 px-2"
-															  title="<?= $temDesempate ? 'Critério de desempate cadastrado' : 'Critério de desempate pendente' ?>">
-															<i class="fas fa-<?= $temDesempate ? 'check' : 'minus' ?> mr-1"></i>
-															<?= $temDesempate ? 'Configurado' : 'Pendente' ?>
-														</span>
-													</td>
-													<td class="text-center align-middle">
+																						<td class="text-center align-middle">
+																							<div class="d-flex flex-row flex-wrap justify-content-center align-items-center">
+																								<a href="<?= base_url_adm('ProcessosCargos/classificatorios/' . ($processo->pk_id_processo ?? 0) . '/' . $v->fk_id_cargo) ?>"
+																								   class="btn btn-<?= $temClassificatorios ? 'success' : 'outline-secondary' ?> btn-sm <?= !$temClassificatorios ? 'mr-2' : '' ?>"
+																								   title="<?= $temClassificatorios ? 'Dados classificatórios cadastrados' : 'Cadastrar dados classificatórios' ?>">
+																									<i class="fas fa-clipboard-list mr-1"></i>
+																									<?= $temClassificatorios ? 'Completo' : 'Pendente' ?>
+																								</a>
+																								<?php if (!$temClassificatorios): ?>
+																									<button type="button"
+																											class="btn btn-outline-primary btn-sm btn-repetir-classificatorios"
+																											data-processo="<?= (int) ($processo->pk_id_processo ?? 0) ?>"
+																											data-cargo="<?= (int) $v->fk_id_cargo ?>"
+																											data-url="<?= base_url_adm('ProcessosCargos/repetirClassificatorios/' . ($processo->pk_id_processo ?? 0) . '/' . $v->fk_id_cargo) ?>"
+																											title="Repetir dados classificatórios do edital anterior mais próximo">
+																												<i class="fas fa-copy mr-1"></i>
+																												Repetir
+																											</button>
+																								<?php endif; ?>
+																							</div>
+																						</td>
+																						<td class="text-center align-middle">
+																							<div class="d-flex flex-row flex-wrap justify-content-center align-items-center">
+																								<span class="badge badge-<?= $temDesempate ? 'success' : 'secondary' ?> badge-pill py-1 px-2 <?= !$temDesempate ? 'mr-2' : '' ?>"
+																									  title="<?= $temDesempate ? 'Critério de desempate cadastrado' : 'Critério de desempate pendente' ?>">
+																										<i class="fas fa-<?= $temDesempate ? 'check' : 'minus' ?> mr-1"></i>
+																										<?= $temDesempate ? 'Configurado' : 'Pendente' ?>
+																									</span>
+																								<?php if (!$temDesempate): ?>
+																									<button type="button"
+																											class="btn btn-outline-primary btn-sm btn-repetir-desempate"
+																											data-processo="<?= (int) ($processo->pk_id_processo ?? 0) ?>"
+																											data-cargo="<?= (int) $v->fk_id_cargo ?>"
+																											data-url="<?= base_url_adm('ProcessosCargos/repetirDesempate/' . ($processo->pk_id_processo ?? 0) . '/' . $v->fk_id_cargo) ?>"
+																											title="Repetir critérios de desempate do edital anterior mais próximo">
+																												<i class="fas fa-copy mr-1"></i>
+																												Repetir
+																											</button>
+																								<?php endif; ?>
+																							</div>
+																						</td>
+																						<td class="text-center align-middle">
 														<button type="button"
 																class="btn btn-danger btn-sm deleteItem"
 																data-id="<?= $v->pk_id_processo_cargo ?>"
@@ -210,6 +236,7 @@
 	</div>
 </div>
 
+<script src="<?= base_url('admin/js/processosCargosRepetirEdital.js') ?>"></script>
 <script>
 	$(function () {
 		$('.deleteItem').on('click', function () {

@@ -38,12 +38,18 @@ $isAditivo = ($acao ?? 'aditivo') === 'aditivo';
 								<input type="hidden" name="pk_id_contrato" value="<?php echo old('pk_id_contrato', $contrato->pk_id_contrato ?? '') ?>" />
 								<input type="hidden" name="acao" value="<?php echo esc($acao) ?>" />
 
-								<?php if ($isAditivo): ?>
-									<div class="row">
-										<div class="col-md-6">
-											<div class="form-group">
-												<label>Tipo de Aditivo <span class="text-danger">*</span></label>
-												<select name="nm_tipo" class="form-control" required id="nm_tipo">
+							<?php if ($isAditivo): ?>
+								<div class="row">
+									<div class="col-md-4">
+										<div class="form-group">
+											<label>Código do Diário Oficial <span class="text-danger">*</span></label>
+											<input type="text" name="ds_codigo_oficial" class="form-control" value="<?php echo old('ds_codigo_oficial') ?>" required />
+										</div>
+									</div>
+									<div class="col-md-4">
+										<div class="form-group">
+											<label>Tipo de Aditivo <span class="text-danger">*</span></label>
+											<select name="nm_tipo" class="form-control" required id="nm_tipo">
 													<option value="">Selecione</option>
 													<option value="1" <?php echo old('nm_tipo') == '1' ? 'selected' : '' ?>>Adição de tempo</option>
 													<option value="2" <?php echo old('nm_tipo') == '2' ? 'selected' : '' ?>>Alteração de lotação</option>
@@ -82,16 +88,22 @@ $isAditivo = ($acao ?? 'aditivo') === 'aditivo';
 											</div>
 										</div>
 									</div>
-								<?php else: ?>
-									<div class="row">
-										<div class="col-md-3">
-											<div class="form-group">
-												<label>Data da rescisão <span class="text-danger">*</span></label>
-												<input type="date" name="dt_data_rescisao" class="form-control" value="<?php echo old('dt_data_rescisao') ?>" required />
-											</div>
+							<?php else: ?>
+								<div class="row">
+									<div class="col-md-4">
+										<div class="form-group">
+											<label>Código do Diário Oficial <span class="text-danger">*</span></label>
+											<input type="text" name="ds_codigo_oficial" class="form-control" value="<?php echo old('ds_codigo_oficial') ?>" required />
 										</div>
 									</div>
-								<?php endif; ?>
+									<div class="col-md-3">
+										<div class="form-group">
+											<label>Data da rescisão <span class="text-danger">*</span></label>
+											<input type="date" name="dt_data_rescisao" class="form-control" value="<?php echo old('dt_data_rescisao') ?>" required />
+										</div>
+									</div>
+								</div>
+							<?php endif; ?>
 
 									<div class="row">
 										<div class="col-md-12">

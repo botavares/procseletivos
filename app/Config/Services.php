@@ -982,4 +982,11 @@ class Services extends BaseService
             ? static::getSharedInstance('processosCargosService')
             : new \App\Services\Admin\ProcessosCargos\ProcessosCargosService(service('processosCargosRepository'));
     }
+
+    public static function repetirEditalService(bool $getShared = true): \App\Services\Admin\ProcessosCargos\RepetirEditalService
+    {
+        return $getShared
+            ? static::getSharedInstance('repetirEditalService')
+            : new \App\Services\Admin\ProcessosCargos\RepetirEditalService();
+    }
 }

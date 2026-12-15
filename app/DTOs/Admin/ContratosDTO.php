@@ -16,6 +16,7 @@ final class ContratosDTO
     public readonly int $candidatoId;
     public readonly int $cargoId;
     public readonly int $setorId;
+    public readonly ?string $codigoOficial;
     public readonly DateTimeImmutable $dataInicio;
     public readonly DateTimeImmutable $dataTermino;
     public readonly int $situacao;
@@ -32,6 +33,7 @@ final class ContratosDTO
         $this->candidatoId     = self::requiredInt($data['fk_id_candidato'] ?? null, 'fk_id_candidato');
         $this->cargoId         = self::requiredInt($data['fk_id_cargo'] ?? null, 'fk_id_cargo');
         $this->setorId         = self::requiredInt($data['fk_id_setor'] ?? null, 'fk_id_setor');
+        $this->codigoOficial   = self::requiredString($data['ds_codigo_oficial'] ?? null, 'ds_codigo_oficial');
         $this->dataInicio      = self::requiredDate($data['dt_data_inicio'] ?? null, 'dt_data_inicio');
         $this->dataTermino     = self::requiredDate($data['dt_data_termino'] ?? null, 'dt_data_termino');
         $this->situacao        = self::requiredInt($data['ds_situacao'] ?? null, 'ds_situacao');
@@ -50,6 +52,7 @@ final class ContratosDTO
             'fk_id_candidato'     => $this->candidatoId,
             'fk_id_cargo'         => $this->cargoId,
             'fk_id_setor'         => $this->setorId,
+            'ds_codigo_oficial'   => $this->codigoOficial,
             'dt_data_inicio'      => $this->dataInicio->format('Y-m-d'),
             'dt_data_termino'     => $this->dataTermino->format('Y-m-d'),
             'ds_situacao'         => $this->situacao,

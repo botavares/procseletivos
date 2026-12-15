@@ -174,9 +174,10 @@ class ProcessosSeletivos extends BaseController
             'dataInicial'   => isset($processo->dt_inicio_inscricao) ? date('d/m/Y', strtotime($processo->dt_inicio_inscricao)) : '—',
             'dataTermino'   => isset($processo->dt_fim_inscricao) ? date('d/m/Y', strtotime($processo->dt_fim_inscricao)) : '—',
             'dataHomologacao' => isset($processo->dt_data_homologacao) ? date('d/m/Y', strtotime($processo->dt_data_homologacao)) : '—',
-            'situacaoId'    => $situacaoId,
-            'tagClass'      => $tagClass,
-            'tagLabel'      => $tagLabel,
+            'situacaoId'       => $situacaoId,
+            'tagClass'         => $tagClass,
+            'tagLabel'         => $tagLabel,
+            'permiteInscricao' => $this->processosSeletivosService->permiteInscricao($processo),
             'cargos'             => $cargosDoProcesso,
             'editaisERetificacoes' => $editaisERetificacoes,
             'resultados'         => $resultados,
@@ -231,52 +232,47 @@ class ProcessosSeletivos extends BaseController
                 $historico[] = [
                     't' => 'Rescisão',
                     'x' => implode(' · ', $partes) ?: '—',
+                    'codigo' => $r->ds_codigo_oficial ?? null,
                 ];
             }
 
             // Do mais antigo para o mais recente, para numeração correta dos aditivos
             foreach (array_reverse($aditivos) as $a) {
-                $tipo        = (int) ($a->nm_tipo ?? 0);
-                $observacao  = trim((string) ($a->ds_observacao ?? ''));
+                $aditivoIdx++;
+                $label      = 'Aditivo ' . str_pad((string) $aditivoIdx, 2, '0', STR_PAD_LEFT);
+                $tipo       = (int) ($a->nm_tipo ?? 0);
+                $observacao = trim((string) ($a->ds_observacao ?? ''));
+                $partes     = [];
 
                 if ($tipo === 1) {
-                    $aditivoIdx++;
-                    $label = 'Aditivo ' . str_pad((string) $aditivoIdx, 2, '0', STR_PAD_LEFT);
-                    $partes = [];
                     if (!empty($a->dt_data_inicio) && !empty($a->ds_data_termino)) {
                         $partes[] = 'vigência de ' . date('d/m/Y', strtotime($a->dt_data_inicio)) . ' a ' . date('d/m/Y', strtotime($a->ds_data_termino));
                     }
-                    if ($observacao !== '') {
-                        $partes[] = $observacao;
-                    }
-                    $historico[] = [
-                        't' => $label,
-                        'x' => implode(' · ', $partes) ?: '—',
-                    ];
-                } else {
-                    $partes = [];
-                    if (!empty($a->ds_data_termino)) {
-                        $partes[] = 'encerrado em ' . date('d/m/Y', strtotime($a->ds_data_termino));
-                    }
-                    if ($observacao !== '') {
-                        $partes[] = $observacao;
-                    }
-                    $historico[] = [
-                        't' => 'Rescisão',
-                        'x' => implode(' · ', $partes) ?: '—',
-                    ];
+                } elseif ($tipo === 2) {
+                    $partes[] = 'alteração de lotação';
                 }
+
+                if ($observacao !== '') {
+                    $partes[] = $observacao;
+                }
+
+                $historico[] = [
+                    't' => $label,
+                    'x' => implode(' · ', $partes) ?: '—',
+                    'codigo' => $a->ds_codigo_oficial ?? null,
+                ];
             }
 
             $contratos[] = [
-                'n'    => "{$c->nm_numero_contrato}/{$c->nm_ano_contrato}",
-                'nm'   => $c->candidato ?? '',
-                'cg'   => $c->cargo ?? '',
-                'lt'   => $c->setor ?? '',
-                'vg'   => $vigencia,
-                'sit'  => $statusLabel,
-                'tag'  => $tagClass,
-                'hist' => $historico,
+                'n'      => "{$c->nm_numero_contrato}/{$c->nm_ano_contrato}",
+                'nm'     => $c->candidato ?? '',
+                'cg'     => $c->cargo ?? '',
+                'lt'     => $c->setor ?? '',
+                'vg'     => $vigencia,
+                'sit'    => $statusLabel,
+                'tag'    => $tagClass,
+                'codigo' => $c->ds_codigo_oficial ?? null,
+                'hist'   => $historico,
             ];
         }
 

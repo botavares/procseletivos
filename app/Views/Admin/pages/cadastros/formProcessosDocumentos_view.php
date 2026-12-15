@@ -175,12 +175,22 @@
 									</div>
 								</div>
 
-								<div class="row mt-2">
-									<div class="col-md-12">
-										<button type="submit" class="btn btn-primary">Salvar</button>
-									</div>
+							<div class="row mt-2">
+								<div class="col-md-12">
+									<button type="submit" class="btn btn-primary">Salvar</button>
+
+									<?php if (!empty($processoSelecionado) && empty($possuiCargosVinculados)): ?>
+										<div class="alert alert-warning mt-3 mb-0">
+											<i class="fas fa-exclamation-triangle mr-2"></i>
+											Esse processo seletivo ainda não possui cargos vinculados.
+											<a href="<?= base_url_adm('ProcessosCargos/vincular/' . (int) $processoSelecionado->pk_id_processo . '/from/lista') ?>" class="btn btn-success btn-sm ml-2">
+												<i class="fas fa-link mr-1"></i> Vincular Cargos
+											</a>
+										</div>
+									<?php endif; ?>
 								</div>
-							</form>
+							</div>
+						</form>
 
 							<!-- GRID DE DOCUMENTOS DO PROCESSO -->
 							<div class="card card-outline card-success mt-4">

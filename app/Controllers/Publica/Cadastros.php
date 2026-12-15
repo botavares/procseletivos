@@ -256,6 +256,7 @@ class Cadastros extends BaseController
         $candidatoId  = $post['idCandidato'] ?? null;
 
         try {
+            $this->processosSeletivosService->estaAtivoPorProcesso((int) $processoId);
             $this->classificatorioService->processarFormulario($post, (int) $candidatoId, (int) $cargoId, (int) $processoId);
 
             $editalId = $this->processosSeletivosService->buscarEditalIdPorProcesso((int) $processoId);

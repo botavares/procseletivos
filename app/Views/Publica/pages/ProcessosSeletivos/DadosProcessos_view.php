@@ -47,10 +47,7 @@ Faixa de destaque
             Os documentos permanecem publicados para consulta.
         <?php endif; ?>
     </div>
-    <?php if (in_array($situacaoId, [
-        \App\Enums\Admin\SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
-        \App\Enums\Admin\SituacaoProcessosEnum::AGENDADO->value,
-    ], true)) : ?>
+    <?php if (!empty($permiteInscricao)) : ?>
         <a href="<?= base_url('Cadastros') ?>" class="home-btn">Inscrever-se</a>
     <?php else : ?>
         <a href="#conv" class="home-btn home-btn--outline">Ver convocações</a>
@@ -412,7 +409,12 @@ Painéis
                     <?php foreach ($contratos as $c) : ?>
                         <tr>
                             <td data-r="Contrato">
-                                <b><?= esc($c['n'] ?? '') ?></b><br><a href="#" style="font-size:10.5px">extrato ↗</a>
+                                <b><?= esc($c['n'] ?? '') ?></b><br>
+                                <?php if (!empty($c['codigo'])) : ?>
+                                    <a href="<?= url_diario_oficial($c['codigo']) ?>" target="_blank" rel="noopener noreferrer" style="font-size:10.5px">extrato ↗</a>
+                                <?php else : ?>
+                                    <span style="font-size:10.5px;color:var(--texto2)">sem publicação</span>
+                                <?php endif; ?>
                             </td>
                             <td data-r="Nome"><?= esc($c['nm'] ?? '') ?></td>
                             <td data-r="Cargo"><?= esc($c['cg'] ?? '') ?></td>
@@ -427,7 +429,12 @@ Painéis
                                 <tr>
                                     <td colspan="6" style="padding:0 12px 12px">
                                         <div class="home-hist">
-                                            <b><?= esc($h['t'] ?? '') ?></b> — <?= esc($h['x'] ?? '') ?> · <a href="#">extrato ↗</a>
+                                            <b><?= esc($h['t'] ?? '') ?></b> — <?= esc($h['x'] ?? '') ?>
+                                            <?php if (!empty($h['codigo'])) : ?>
+                                                · <a href="<?= url_diario_oficial($h['codigo']) ?>" target="_blank" rel="noopener noreferrer">extrato ↗</a>
+                                            <?php else : ?>
+                                                · <span style="color:var(--texto2)">sem publicação</span>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>

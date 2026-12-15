@@ -112,45 +112,57 @@
   <hr>
   <?php if($status == "registrado"){?>
   <!-- CARD: DADOS CLASSIFICATÓRIOS -->
-   <legend>Cargos Disponíveis</legend>
-    <div class="row mt-4">
-      <?php 
-        foreach($cargosAtivos as $cargo){
-            if($cargo->fk_id_cargo != null){
-                $numeroEdital = formatarNumeroEdital(($cargo->nm_numero_processo ?? '') . ($cargo->nm_ano_processo ?? ''));
-      ?>
-    <div class="col-12 col-md-6 col-lg-6 mb-3">
-      <a href="<?= base_url("Cadastros/dadosClassificatorios/".$cargo->fk_id_processo."/".$cargo->fk_id_cargo."/".$candidato) ?>" class="text-decoration-none">
-        <div class="br-card hover h-100">
-        <div class="card-content">
-          <div class="d-flex align-items-center">
+    <legend>Cargos Disponíveis</legend>
+     <div class="row mt-4">
+       <?php if (empty($cargosAtivos)) : ?>
+         <div class="col-12">
+           <div class="br-message warning">
+             <div class="icon"><i class="fas fa-info-circle fa-lg"></i></div>
+             <div class="content">
+               <span class="message-title">Nenhum cargo disponível</span>
+               <div class="message-body">No momento não há processos seletivos com inscrições abertas.</div>
+             </div>
+           </div>
+         </div>
+       <?php else: ?>
+       <?php
+         foreach($cargosAtivos as $cargo){
+             if($cargo->fk_id_cargo != null){
+                 $numeroEdital = formatarNumeroEdital(($cargo->nm_numero_processo ?? '') . ($cargo->nm_ano_processo ?? ''));
+       ?>
+     <div class="col-12 col-md-6 col-lg-6 mb-3">
+       <a href="<?= base_url("Cadastros/dadosClassificatorios/".$cargo->fk_id_processo."/".$cargo->fk_id_cargo."/".$candidato) ?>" class="text-decoration-none">
+         <div class="br-card hover h-100">
+         <div class="card-content">
+           <div class="d-flex align-items-center">
 
-            <div class="mr-3">
-              <img src="<?= base_url("public/publica/external/img/icones/academicos.png") ?>" 
-                   class="br-avatar" 
-                   style="width: 56px; height: 56px;">
-            </div>
+             <div class="mr-3">
+               <img src="<?= base_url("public/publica/external/img/icones/academicos.png") ?>"
+                    class="br-avatar"
+                    style="width: 56px; height: 56px;">
+             </div>
 
-            <div>
-              <h4 class="mb-1 text-weight-semi-bold text-gray-80">
-                <?php echo $cargo->ds_nome_cargo;?>
-              </h4>
-              <p class="mb-0 text-gray-60">
-                Edital <?php echo $numeroEdital;?>
-              </p>
-            </div>
+             <div>
+               <h4 class="mb-1 text-weight-semi-bold text-gray-80">
+                 <?php echo $cargo->ds_nome_cargo;?>
+               </h4>
+               <p class="mb-0 text-gray-60">
+                 Edital <?php echo $numeroEdital;?>
+               </p>
+             </div>
 
-          </div>
-        </div>
-      </div>
-    </a>
-  </div>
-      <?php        
-          } else {
-                  $nomeCargo = "Sem cargo vinculado";
-              }
-          }
-      ?>
+           </div>
+         </div>
+       </div>
+     </a>
+   </div>
+       <?php
+           } else {
+                   $nomeCargo = "Sem cargo vinculado";
+               }
+           }
+       ?>
+       <?php endif; ?>
 </div>
   <?php } ?>
   <hr>

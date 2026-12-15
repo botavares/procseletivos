@@ -27,9 +27,10 @@ final class ContratoRescisaoRepositoryTest extends CIUnitTestCase
     public function testInserirDelegaParaModel(): void
     {
         $dados = [
-            'fk_id_contrato' => 1,
-            'dt_rescisao'    => '2026-11-23',
-            'ds_observacao'  => 'Observação teste',
+            'fk_id_contrato'    => 1,
+            'ds_codigo_oficial' => 'DO-REPO',
+            'dt_rescisao'       => '2026-11-23',
+            'ds_observacao'     => 'Observação teste',
         ];
 
         $this->modelMock

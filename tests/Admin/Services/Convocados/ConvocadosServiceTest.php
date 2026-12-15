@@ -405,21 +405,88 @@ final class ConvocadosServiceTest extends CIUnitTestCase
         $this->service->salvarConvocados(10, [6], [], 1, 2);
     }
 
-    public function testContratarCandidatoRemoveDaConvocacaoAtualESalvaSituacao(): void
+    public function testSalvarConvocadosPreservaBloqueadosJaSalvosNaConvocacaoAtual(): void
     {
-        $this->processosModelMock
-            ->method('first')
-            ->willReturn((object) [
-                'pk_id_convocacao'     => 10,
-                'nm_ano_convocacao'    => 2026,
-                'nm_numero_convocacao' => 2,
+        $this->situacaoModelMock
+            ->method('findAll')
+            ->willReturn([
+                [
+                    'fk_id_candidato' => 10,
+                    'pk_id_situacao'  => 100,
+                    'nm_id_situacao'  => SituacaoCandidatosEnum::CONTRATADO->value,
+                ],
+                [
+                    'fk_id_candidato' => 20,
+                    'pk_id_situacao'  => 200,
+                    'nm_id_situacao'  => SituacaoCandidatosEnum::AGUARDANDO->value,
+                ],
+            ]);
+
+        $this->situacaoModelMock
+            ->method('getSituacaoCandidatoCargoProcesso')
+            ->willReturnCallback(function ($processoId, $cargoId, $candidatoId) {
+                return match ($candidatoId) {
+                    10 => ['pk_id_situacao' => 100, 'nm_id_situacao' => SituacaoCandidatosEnum::CONTRATADO->value],
+                    20 => ['pk_id_situacao' => 200, 'nm_id_situacao' => SituacaoCandidatosEnum::AGUARDANDO->value],
+                    default => null,
+                };
+            });
+
+        $this->convocadosModelMock
+            ->method('findAll')
+            ->willReturn([
+                (object) [
+                    'pk_id_convocado'  => 1,
+                    'fk_id_convocacao' => 10,
+                    'fk_id_candidato'  => 10,
+                    'nm_tipo'          => 1,
+                ],
             ]);
 
         $this->convocadosModelMock
+            ->expects($this->never())
+            ->method('delete');
+
+        // Candidato 20 é inserido como titular e sua situação atualizada.
+        $this->convocadosModelMock
             ->expects($this->once())
-            ->method('delete')
-            ->with(null, true)
+            ->method('insert')
+            ->with([
+                'fk_id_convocacao' => 10,
+                'fk_id_candidato'  => 20,
+                'nm_tipo'          => 1,
+            ])
+            ->willReturn(2);
+
+        $this->convocadosModelMock
+            ->expects($this->once())
+            ->method('update')
+            ->with(1, ['nm_tipo' => 1])
             ->willReturn(true);
+
+        // Situação deve ser alterada apenas para o novo candidato convocado.
+        $this->situacaoModelMock
+            ->expects($this->once())
+            ->method('atualizar')
+            ->willReturnCallback(function (int $id, array $data) {
+                $this->assertSame(200, $id);
+                $this->assertSame([
+                    'fk_id_candidato' => 20,
+                    'fk_id_cargo'     => 2,
+                    'fk_id_processo'  => 1,
+                    'nm_id_situacao'  => SituacaoCandidatosEnum::CONVOCADO->value,
+                ], $data);
+                return true;
+            });
+
+        $this->service->salvarConvocados(10, [20], [], 1, 2);
+    }
+
+    public function testContratarCandidatoSalvaSituacaoContratadoSemRemoverConvocacao(): void
+    {
+        $this->convocadosModelMock
+            ->expects($this->never())
+            ->method('delete');
 
         $this->situacaoModelMock
             ->method('getSituacaoCandidatoCargoProcesso')
@@ -439,21 +506,11 @@ final class ConvocadosServiceTest extends CIUnitTestCase
         $this->service->contratarCandidato(1, 2, 7);
     }
 
-    public function testContratarCandidatoAtualizaSituacaoExistente(): void
+    public function testContratarCandidatoAtualizaSituacaoExistenteSemRemoverConvocacao(): void
     {
-        $this->processosModelMock
-            ->method('first')
-            ->willReturn((object) [
-                'pk_id_convocacao'     => 10,
-                'nm_ano_convocacao'    => 2026,
-                'nm_numero_convocacao' => 2,
-            ]);
-
         $this->convocadosModelMock
-            ->expects($this->once())
-            ->method('delete')
-            ->with(null, true)
-            ->willReturn(true);
+            ->expects($this->never())
+            ->method('delete');
 
         $this->situacaoModelMock
             ->method('getSituacaoCandidatoCargoProcesso')

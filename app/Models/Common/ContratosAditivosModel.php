@@ -20,6 +20,7 @@ class ContratosAditivosModel extends Model
 
     protected $allowedFields = [
         'fk_id_contrato',
+        'ds_codigo_oficial',
         'nm_tipo',
         'dt_data_inicio',
         'ds_data_termino',
@@ -28,6 +29,9 @@ class ContratosAditivosModel extends Model
 
     protected $validationRules = [
         'fk_id_contrato' => 'required|integer',
+        'ds_codigo_oficial' => 'required',
+        'dt_data_inicio' => 'required|valid_date[Y-m-d]',
+        'ds_data_termino' => 'required|valid_date[Y-m-d]',
         'nm_tipo'        => 'required|integer|in_list[1,2]',
     ];
 

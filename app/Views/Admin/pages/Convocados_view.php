@@ -63,26 +63,35 @@
 										<tbody>
 											<?php foreach ($candidatos as $candidato): ?>
 								<?php
-									$idCandidato = (int) $candidato['fk_id_candidato'];
-									$ehTitular   = isset($titulares[$idCandidato]);
-									$ehSuplente  = isset($suplentes[$idCandidato]);
+									$idCandidato   = (int) $candidato['fk_id_candidato'];
+									$ehTitular     = isset($titulares[$idCandidato]);
+									$ehSuplente    = isset($suplentes[$idCandidato]);
+									$bloqueado     = !empty($candidato['bloqueado']);
+									$situacaoLabel = $candidato['ds_situacao'] ?? '';
+									$badgeClass    = ((int) ($candidato['nm_id_situacao'] ?? 0)) === \App\Enums\SituacaoCandidatosEnum::CONTRATADO->value ? 'badge-success' : 'badge-danger';
 								?>
-												<tr>
-													<td class="text-center"><?= esc($candidato['ds_posicao'] ?? '-') ?></td>
-													<td><?= esc($candidato['ds_nome_candidato'] ?? '-') ?></td>
-													<td class="text-center">
-														<div class="custom-control custom-checkbox">
-															<input type="checkbox" class="custom-control-input check-titular" id="titular-<?= $idCandidato ?>" name="titular[]" value="<?= $idCandidato ?>" <?php if ($ehTitular) { echo 'checked'; } ?> />
-															<label class="custom-control-label" for="titular-<?= $idCandidato ?>"></label>
-														</div>
-													</td>
-													<td class="text-center">
-														<div class="custom-control custom-checkbox">
-															<input type="checkbox" class="custom-control-input check-suplente" id="suplente-<?= $idCandidato ?>" name="suplente[]" value="<?= $idCandidato ?>" <?php if ($ehSuplente) { echo 'checked'; } ?> />
-															<label class="custom-control-label" for="suplente-<?= $idCandidato ?>"></label>
-														</div>
-													</td>
-												</tr>
+											<tr>
+												<td class="text-center"><?= esc($candidato['ds_posicao'] ?? '-') ?></td>
+												<td>
+													<?= esc($candidato['ds_nome_candidato'] ?? '-') ?>
+													<?php if ($bloqueado): ?>
+														<span class="badge <?= $badgeClass ?> ml-1"><?= esc($situacaoLabel) ?></span>
+														<small class="text-muted d-block">Candidato <?= esc(strtolower($situacaoLabel)) ?> - não pode ser alterado.</small>
+													<?php endif; ?>
+												</td>
+												<td class="text-center">
+													<div class="custom-control custom-checkbox">
+														<input type="checkbox" class="custom-control-input check-titular" id="titular-<?= $idCandidato ?>" name="titular[]" value="<?= $idCandidato ?>" <?php if ($ehTitular) { echo 'checked'; } ?> <?php if ($bloqueado) { echo 'disabled'; } ?> />
+														<label class="custom-control-label" for="titular-<?= $idCandidato ?>"></label>
+													</div>
+												</td>
+												<td class="text-center">
+													<div class="custom-control custom-checkbox">
+														<input type="checkbox" class="custom-control-input check-suplente" id="suplente-<?= $idCandidato ?>" name="suplente[]" value="<?= $idCandidato ?>" <?php if ($ehSuplente) { echo 'checked'; } ?> <?php if ($bloqueado) { echo 'disabled'; } ?> />
+														<label class="custom-control-label" for="suplente-<?= $idCandidato ?>"></label>
+													</div>
+												</td>
+											</tr>
 											<?php endforeach; ?>
 										</tbody>
 									</table>

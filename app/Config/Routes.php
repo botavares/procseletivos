@@ -285,6 +285,8 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin'], function($routes
      * ============================================================ */
     $routes->get('ProcessosCargos', 'ProcessosCargos::index', ['as' => 'ProcessosCargos']);
     $routes->get('ProcessosCargos/vincular/(:num)/from/(:any)', 'ProcessosCargos::vincular/$1/$2', ['as' => 'ProcessosCargos.vincular']);
+        $routes->post('ProcessosCargos/repetirClassificatorios/(:num)/(:num)', 'ProcessosCargos::repetirClassificatorios/$1/$2', ['as' => 'ProcessosCargos.repetirClassificatorios']);
+        $routes->post('ProcessosCargos/repetirDesempate/(:num)/(:num)', 'ProcessosCargos::repetirDesempate/$1/$2', ['as' => 'ProcessosCargos.repetirDesempate']);
     $routes->get('ProcessosCargos/formularioCadastro/(:num)/(:num)', 'ProcessosCargos::formularioCadastro/$1/$2', ['as' => 'ProcessosCargos.formularioCadastro']);
     $routes->get('ProcessosCargos/formularioCadastro/(:num)/(:num)/returnTo/(:any)', 'ProcessosCargos::formularioCadastro/$1/$2/$3', ['as' => 'ProcessosCargos.formularioCadastro.return']);
     $routes->get('ProcessosCargos/formularioAlteracao/(:num)', 'ProcessosCargos::formularioAlteracao/$1', ['as' => 'ProcessosCargos.formularioAlteracao']);

@@ -48,11 +48,12 @@ class ContratoAditivoService
 
         return $this->transactional(function () use ($dto) {
             $dadosAditivo = [
-                'fk_id_contrato'  => $dto->contratoId,
-                'nm_tipo'         => $dto->tipo,
-                'dt_data_inicio'  => $dto->dataInicio?->format('Y-m-d'),
-                'ds_data_termino' => $dto->dataTermino?->format('Y-m-d'),
-                'ds_observacao'   => $dto->observacao,
+                'fk_id_contrato'      => $dto->contratoId,
+                'nm_tipo'             => $dto->tipo,
+                'ds_codigo_oficial'   => $dto->codigoOficial,
+                'dt_data_inicio'      => $dto->dataInicio?->format('Y-m-d'),
+                'ds_data_termino'     => $dto->dataTermino?->format('Y-m-d'),
+                'ds_observacao'       => $dto->observacao,
             ];
 
             $this->aditivoRepository->inserir($dadosAditivo);

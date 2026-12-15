@@ -51,6 +51,7 @@ class ContratoRescisaoService
         return $this->transactional(function () use ($dto) {
             $dadosRescisao = [
                 'fk_id_contrato' => $dto->contratoId,
+                'ds_codigo_oficial' => $dto->codigoOficial,
                 'dt_rescisao'    => $dto->dataRescisao->format('Y-m-d'),
                 'ds_observacao'  => $dto->observacao,
             ];

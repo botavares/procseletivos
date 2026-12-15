@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\ProcessosSeletivos;
 
+use App\Enums\Admin\SituacaoProcessosEnum;
 use App\Enums\Admin\TiposDocumentosEnum;
 use App\Models\Admin\ProcessosDocumentosModel;
 use App\Models\Admin\SecretariasModel;
@@ -304,6 +305,28 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
         $this->assertSame(1, $resultado[0]->pk_id_processo);
     }
 
+    public function testListarAbertosParaHomeExibeAbertosEncerradosEResultado(): void
+    {
+        $aberto      = $this->criarProcessoStub(id: 1, situacao: SituacaoProcessosEnum::INSCRICOES_ABERTAS->value);
+        $encerrado   = $this->criarProcessoStub(id: 2, situacao: SituacaoProcessosEnum::INSCRICOES_ENCERRADAS->value);
+        $resultadoPb = $this->criarProcessoStub(id: 3, situacao: SituacaoProcessosEnum::RESULTADO_PUBLICADO->value);
+        $agendado    = $this->criarProcessoStub(id: 4, situacao: SituacaoProcessosEnum::AGENDADO->value);
+
+        $service = $this->criarServiceComStub([$aberto, $encerrado, $resultadoPb, $agendado]);
+
+        $this->documentosModel->method('existeEditalAbertura')->willReturn(true);
+        $this->processosModel->method('cargosPorProcesso')->willReturnCallback(fn() => [$this->criarCargoStub()]);
+        $this->configurarAptidaoPadrao();
+
+        $resultado = $service->listarAbertosParaHome();
+
+        $this->assertCount(4, $resultado);
+        $this->assertSame(1, $resultado[0]->pk_id_processo);
+        $this->assertSame(2, $resultado[1]->pk_id_processo);
+        $this->assertSame(3, $resultado[2]->pk_id_processo);
+        $this->assertSame(4, $resultado[3]->pk_id_processo);
+    }
+
     public function testListarAbertosParaHomeOcultaCargoSemDadosClassificatorios(): void
     {
         $abertoCompleto               = $this->criarProcessoStub(id: 1, situacao: 1);
@@ -360,6 +383,88 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
 
         $this->assertCount(1, $resultado);
         $this->assertSame(1, $resultado[0]->pk_id_processo);
+    }
+
+    public function testPermiteInscricaoRetornaTrueApenasQuandoAbertoDentroDoPrazoENaoDeletado(): void
+    {
+        $abertoDentroDoPrazo = $this->criarProcessoStub(id: 1, situacao: SituacaoProcessosEnum::INSCRICOES_ABERTAS->value);
+        $this->assertTrue($this->service->permiteInscricao($abertoDentroDoPrazo));
+
+        $encerrado = $this->criarProcessoStub(id: 2, situacao: SituacaoProcessosEnum::INSCRICOES_ENCERRADAS->value);
+        $this->assertFalse($this->service->permiteInscricao($encerrado));
+
+        $resultado = $this->criarProcessoStub(id: 3, situacao: SituacaoProcessosEnum::RESULTADO_PUBLICADO->value);
+        $this->assertFalse($this->service->permiteInscricao($resultado));
+
+        $agendado = $this->criarProcessoStub(id: 4, situacao: SituacaoProcessosEnum::AGENDADO->value);
+        $this->assertFalse($this->service->permiteInscricao($agendado));
+
+        $deletado = clone $abertoDentroDoPrazo;
+        $deletado->dt_deletado = date('Y-m-d H:i:s');
+        $this->assertFalse($this->service->permiteInscricao($deletado));
+    }
+
+    public function testPermiteInscricaoRetornaFalseForaDoPrazo(): void
+    {
+        $processo = (object) [
+            'pk_id_processo'      => 1,
+            'nm_id_situacao'      => SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+            'dt_inicio_inscricao' => date('Y-m-d', strtotime('+5 days')),
+            'dt_fim_inscricao'    => date('Y-m-d', strtotime('+15 days')),
+            'dt_deletado'         => null,
+        ];
+
+        $this->assertFalse($this->service->permiteInscricao($processo));
+
+        $processo->dt_inicio_inscricao = date('Y-m-d', strtotime('-15 days'));
+        $processo->dt_fim_inscricao    = date('Y-m-d', strtotime('-5 days'));
+
+        $this->assertFalse($this->service->permiteInscricao($processo));
+    }
+
+    public function testBuscarCargosAtivosFiltraApenasProcessosComInscricaoPermitida(): void
+    {
+        $cargoAberto = (object) [
+            'fk_id_cargo'         => 1,
+            'fk_id_processo'      => 1,
+            'ds_nome_cargo'       => 'Agente Administrativo',
+            'nm_numero_processo'  => 3,
+            'nm_ano_processo'     => 2026,
+            'nm_id_situacao'      => SituacaoProcessosEnum::INSCRICOES_ABERTAS->value,
+            'dt_inicio_inscricao' => date('Y-m-d', strtotime('-2 days')),
+            'dt_fim_inscricao'    => date('Y-m-d', strtotime('+8 days')),
+            'dt_deletado'         => null,
+        ];
+
+        $cargoAgendado = clone $cargoAberto;
+        $cargoAgendado->fk_id_cargo    = 2;
+        $cargoAgendado->fk_id_processo = 2;
+        $cargoAgendado->nm_id_situacao  = SituacaoProcessosEnum::AGENDADO->value;
+
+        $this->processosModel
+            ->method('cargosPorProcessosAtivos')
+            ->willReturn([$cargoAberto, $cargoAgendado]);
+
+        $resultado = $this->service->buscarCargosAtivos();
+
+        $this->assertCount(1, $resultado);
+        $this->assertSame(1, $resultado[0]->fk_id_cargo);
+    }
+
+    public function testEstaAtivoPorProcessoLancaExcecaoQuandoProcessoNaoPermiteInscricao(): void
+    {
+        $processo = (object) [
+            'pk_id_processo'      => 1,
+            'nm_id_situacao'      => SituacaoProcessosEnum::INSCRICOES_ENCERRADAS->value,
+            'dt_inicio_inscricao' => date('Y-m-d', strtotime('-10 days')),
+            'dt_fim_inscricao'    => date('Y-m-d', strtotime('-1 day')),
+            'dt_deletado'         => null,
+        ];
+
+        $this->processosModel->method('find')->with(1)->willReturn($processo);
+
+        $this->expectException(\App\Exceptions\Domain\EditalForaDoPrazoException::class);
+        $this->service->estaAtivoPorProcesso(1);
     }
 
     public function testObterAlertasAptidaoProcessoRetornaTodasAsMensagensEsperadas(): void
@@ -499,8 +604,8 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
             'nm_numero_processo'  => 3,
             'nm_ano_processo'     => 2026,
             'ds_objeto'           => 'Agente Administrativo',
-            'dt_inicio_inscricao' => '2026-09-09',
-            'dt_fim_inscricao'    => '2026-09-24',
+            'dt_inicio_inscricao' => date('Y-m-d', strtotime('-5 days')),
+            'dt_fim_inscricao'    => date('Y-m-d', strtotime('+10 days')),
             'dt_data_homologacao' => null,
             'nm_id_situacao'      => $situacao,
             'ds_nome_secretaria'  => 'Secretaria Municipal de Planejamento, Gestão, Ciência e Tecnologia',

@@ -11,6 +11,7 @@ final class ContratoRescisaoDTO
 {
     public readonly ?int $id;
     public readonly int $contratoId;
+    public readonly ?string $codigoOficial;
     public readonly DateTimeImmutable $dataRescisao;
     public readonly ?string $observacao;
 
@@ -18,6 +19,7 @@ final class ContratoRescisaoDTO
     {
         $this->id           = self::nullableInt($data['pk_id_rescisao'] ?? null);
         $this->contratoId   = self::requiredInt($data['fk_id_contrato'] ?? null, 'fk_id_contrato');
+        $this->codigoOficial = self::requiredString($data['ds_codigo_oficial'] ?? null, 'ds_codigo_oficial');
         $this->dataRescisao = self::requiredDate($data['dt_rescisao'] ?? null, 'dt_rescisao');
         $this->observacao   = self::nullableString($data['ds_observacao'] ?? null);
     }
@@ -25,11 +27,20 @@ final class ContratoRescisaoDTO
     public function toArray(): array
     {
         return [
-            'pk_id_rescisao' => $this->id,
-            'fk_id_contrato' => $this->contratoId,
-            'dt_rescisao'    => $this->dataRescisao->format('Y-m-d'),
-            'ds_observacao'  => $this->observacao,
+            'pk_id_rescisao'    => $this->id,
+            'fk_id_contrato'    => $this->contratoId,
+            'ds_codigo_oficial' => $this->codigoOficial,
+            'dt_rescisao'       => $this->dataRescisao->format('Y-m-d'),
+            'ds_observacao'     => $this->observacao,
         ];
+    }
+
+    private static function requiredString($value, string $field): string
+    {
+        if ($value === null || $value === '') {
+            throw new InvalidArgumentException("O campo {$field} é obrigatório.");
+        }
+        return (string) $value;
     }
 
     private static function requiredInt($value, string $field): int

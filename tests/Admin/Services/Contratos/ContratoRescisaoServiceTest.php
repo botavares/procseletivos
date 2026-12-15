@@ -63,8 +63,9 @@ final class ContratoRescisaoServiceTest extends CIUnitTestCase
         $this->expectExceptionMessage('Contrato não encontrado.');
 
         $dto = new ContratoRescisaoDTO([
-            'fk_id_contrato' => 99,
-            'dt_rescisao'    => '2026-11-23',
+            'fk_id_contrato'    => 99,
+            'dt_rescisao'       => '2026-11-23',
+            'ds_codigo_oficial' => 'DO-001',
         ]);
 
         $this->service->rescindir($dto);
@@ -81,8 +82,9 @@ final class ContratoRescisaoServiceTest extends CIUnitTestCase
         $this->expectExceptionMessage('O contrato já está rescindido.');
 
         $dto = new ContratoRescisaoDTO([
-            'fk_id_contrato' => 1,
-            'dt_rescisao'    => '2026-11-23',
+            'fk_id_contrato'    => 1,
+            'dt_rescisao'       => '2026-11-23',
+            'ds_codigo_oficial' => 'DO-001',
         ]);
 
         $this->service->rescindir($dto);
@@ -99,9 +101,10 @@ final class ContratoRescisaoServiceTest extends CIUnitTestCase
             ->expects($this->once())
             ->method('inserir')
             ->with([
-                'fk_id_contrato' => 1,
-                'dt_rescisao'    => '2026-11-23',
-                'ds_observacao'  => 'Observação da rescisão',
+                'fk_id_contrato'    => 1,
+                'ds_codigo_oficial' => 'DO-123',
+                'dt_rescisao'       => '2026-11-23',
+                'ds_observacao'     => 'Observação da rescisão',
             ])
             ->willReturn(true);
 
@@ -125,9 +128,10 @@ final class ContratoRescisaoServiceTest extends CIUnitTestCase
             );
 
         $dto = new ContratoRescisaoDTO([
-            'fk_id_contrato' => 1,
-            'dt_rescisao'    => '2026-11-23',
-            'ds_observacao'  => 'Observação da rescisão',
+            'fk_id_contrato'    => 1,
+            'dt_rescisao'       => '2026-11-23',
+            'ds_codigo_oficial' => 'DO-123',
+            'ds_observacao'     => 'Observação da rescisão',
         ]);
 
         $resultado = $this->service->rescindir($dto);
@@ -146,9 +150,10 @@ final class ContratoRescisaoServiceTest extends CIUnitTestCase
             ->expects($this->once())
             ->method('inserir')
             ->with([
-                'fk_id_contrato' => 2,
-                'dt_rescisao'    => '2026-10-01',
-                'ds_observacao'  => null,
+                'fk_id_contrato'    => 2,
+                'ds_codigo_oficial' => 'DO-456',
+                'dt_rescisao'       => '2026-10-01',
+                'ds_observacao'     => null,
             ])
             ->willReturn(true);
 
@@ -163,8 +168,9 @@ final class ContratoRescisaoServiceTest extends CIUnitTestCase
             ->willReturn(true);
 
         $dto = new ContratoRescisaoDTO([
-            'fk_id_contrato' => 2,
-            'dt_rescisao'    => '2026-10-01',
+            'fk_id_contrato'    => 2,
+            'dt_rescisao'       => '2026-10-01',
+            'ds_codigo_oficial' => 'DO-456',
         ]);
 
         $resultado = $this->service->rescindir($dto);

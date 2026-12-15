@@ -141,8 +141,11 @@ class ConvocadosService
         $this->transactional(function () use ($convocacaoId, $titulares, $suplentes, $processoId, $cargoId) {
             $existentes = $this->buscarConvocadosPorConvocacao($convocacaoId);
             $mapaExistentes = [];
+            $mapaExistentesTipo = [];
             foreach ($existentes as $row) {
-                $mapaExistentes[(int) $row->fk_id_candidato] = (int) $row->pk_id_convocado;
+                $idCandidato = (int) $row->fk_id_candidato;
+                $mapaExistentes[$idCandidato]     = (int) $row->pk_id_convocado;
+                $mapaExistentesTipo[$idCandidato] = (int) $row->nm_tipo;
             }
 
             // Garante prioridade a titular caso o mesmo ID venha em ambos os arrays
@@ -170,8 +173,32 @@ class ConvocadosService
                 array_keys($idsSuplentes)
             );
 
+            // Candidatos contratados/desclassificados já convocados devem ser preservados,
+            // mesmo que o front-end não os envie (checkboxes desabilitados).
+            $situacoesExistentes = $this->buscarSituacoes(
+                $processoId,
+                $cargoId,
+                array_keys($mapaExistentes)
+            );
+
+            $idsBloqueadosNaConvocacao = [];
+            foreach ($mapaExistentes as $idCandidato => $_) {
+                if ($this->estaBloqueadoParaConvocacao($situacoesExistentes[$idCandidato] ?? null)) {
+                    $idsBloqueadosNaConvocacao[$idCandidato] = $mapaExistentesTipo[$idCandidato] ?? 0;
+                }
+            }
+
+            // Garante que bloqueados não sejam alterados ou reconvocados com outro tipo.
+            foreach ($idsBloqueadosNaConvocacao as $idBloqueado => $_) {
+                unset($idsTitulares[$idBloqueado], $idsSuplentes[$idBloqueado]);
+            }
+
             $idsSelecionados = array_merge(array_keys($idsTitulares), array_keys($idsSuplentes));
-            $idsParaRemover = array_diff(array_keys($mapaExistentes), $idsSelecionados);
+            $idsParaRemover  = array_diff(
+                array_keys($mapaExistentes),
+                $idsSelecionados,
+                array_keys($idsBloqueadosNaConvocacao)
+            );
 
             if (!empty($idsParaRemover)) {
                 $this->convocadosModel
@@ -193,25 +220,25 @@ class ConvocadosService
                 $this->inserirOuAtualizar($convocacaoId, $idCandidato, 0, $mapaExistentes);
                 $this->atualizarOuCriarSituacao($processoId, $cargoId, $idCandidato, SituacaoCandidatosEnum::CONVOCADO->value);
             }
+
+            // Preserva na convocação os candidatos bloqueados, sem alterar situação.
+            foreach ($idsBloqueadosNaConvocacao as $idCandidato => $tipo) {
+                $this->inserirOuAtualizar($convocacaoId, $idCandidato, $tipo, $mapaExistentes);
+            }
         });
     }
 
     /**
      * Registra a contratação de um candidato para um processo/cargo.
      *
-     * Atualiza a situação para CONTRATADO e o remove da convocação atual,
-     * garantindo que ele não apareça em futuras convocações (a tela já filtra
-     * situações bloqueantes).
+     * Atualiza a situação para CONTRATADO, preservando o registro do candidato
+     * na convocação em que foi chamado. O candidato contratado continua visível
+     * na publicação da convocação e é bloqueado de novas convocações pela
+     * situação CONTRATADO.
      */
-    public function contratarCandidato(int $processoId, int $cargoId, int $candidatoId): void{
+    public function contratarCandidato(int $processoId, int $cargoId, int $candidatoId): void
+    {
         $this->transactional(function () use ($processoId, $cargoId, $candidatoId) {
-            $convocacaoAtual = $this->buscarConvocacaoAtual($processoId, $cargoId);
-            if ($convocacaoAtual !== null) {
-                $this->convocadosModel
-                    ->where('fk_id_convocacao', (int) $convocacaoAtual->pk_id_convocacao)
-                    ->where('fk_id_candidato', $candidatoId)
-                    ->delete(null, true);
-            }
             $this->atualizarOuCriarSituacao(
                 $processoId,
                 $cargoId,

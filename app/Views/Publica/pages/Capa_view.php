@@ -12,23 +12,53 @@
             <div class="home-hero">
                 <div class="home-hero__top">
                     <div>
+                        <?php
+                        $situacaoAtual = SituacaoProcessosEnum::tryFrom((int) ($processo->nm_id_situacao ?? 0))
+                            ?? SituacaoProcessosEnum::INSCRICOES_ABERTAS;
+
+                        $statusClasse = match ($situacaoAtual) {
+                            SituacaoProcessosEnum::INSCRICOES_ABERTAS,
+                            SituacaoProcessosEnum::AGENDADO              => 'processo-status--aberto',
+                            SituacaoProcessosEnum::INSCRICOES_ENCERRADAS => 'processo-status--encerrado',
+                            SituacaoProcessosEnum::RESULTADO_PUBLICADO   => 'processo-status--resultado',
+                        };
+
+                        $hoje = date('Y-m-d');
+                        $permiteInscricao = $situacaoAtual === SituacaoProcessosEnum::INSCRICOES_ABERTAS
+                            && !empty($processo->dt_inicio_inscricao)
+                            && !empty($processo->dt_fim_inscricao)
+                            && $hoje >= $processo->dt_inicio_inscricao
+                            && $hoje <= $processo->dt_fim_inscricao;
+
+                        $dataInicioFormatada = !empty($processo->dt_inicio_inscricao)
+                            ? date('d/m/Y', strtotime($processo->dt_inicio_inscricao))
+                            : '—';
+                        $dataFimFormatada = !empty($processo->dt_fim_inscricao)
+                            ? date('d/m/Y', strtotime($processo->dt_fim_inscricao))
+                            : '—';
+                        $textoPeriodoInscricao = $situacaoAtual === SituacaoProcessosEnum::AGENDADO
+                            ? "Inscrições iniciam em {$dataInicioFormatada}"
+                            : "Inscrições de {$dataInicioFormatada} a {$dataFimFormatada}";
+                        ?>
                         <h4><?= esc($processo->ds_nome_secretaria ?? 'SEPLAG') ?> · Processo Seletivo Simplificado nº <?= esc(formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? ''))) ?></h4>
                         <div class="home-hero__meta">
                             <p style="margin:0 0 6px 0;font-size:13px;color:var(--home-texto2);line-height:1.6"><?= esc($processo->ds_cargos ?? 'Não informado') ?></p>
-                            <b>Inscrições de <?= esc(date('d/m/Y', strtotime($processo->dt_inicio_inscricao))) ?> a <?= esc(date('d/m/Y', strtotime($processo->dt_fim_inscricao))) ?></b>
+                            <b><?= esc($textoPeriodoInscricao) ?></b>
                         </div>
                     </div>
-                    <span class="processo-status processo-status--aberto"><?= esc(SituacaoProcessosEnum::INSCRICOES_ABERTAS->label()) ?></span>
+                    <span class="processo-status <?= esc($statusClasse) ?>"><?= esc($situacaoAtual->label()) ?></span>
                 </div>
                 <div class="home-hero__acoes">
-                    <a href="<?= base_url("Cadastros") ?>" class="home-btn">Inscrever-se</a>
+                    <?php if ($permiteInscricao) : ?>
+                        <a href="<?= base_url("Cadastros") ?>" class="home-btn">Inscrever-se</a>
+                    <?php endif; ?>
                     <a href="<?= base_url("ProcessosSeletivos/detalhes/{$processo->pk_id_processo}") ?>" class="home-btn home-btn--outline">Ver processo completo →</a>
                 </div>
             </div>
         <?php endforeach; ?>
     <?php else : ?>
         <div class="home-vazio">
-            No momento não há processo seletivo com inscrições abertas.<br>
+            No momento não há processo seletivo em exibição.<br>
             Consulte em Editais os processos vigentes e os encerrados.
         </div>
     <?php endif; ?>

@@ -82,6 +82,7 @@ class ContratoService
                 'fk_id_candidato'    => $dto->candidatoId,
                 'fk_id_cargo'        => $dto->cargoId,
                 'fk_id_setor'        => $dto->setorId,
+                'ds_codigo_oficial'  => $dto->codigoOficial,
                 'dt_data_inicio'     => $dto->dataInicio->format('Y-m-d'),
                 'dt_data_termino'    => $dto->dataTermino->format('Y-m-d'),
                 'ds_situacao'        => $dto->situacao ?? ContratoStatusEnum::ATIVO->value,
@@ -129,6 +130,7 @@ class ContratoService
                 'dt_data_inicio'     => $dto->dataInicio->format('Y-m-d'),
                 'dt_data_termino'    => $dto->dataTermino->format('Y-m-d'),
                 'ds_situacao'        => $dto->situacao,
+                'ds_codigo_oficial'  => $dto->codigoOficial,
             ];
 
             $this->repository->atualizar($id, $dados);

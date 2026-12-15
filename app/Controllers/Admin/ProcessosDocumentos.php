@@ -172,6 +172,7 @@ class ProcessosDocumentos extends BaseController
             'processoSelecionado'   => $processoSelecionado,
             'documentosProcesso'         => $documentosProcesso,
             'proximosNumerosConvocacao'  => $proximosNumerosConvocacao,
+            'possuiCargosVinculados'     => !empty($cargosProcesso),
             'titulo'                     => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Documento',
             'user'                       => session('nome'),
         ]);

@@ -42,30 +42,36 @@
 							</div>
 						</div>
 
-						<div class="card-body p-2">
-							<table id="tabela-paginada" class="table table-sm table-bordered table-striped table-hover minhaDataTable mb-0">
-								<thead class="thead-light">
-									<tr>
-									<?php foreach ($titulosTabela as $tituloColuna): ?>
-										<th class="text-center"><?php echo esc($tituloColuna) ?></th>
-									<?php endforeach; ?>
-									</tr>
-								</thead>
-								<tbody>
-									<?php foreach ($convocados as $c): ?>
+							<div class="card-body p-2">
+							<?php if (empty($convocados)): ?>
+								<div class="alert alert-info mb-0">
+									<i class="fas fa-info-circle"></i> Nenhum candidato convocado disponível para registro de contrato no momento.
+								</div>
+							<?php else: ?>
+								<table id="tabela-paginada" class="table table-sm table-bordered table-striped table-hover minhaDataTable mb-0">
+									<thead class="thead-light">
 										<tr>
-											<td><?php echo esc($c->ds_nome) ?></td>
-											<td class="text-center"><?php echo esc($c->edital_convocacao) ?></td>
-											<td class="text-center"><?php echo esc($c->ds_nome_cargo) ?></td>
-											<td class="text-center">
-												<a class="btn btn-success btn-sm" href="<?php echo base_url_adm("Contratos/formContratar/{$c->fk_id_candidato}?processo={$c->fk_id_processo}&cargo={$c->fk_id_cargo}") ?>">
-													<i class="fas fa-file-signature"></i> Registrar Contrato
-												</a>
-											</td>
+										<?php foreach ($titulosTabela as $tituloColuna): ?>
+											<th class="text-center"><?php echo esc($tituloColuna) ?></th>
+										<?php endforeach; ?>
 										</tr>
-									<?php endforeach; ?>
-								</tbody>
-							</table>
+									</thead>
+									<tbody>
+										<?php foreach ($convocados as $c): ?>
+											<tr>
+												<td><?php echo esc($c->ds_nome) ?></td>
+												<td class="text-center"><?php echo esc($c->edital_convocacao) ?></td>
+												<td class="text-center"><?php echo esc($c->ds_nome_cargo) ?></td>
+												<td class="text-center">
+													<a class="btn btn-success btn-sm" href="<?php echo base_url_adm("Contratos/formContratar/{$c->fk_id_candidato}?processo={$c->fk_id_processo}&cargo={$c->fk_id_cargo}") ?>">
+														<i class="fas fa-file-signature"></i> Registrar Contrato
+													</a>
+												</td>
+											</tr>
+										<?php endforeach; ?>
+									</tbody>
+								</table>
+							<?php endif; ?>
 						</div>
 					</div>
 				</div>

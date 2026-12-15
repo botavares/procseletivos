@@ -87,7 +87,7 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
             ->with($this->callback(function (array $data) {
                 return $data['id_usuario'] === 1
                     && $data['ds_usuario'] === 'Administrador Teste'
-                    && $data['ds_acao'] === 'DISPARO DE CLASSIFICACAO'
+                    && $data['ds_acao'] === 'DISPARO DE CLASSIFICAÇÃO'
                     && $data['ds_tabela'] === 'tb_situacao_processos'
                     && str_contains((string) $data['ds_mensagem'], 'PRELIMINAR')
                     && str_contains((string) $data['ds_mensagem'], 'processo 5')
@@ -128,7 +128,7 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
     public function testDisparoComTipoInvalidoLancaExcecao(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Tipo de classificacao invalido');
+        $this->expectExceptionMessage('Tipo de classificação invalido');
 
         $this->service->disparar(5, 7, 'inexistente', 1);
     }
@@ -180,7 +180,7 @@ final class DisparoClassificacaoServiceTest extends CIUnitTestCase
             ->method('insert');
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('periodo de inscricao');
+        $this->expectExceptionMessage('período de inscrição');
 
         $this->service->disparar(5, 7, 'preliminar', 1);
     }

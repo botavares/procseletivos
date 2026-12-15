@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Admin\Contratos;
 
 use App\Enums\Admin\ContratoStatusEnum;
+use App\Enums\SituacaoCandidatosEnum;
 use App\Models\Common\ContratosModel;
 use App\Services\Admin\Base\AbstractGridService;
 use DateTimeImmutable;
@@ -88,7 +89,39 @@ class ContratoGridService extends AbstractGridService
 
     public function convocados(): array
     {
-        $builder = $this->model->db->table('tb_convocados cv')
+        $convocados = $this->buscarConvocadosDoUltimoEditalPorCargo();
+
+        return [
+            'convocados'    => $this->normalizarConvocados($convocados),
+            'titulosTabela' => [
+                'Nome',
+                'Edital de Convocação',
+                'Cargo',
+                'Ação',
+            ],
+            'titulo' => 'Candidatos Convocados',
+        ];
+    }
+
+    /**
+     * Retorna os convocados do último edital de convocação de cada cargo,
+     * excluindo candidatos já contratados para o respectivo cargo/processo.
+     *
+     * Utiliza uma única consulta com subquery para identificar o edital mais
+     * recente (ano + número) de cada cargo.
+     */
+    private function buscarConvocadosDoUltimoEditalPorCargo(): array
+    {
+        $db = $this->model->db;
+
+        $subquery = $db->table('tb_processos_convocacao pc2')
+            ->select('pc2.fk_id_cargo')
+            ->select('MAX((pc2.nm_ano_convocacao * 10000) + pc2.nm_numero_convocacao) AS edital_ordenacao', false)
+            ->where('pc2.dt_deletado IS NULL', null, false)
+            ->groupBy('pc2.fk_id_cargo')
+            ->getCompiledSelect();
+
+        return $db->table('tb_convocados cv')
             ->select([
                 'cv.pk_id_convocado',
                 'cv.fk_id_candidato',
@@ -101,25 +134,15 @@ class ContratoGridService extends AbstractGridService
                 'cg.ds_nome_cargo',
             ])
             ->join('tb_processos_convocacao pc', 'pc.pk_id_convocacao = cv.fk_id_convocacao AND pc.dt_deletado IS NULL', 'inner')
+            ->join("({$subquery}) ultimos", "ultimos.fk_id_cargo = pc.fk_id_cargo AND ((pc.nm_ano_convocacao * 10000) + pc.nm_numero_convocacao) = ultimos.edital_ordenacao", 'inner', false)
             ->join('tb_cadastrados c', 'c.pk_id_cadastrado = cv.fk_id_candidato', 'inner')
             ->join('tb_cargos cg', 'cg.pk_id_cargo = pc.fk_id_cargo', 'inner')
-            ->where('cv.dt_deletado IS NULL')
+            ->join('tb_situacao_candidato sc', 'sc.fk_id_candidato = cv.fk_id_candidato AND sc.fk_id_processo = pc.fk_id_processo AND sc.fk_id_cargo = pc.fk_id_cargo', 'left')
+            ->where('cv.dt_deletado IS NULL', null, false)
+            ->where('(sc.nm_id_situacao IS NULL OR sc.nm_id_situacao != ' . SituacaoCandidatosEnum::CONTRATADO->value . ')', null, false)
             ->orderBy('c.ds_nome', 'ASC')
-            ->orderBy('pc.nm_ano_convocacao', 'DESC')
-            ->orderBy('pc.nm_numero_convocacao', 'DESC');
-
-        $convocados = $builder->get()->getResult() ?? [];
-
-        return [
-            'convocados'    => $this->normalizarConvocados($convocados),
-            'titulosTabela' => [
-                'Nome',
-                'Edital de Convocação',
-                'Cargo',
-                'Ação',
-            ],
-            'titulo' => 'Candidatos Convocados',
-        ];
+            ->get()
+            ->getResultArray();
     }
 
     private function normalizarConvocados(array $convocados): array

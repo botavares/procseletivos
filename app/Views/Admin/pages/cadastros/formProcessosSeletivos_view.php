@@ -247,9 +247,9 @@
 								<div class="row">
 									<div class="form-group col-md-12">
 										<label for="ds_objeto">Objeto <span class="text-danger">*</span></label>
-										<input type="text" class="form-control" id="ds_objeto" name="ds_objeto"
-											   value="<?= old('ds_objeto', $dados->ds_objeto ?? '') ?>"
-											   placeholder="Descrição do objeto do processo seletivo" maxlength="255" required>
+									<input type="text" class="form-control" id="ds_objeto" name="ds_objeto"
+										   value="<?= esc(old('ds_objeto', $dados->ds_objeto ?? ''), 'attr') ?>"
+										   placeholder="Descrição do objeto do processo seletivo" maxlength="255" required>
 									</div>
 								</div>
 

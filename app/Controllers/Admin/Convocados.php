@@ -32,8 +32,7 @@ class Convocados extends BaseController
      * Os candidatos são exibidos ordenados pela classificação, permitindo
      * marcar titulares e suplentes para a convocação atual.
      */
-    public function index($idProcesso = null, $idCargo = null)
-    {
+    public function index($idProcesso = null, $idCargo = null){
         $camada1 = '';
         $camada2 = 'pages';
         $page    = 'Convocados';
@@ -71,7 +70,7 @@ class Convocados extends BaseController
         $this->convocadosService->processarConvocacaoAnterior($idProcesso, $idCargo, $idConvocacao);
 
         $candidatosClassificados = $this->classificacaoModel->listarClassificacao($idProcesso, $idCargo);
-        $candidatosClassificados = $this->filtrarCandidatosConvocaveis($candidatosClassificados, $idProcesso, $idCargo);
+        $candidatosClassificados = $this->mapearSituacaoCandidatos($candidatosClassificados, $idProcesso, $idCargo);
 
         $convocadosAtual         = $this->convocadosService->buscarConvocadosPorConvocacao($idConvocacao);
 
@@ -144,10 +143,13 @@ class Convocados extends BaseController
     }
 
     /**
-     * Remove candidatos cuja situação os impede de ser convocados novamente
-     * (eliminados ou já contratados).
+     * Mapeia a situação de cada candidato no processo/cargo.
+     *
+     * Candidatos contratados ou desclassificados permanecem na listagem para
+     * exibição, mas recebem uma flag que a view utiliza para desabilitar os
+     * checkboxes e informar o usuário sobre a situação.
      */
-    private function filtrarCandidatosConvocaveis(array $candidatos, int $idProcesso, int $idCargo): array
+    private function mapearSituacaoCandidatos(array $candidatos, int $idProcesso, int $idCargo): array
     {
         $situacoes = $this->situacaoModel
             ->where('fk_id_processo', $idProcesso)
@@ -164,12 +166,16 @@ class Convocados extends BaseController
             SituacaoCandidatosEnum::CONTRATADO->value,
         ];
 
-        return array_values(array_filter($candidatos, function (array $candidato) use ($situacaoPorCandidato, $situacoesBloqueantes): bool {
+        return array_map(function (array $candidato) use ($situacaoPorCandidato, $situacoesBloqueantes): array {
             $idCandidato = (int) $candidato['fk_id_candidato'];
             $situacao    = $situacaoPorCandidato[$idCandidato] ?? SituacaoCandidatosEnum::AGUARDANDO->value;
 
-            return !in_array($situacao, $situacoesBloqueantes, true);
-        }));
+            $candidato['nm_id_situacao'] = $situacao;
+            $candidato['ds_situacao']    = SituacaoCandidatosEnum::from($situacao)->label();
+            $candidato['bloqueado']      = in_array($situacao, $situacoesBloqueantes, true);
+
+            return $candidato;
+        }, $candidatos);
     }
 
     /**
