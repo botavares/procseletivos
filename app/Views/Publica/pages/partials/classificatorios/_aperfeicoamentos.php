@@ -37,7 +37,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <!-- CASO FUTURAMENTE TENHA INPUT -->
+                    <!-- INPUT NUMÉRICO -->
                     <?php if($aperfeicoamento["ds_tipo_campo"] == "INPUT"): ?>
                         <div class=" br-input mt-3">
                             <label for="aperfeicoamento<?= $idAperfeicoamento ?>" class="text-normal">
@@ -53,6 +53,32 @@
                             >
                         </div>
                         <span class="br-message info pdd-10"><div class="icon"><i class="fas fa-info-circle fa-lg" aria-hidden="true"></i></div>Informe o total de cursos de aperfeiçoamentos que você possui de acordo com as áreas citadas acima</span>
+                    <?php endif; ?>
+
+                    <!-- SELECT (DROPDOWN) -->
+                    <?php if($aperfeicoamento["ds_tipo_campo"] == "SELECT"):
+                        $minimoAperfeicoamento = (float) ($aperfeicoamento["ds_pontuacao_minima"] ?: 1);
+                        $maximoAperfeicoamento = (float) ($aperfeicoamento["ds_pontuacao_maxima"] ?? 0);
+                        $totalDeOpcoesAperfeicoamento = $minimoAperfeicoamento > 0 ? floor($maximoAperfeicoamento / $minimoAperfeicoamento) : 0;
+                        $valorSelecionadoAperfeicoamento = old("aperfeicoamento".$idAperfeicoamento, $quantidade);
+                    ?>
+                        <div class="br-input mt-3">
+                            <label for="aperfeicoamento<?= $idAperfeicoamento ?>" class="text-normal">
+                                <?= $aperfeicoamento["ds_nome_curso"] ?>
+                            </label>
+                            <br>
+                            <select
+                                id="aperfeicoamento<?= $idAperfeicoamento ?>"
+                                name="aperfeicoamento<?= $idAperfeicoamento ?>"
+                                class="select-aperfeicoamento form-control mt-2 col-sm-12 col-lg-4"
+                            >
+                                <option value="0" <?= (string)$valorSelecionadoAperfeicoamento === '0' ? 'selected' : '' ?>>Não possui</option>
+                                <?php for($i = 1; $i <= $totalDeOpcoesAperfeicoamento; $i++): ?>
+                                    <option value="<?= $i ?>" <?= (string)$valorSelecionadoAperfeicoamento === (string)$i ? 'selected' : '' ?>><?= $i ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+                        <span class="br-message info pdd-10"><div class="icon"><i class="fas fa-info-circle fa-lg" aria-hidden="true"></i></div>Selecione a quantidade de cursos de aperfeiçoamento que você possui.</span>
                     <?php endif; ?>
 
                 <?php endforeach; ?>

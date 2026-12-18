@@ -80,6 +80,15 @@ $erros = session('errors') ?? [];
 								<div class="row">
 									<div class="col-md-6">
 										<div class="form-group">
+											<label>Código do Diário Oficial <span class="text-danger">*</span></label>
+											<input type="text" name="ds_codigo_oficial" class="form-control" value="<?php echo old('ds_codigo_oficial', $contrato->ds_codigo_oficial ?? '') ?>" required />
+										</div>
+									</div>
+								</div>
+
+								<div class="row">
+									<div class="col-md-6">
+										<div class="form-group">
 											<label>Candidato</label>
 											<select name="fk_id_candidato" class="form-control select2" required>
 												<option value="">Selecione</option>

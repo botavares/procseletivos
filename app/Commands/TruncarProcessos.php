@@ -11,8 +11,7 @@ use Config\Database;
 use Exception;
 
 /**
- * Comando CLI para esvaziar a tabela tb_processos e todas as suas tabelas filhas
- * respeitando a ordem das chaves estrangeiras.
+ * Comando CLI para esvaziar a tabela tb_processos e todas as suas tabelas filhas.
  *
  * Uso:
  *   php spark processos:truncar --confirm
@@ -32,29 +31,38 @@ class TruncarProcessos extends BaseCommand
     ];
 
     /**
-     * Ordem de truncamento: filhas primeiro, mae por ultimo.
-     * Atualizado conforme information_schema.KEY_COLUMN_USAGE.
+     * Ordem de truncamento: tabelas netas/primas primeiro, filhas depois, mae por ultimo.
+     * O comando desativa FOREIGN_KEY_CHECKS para evitar erros de dependencia ciclica.
      */
     private const TABELAS = [
-        // Filhas diretas de tb_processos (sem FK entre si, ordem indiferente)
+        // Nivel 3: dependentes de filhas
+        'tb_convocados',              // filha de tb_processos_convocacao
+        'tb_classificacao_scores',    // filha de tb_classificacao
+        'tb_contratos_aditivos',      // filha de tb_contratos
+        'tb_contratos_rescisao',      // filha de tb_contratos
+
+        // Nivel 2: filhas diretas de tb_processos (ordem nao critica com FK_CHECKS=0)
         'tb_cadastrados_aperfeicoamentos',
         'tb_cadastrados_criterios',
         'tb_cadastrados_escolaridades',
         'tb_cadastrados_experiencias',
+        'tb_cadastrados_protocolo',
         'tb_cadastrados_recursos',
         'tb_cargos_aperfeicoamentos',
         'tb_cargos_criterios_adicionais',
         'tb_cargos_escolaridades',
         'tb_cargos_experiencias',
+        'tb_classificacao',
         'tb_classificacao_desempates_config',
         'tb_contratos',
         'tb_processos_cargos',
         'tb_processos_convocacao',
         'tb_processos_documentos',
+        'tb_situacao_candidato',
         'tb_situacao_processos',
-        'xtb_cadastrados_processos',
+        'tb_cadastrados_processos',
 
-        // Tabela mae por ultimo
+        // Nivel 1: tabela mae por ultimo
         'tb_processos',
     ];
 
@@ -75,21 +83,21 @@ class TruncarProcessos extends BaseCommand
         CLI::write('Iniciando truncamento das tabelas de processos seletivos...', 'yellow');
 
         try {
-            $db->transBegin();
+            $db->query('SET FOREIGN_KEY_CHECKS = 0');
 
             foreach (self::TABELAS as $tabela) {
                 $db->query("TRUNCATE TABLE {$tabela}");
                 CLI::write("  OK  - {$tabela}", 'green');
             }
 
-            $db->transCommit();
+            $db->query('SET FOREIGN_KEY_CHECKS = 1');
 
             CLI::write('Truncamento concluido com sucesso.', 'green');
         } catch (Exception $e) {
-            $db->transRollback();
+            $db->query('SET FOREIGN_KEY_CHECKS = 1');
 
             CLI::error('Falha ao truncar tabelas: ' . $e->getMessage());
-            CLI::write('Nenhuma tabela foi alterada (rollback efetuado).', 'yellow');
+            CLI::write('Verifique o estado das tabelas manualmente.', 'yellow');
         }
     }
 

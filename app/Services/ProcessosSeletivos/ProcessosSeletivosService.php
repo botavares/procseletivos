@@ -108,6 +108,14 @@ class ProcessosSeletivosService implements IProcessosSeletivos
         return $this->model->find($id) ?: null;
     }
 
+    /**
+     * Retorna o próximo número sequencial de processo para o ano/secretaria informados.
+     */
+    public function proximoNumero(int $ano, ?int $idSecretaria = null): int
+    {
+        return $this->model->proximoNumero($ano, $idSecretaria);
+    }
+
     public function listarTodos(): array
     {
         return $this->model->listarTodos();
@@ -194,7 +202,7 @@ class ProcessosSeletivosService implements IProcessosSeletivos
             return [];
         }
 
-        if (!$this->possuiEditalAbertura($idProcesso)) {
+        if (!$this->possuiEditalAbertura($idProcesso, $idSecretaria)) {
             $alertas[] = 'Não foi vinculado nenhum edital de abertura';
         }
 
@@ -240,13 +248,13 @@ class ProcessosSeletivosService implements IProcessosSeletivos
     /**
      * Verifica se o processo possui edital de abertura cadastrado.
      */
-    private function possuiEditalAbertura(int $idProcesso): bool
+    private function possuiEditalAbertura(int $idProcesso, int $idSecretaria): bool
     {
         if ($this->documentosModel === null) {
             return false;
         }
 
-        return $this->documentosModel->existeEditalAbertura($idProcesso);
+        return $this->documentosModel->existeEditalAbertura($idProcesso, $idSecretaria);
     }
 
     /**
@@ -701,6 +709,23 @@ class ProcessosSeletivosService implements IProcessosSeletivos
         $cargos = $this->model->cargosPorProcessosAtivos();
 
         return array_values(array_filter($cargos, fn($cargo) => $this->permiteInscricao($cargo)));
+    }
+
+    /**
+     * Retorna os cargos de um processo seletivo específico que esteja apto a
+     * receber inscrições no momento.
+     *
+     * @return array<int, object>
+     */
+    public function buscarCargosAtivosPorProcesso(int $processoId): array
+    {
+        $processo = $this->model->find($processoId);
+
+        if (!$processo || !$this->permiteInscricao($processo)) {
+            return [];
+        }
+
+        return $this->buscarCargosPorProcesso($processoId);
     }
 
     /**

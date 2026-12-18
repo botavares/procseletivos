@@ -229,6 +229,27 @@ Situacao Processos Enum (Tests\Unit\Enums\Admin\SituacaoProcessosEnum)
 Transparencia Repository (Tests\Unit\Repositories\TransparenciaRepository)
  [x] Listar classificacao aplica filtro secretaria quando processo e cargo informados
  [x] Listar classificacao nao aplica filtro secretaria sem cargo
+ [x] Listar classificacao nao realiza join scores para colunas complementares info
+ [x] Listar classificacao realiza join scores para coluna dinamica nao info
+ [x] Listar classificacao aplica filtro pcd quando somente pcd true
+
+Aperfeicoamento Service (Tests\unit\Services\AperfeicoamentoService)
+ [x] Processar formulario com check marcado salva quantidade um
+ [x] Processar formulario com check desmarcado nao salva registro
+ [x] Processar formulario com select salva quantidade selecionada
+
+Classificatorio Service (Tests\unit\Services\ClassificatorioService)
+ [x] Processar formulario chama todos os services com secretaria do cargo
+ [x] Processar formulario passa secretaria null quando cargo nao possui secretaria
+ [x] Processar formulario executa rollback e propagador excecao
+
+Escolaridade Service (Tests\unit\Services\EscolaridadeService)
+ [x] Processar formulario com select salva quantidade selecionada
+ [x] Processar formulario com check desmarcado nao salva registro
+
+Experiencia Service (Tests\unit\Services\ExperienciaService)
+ [x] Processar formulario com select salva quantidade selecionada
+ [x] Processar formulario com check marcado salva quantidade um
 
 Processos Seletivos Publico Service (Tests\Unit\Services\ProcessosSeletivos\ProcessosSeletivosPublicoService)
  [x] Listar editais retorna estrutura esperada
@@ -258,8 +279,12 @@ Transparencia Service (Tests\Unit\Services\Transparencia\TransparenciaService)
  [x] Listar classificacao sem filtros usa defaults
  [x] Listar classificacao com processo e cargo passa processo para repository
  [x] Listar classificacao com desempate dinamico monta colunas dinamicas
+ [x] Listar classificacao com desempate dinamico adiciona coluna complementar de aperfeicoamento
+ [x] Listar classificacao nao adiciona coluna complementar quando campo ja exposto
+ [x] Listar classificacao ignora pontuacao total nas colunas dinamicas
  [x] Listar classificacao sem desempate busca colunas ocultas e criterios
  [x] Parametros page e per page sao normalizados
+ [x] Listar classificacao com pcd passa true para repository
 
 Processos Seletivos Rules (Tests\Unit\Validation\ProcessosSeletivosRules)
  [x] Apenas numeros com valor valido

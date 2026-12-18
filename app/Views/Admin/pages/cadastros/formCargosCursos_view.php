@@ -54,9 +54,9 @@
                                   data-modal-retirar="#modalRetirarCurso"
                                   data-modal-nome="#retirar_nome_curso"
                                   data-url-buscar="<?= base_url_adm('CargosCursos/buscarAssociacao') ?>"
-                                  data-nome-entidade="curso de aperfeiçoamento"
-                                  data-valor-input="INPUT"
-                                  data-valor-check="SELECT">
+                                   data-nome-entidade="curso de aperfeiçoamento"
+                                   data-valor-input="SELECT"
+                                   data-valor-check="CHECK">
 
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="fk_id_cargo" value="<?= esc($cargo->pk_id_cargo) ?>">
@@ -231,9 +231,9 @@
         var max = parseFloat($('#ds_pontuacao_maxima').val());
 
         if (!isNaN(min) && !isNaN(max) && min === max) {
-            $('#ds_tipo_campo').val('SELECT');
+            $('#ds_tipo_campo').val('CHECK');
         } else if (!isNaN(min) || !isNaN(max)) {
-            $('#ds_tipo_campo').val('INPUT');
+            $('#ds_tipo_campo').val('SELECT');
         }
     }
 

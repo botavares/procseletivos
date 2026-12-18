@@ -95,18 +95,30 @@
 										</select>
 									</div>
 
-									<div class="form-group col-md-4">
-										<label for="nm_tipo">Tipo <span class="text-danger">*</span></label>
-										<select class="form-control" id="nm_tipo" name="nm_tipo" required>
-											<option value="">Selecione...</option>
-											<?php foreach (\App\Enums\Admin\TiposDocumentosEnum::cases() as $enum): ?>
-												<option value="<?= $enum->value ?>"
-													<?= old('nm_tipo', $dados->nm_tipo ?? '') == $enum->value ? 'selected' : '' ?>>
-													<?= esc($enum->label()) ?>
-												</option>
-											<?php endforeach; ?>
-										</select>
-									</div>
+								<div class="form-group col-md-4">
+									<label for="nm_tipo">Tipo <span class="text-danger">*</span></label>
+									<?php if (!empty($idProcesso) && empty($existeEditalAbertura)): ?>
+										<div class="alert alert-warning py-2 mb-2">
+											<i class="fas fa-exclamation-triangle mr-1"></i>
+											Não existe Edital de Abertura para este processo. Cadastre-o primeiro.
+										</div>
+									<?php endif; ?>
+									<select class="form-control" id="nm_tipo" name="nm_tipo" required>
+										<option value="">Selecione...</option>
+										<?php foreach (\App\Enums\Admin\TiposDocumentosEnum::cases() as $enum): ?>
+											<?php
+												$bloquearTipo = !empty($idProcesso)
+														&& empty($existeEditalAbertura)
+														&& $enum->value !== ($tipoEditalAbertura ?? 1);
+											?>
+											<option value="<?= $enum->value ?>"
+												<?= old('nm_tipo', $dados->nm_tipo ?? '') == $enum->value ? 'selected' : '' ?>
+												<?= $bloquearTipo ? 'disabled' : '' ?>>
+												<?= esc($enum->label()) ?>
+											</option>
+										<?php endforeach; ?>
+									</select>
+								</div>
 
 									<div class="form-group col-md-2">
 										<label for="nm_numero_documento">Nº Documento <span class="text-danger">*</span></label>

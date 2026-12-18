@@ -19,7 +19,8 @@ class TransparenciaRepository implements ITransparenciaRepository
         bool $usaDesempateDinamico,
         array $colunasDinamicas,
         array $criteriosAdicionais,
-        ?int $idProcesso = null
+        ?int $idProcesso = null,
+        bool $somentePcd = false
     ): array {
         $builder = $this->db->table('tb_classificacao c');
         $builder->select('c.ds_posicao, c.ds_nome_candidato, c.ds_nome_cargo, c.fk_id_processo, c.ds_nome_edital, p.nm_numero_processo, p.nm_ano_processo, c.dt_nascimento, c.nr_total_pontos, c.nr_total_experiencias, c.nr_total_graduacao, c.nr_total_posgraduacao, c.nr_total_mestrado, c.nr_total_doutorado, c.nr_total_aperfeicoamentos, c.fk_id_candidato, c.ds_possui_pne, c.fk_id_secretaria, sc.nm_id_situacao as situacao');
@@ -32,6 +33,13 @@ class TransparenciaRepository implements ITransparenciaRepository
 
         if ($usaDesempateDinamico && !empty($colunasDinamicas)) {
             foreach ($colunasDinamicas as $index => $coluna) {
+                if ($this->ehColunaComplementar($coluna)) {
+                    // Colunas INFO representam campos ja presentes em tb_classificacao.
+                    // Nao devem ser sobrescritas por LEFT JOIN com tb_classificacao_scores,
+                    // pois a chave nao existe nessa tabela e retornaria NULL.
+                    continue;
+                }
+
                 $alias = 's_' . $index;
                 $chaveEscapada = $this->db->escapeString($coluna['chave']);
                 $builder->select("{$alias}.nr_valor as {$coluna['alias']}");
@@ -70,6 +78,10 @@ class TransparenciaRepository implements ITransparenciaRepository
 
         if ($busca !== '') {
             $builder->like('c.ds_nome_candidato', $busca);
+        }
+
+        if ($somentePcd) {
+            $builder->where('c.ds_possui_pne', 1);
         }
 
         $total = $builder->countAllResults(false);
@@ -238,5 +250,43 @@ class TransparenciaRepository implements ITransparenciaRepository
         }
 
         return $criterios;
+    }
+
+    public function obterTotaisAgregados(int $cargo, string $busca, ?int $idProcesso = null): object
+    {
+        $builder = $this->db->table('tb_classificacao c');
+
+        if ($cargo > 0) {
+            $builder->where('c.fk_id_cargo', $cargo);
+        }
+
+        if ($idProcesso !== null && $idProcesso > 0) {
+            $builder->where('c.fk_id_processo', $idProcesso);
+        }
+
+        if ($busca !== '') {
+            $builder->like('c.ds_nome_candidato', $busca);
+        }
+
+        return $builder->select('
+            COALESCE(MAX(c.nr_total_experiencias), 0) as max_experiencias,
+            COALESCE(MAX(c.nr_total_doutorado), 0) as max_doutorado,
+            COALESCE(MAX(c.nr_total_mestrado), 0) as max_mestrado,
+            COALESCE(MAX(c.nr_total_posgraduacao), 0) as max_posgraduacao,
+            COALESCE(MAX(c.nr_total_graduacao), 0) as max_graduacao,
+            COALESCE(MAX(c.nr_total_aperfeicoamentos), 0) as max_aperfeicoamentos
+        ')->get()->getRow() ?: (object) [
+            'max_experiencias'     => 0,
+            'max_doutorado'        => 0,
+            'max_mestrado'         => 0,
+            'max_posgraduacao'     => 0,
+            'max_graduacao'        => 0,
+            'max_aperfeicoamentos' => 0,
+        ];
+    }
+
+    private function ehColunaComplementar(array $coluna): bool
+    {
+        return str_ends_with($coluna['chave'] ?? '', '_INFO');
     }
 }

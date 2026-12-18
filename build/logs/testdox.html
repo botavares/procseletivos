@@ -313,6 +313,31 @@
         <ul>
             <li class="success">Listar classificacao aplica filtro secretaria quando processo e cargo informados</li>
             <li class="success">Listar classificacao nao aplica filtro secretaria sem cargo</li>
+            <li class="success">Listar classificacao nao realiza join scores para colunas complementares info</li>
+            <li class="success">Listar classificacao realiza join scores para coluna dinamica nao info</li>
+            <li class="success">Listar classificacao aplica filtro pcd quando somente pcd true</li>
+        </ul>
+        <h2>Aperfeicoamento Service (Tests\unit\Services\AperfeicoamentoService)</h2>
+        <ul>
+            <li class="success">Processar formulario com check marcado salva quantidade um</li>
+            <li class="success">Processar formulario com check desmarcado nao salva registro</li>
+            <li class="success">Processar formulario com select salva quantidade selecionada</li>
+        </ul>
+        <h2>Classificatorio Service (Tests\unit\Services\ClassificatorioService)</h2>
+        <ul>
+            <li class="success">Processar formulario chama todos os services com secretaria do cargo</li>
+            <li class="success">Processar formulario passa secretaria null quando cargo nao possui secretaria</li>
+            <li class="success">Processar formulario executa rollback e propagador excecao</li>
+        </ul>
+        <h2>Escolaridade Service (Tests\unit\Services\EscolaridadeService)</h2>
+        <ul>
+            <li class="success">Processar formulario com select salva quantidade selecionada</li>
+            <li class="success">Processar formulario com check desmarcado nao salva registro</li>
+        </ul>
+        <h2>Experiencia Service (Tests\unit\Services\ExperienciaService)</h2>
+        <ul>
+            <li class="success">Processar formulario com select salva quantidade selecionada</li>
+            <li class="success">Processar formulario com check marcado salva quantidade um</li>
         </ul>
         <h2>Processos Seletivos Publico Service (Tests\Unit\Services\ProcessosSeletivos\ProcessosSeletivosPublicoService)</h2>
         <ul>
@@ -344,8 +369,12 @@
             <li class="success">Listar classificacao sem filtros usa defaults</li>
             <li class="success">Listar classificacao com processo e cargo passa processo para repository</li>
             <li class="success">Listar classificacao com desempate dinamico monta colunas dinamicas</li>
+            <li class="success">Listar classificacao com desempate dinamico adiciona coluna complementar de aperfeicoamento</li>
+            <li class="success">Listar classificacao nao adiciona coluna complementar quando campo ja exposto</li>
+            <li class="success">Listar classificacao ignora pontuacao total nas colunas dinamicas</li>
             <li class="success">Listar classificacao sem desempate busca colunas ocultas e criterios</li>
             <li class="success">Parametros page e per page sao normalizados</li>
+            <li class="success">Listar classificacao com pcd passa true para repository</li>
         </ul>
         <h2>Processos Seletivos Rules (Tests\Unit\Validation\ProcessosSeletivosRules)</h2>
         <ul>

@@ -50,7 +50,7 @@
                 </div>
                 <div class="home-hero__acoes">
                     <?php if ($permiteInscricao) : ?>
-                        <a href="<?= base_url("Cadastros") ?>" class="home-btn">Inscrever-se</a>
+                        <a href="<?= base_url("Cadastros?processo=" . esc($processo->pk_id_processo, 'url')) ?>" class="home-btn">Inscrever-se</a>
                     <?php endif; ?>
                     <a href="<?= base_url("ProcessosSeletivos/detalhes/{$processo->pk_id_processo}") ?>" class="home-btn home-btn--outline">Ver processo completo →</a>
                 </div>

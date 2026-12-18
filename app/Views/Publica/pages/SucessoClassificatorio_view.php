@@ -32,7 +32,7 @@
     </div>
     <div class="col-md-12 mrg-top-30 mrg-bottom-30 centra-horizontal">
         <div class="col-md-6 centra-horizontal centra-vertical">
-			<a class="br-button secondary col-md-12 ta-center" href="<?php echo base_url("Cadastros")?>" target="_self">Voltar</a>
+			<a class="br-button secondary col-md-12 ta-center" href="<?php echo base_url("Cadastros?processo=$idProcesso")?>" target="_self">Voltar</a>
     	</div>
     </div>
 </div>

@@ -159,11 +159,13 @@ class ProcessosDocumentosModel extends Model
     }
 
     /**
-     * Verifica se j� existe um documento do tipo Edital de Abertura (1) para o processo informado.
+     * Verifica se j existe um documento do tipo Edital de Abertura (1) para o
+     * processo e secretaria informados.
      */
-    public function existeEditalAbertura(int $idProcesso, ?int $excetoId = null): bool
+    public function existeEditalAbertura(int $idProcesso, int $idSecretaria, ?int $excetoId = null): bool
     {
         $builder = $this->where('fk_processo_referencia', $idProcesso)
+                       ->where('fk_id_secretaria', $idSecretaria)
                        ->where('nm_tipo', TiposDocumentosEnum::EDITAL_ABERTURA->value)
                        ->where("{$this->deletedField} IS NULL");
 

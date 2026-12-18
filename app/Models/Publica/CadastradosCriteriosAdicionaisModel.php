@@ -30,7 +30,7 @@ class CadastradosCriteriosAdicionaisModel extends Model
         'fk_id_cargo' => 'required|integer',
         'fk_id_secretaria' => 'permit_empty|integer',
         'fk_id_criterio' => 'required|integer',
-        'ds_quantidade' => 'permit_empty|string',
-        'ds_multiplicador' => 'permit_empty|string',
+        'ds_quantidade' => 'permit_empty|integer',
+        'ds_multiplicador' => 'permit_empty|numeric',
     ];
 }

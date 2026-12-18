@@ -62,6 +62,9 @@ class AperfeicoamentoService
             $valor = $post[$campo] ?? null;
 
             if ($item->ds_tipo_campo === "CHECK") {
+                if (empty($valor)) {
+                    continue;
+                }
                 $quantidade = $valor;
             } else {
                 $quantidade = is_numeric($valor) ? (int) $valor : 0;
@@ -70,7 +73,6 @@ class AperfeicoamentoService
             $aperfeicoamentos[] = [
                 'id_processo' => $processoId,
                 'id_cargo' => $cargoId,
-                'status' => $item->ds_obrigatorio,
                 'id_aperfeicoamento' => $item->fk_id_curso,
                 'ds_quantidade' => $quantidade,
                 'ds_multiplicador' => $item->ds_pontuacao_minima,

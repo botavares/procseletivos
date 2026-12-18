@@ -393,9 +393,9 @@ class ProcessosDocumentosService implements IProcessosDocumentos
         return $documentos;
     }
 
-    public function existeEditalAbertura(int $idProcesso, ?int $excetoId = null): bool
+    public function existeEditalAbertura(int $idProcesso, int $idSecretaria, ?int $excetoId = null): bool
     {
-        return $this->model->existeEditalAbertura($idProcesso, $excetoId);
+        return $this->model->existeEditalAbertura($idProcesso, $idSecretaria, $excetoId);
     }
 
     /**

@@ -227,13 +227,13 @@
 									<div class="form-group col-md-2">
 										<label for="nm_numero_processo">Número do Processo <span class="text-danger">*</span></label>
 										<input type="text" class="form-control preview-trigger" id="nm_numero_processo" name="nm_numero_processo"
-											   value="<?= old('nm_numero_processo', $dados->nm_numero_processo ?? '') ?>"
+											   value="<?= old('nm_numero_processo', $dados->nm_numero_processo ?? ($novoNumero ?? '')) ?>"
 											   placeholder="Somente números" required>
 									</div>
 									<div class="form-group col-md-2">
 										<label for="nm_ano_processo">Ano <span class="text-danger">*</span></label>
 										<input type="text" class="form-control preview-trigger" id="nm_ano_processo" name="nm_ano_processo"
-											   value="<?= old('nm_ano_processo', $dados->nm_ano_processo ?? '') ?>"
+											   value="<?= old('nm_ano_processo', $dados->nm_ano_processo ?? ($anoAtual ?? '')) ?>"
 											   placeholder="AAAA" maxlength="4" required>
 									</div>
 									<div class="form-group col-md-2">

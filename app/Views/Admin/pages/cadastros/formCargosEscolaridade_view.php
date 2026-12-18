@@ -50,9 +50,9 @@
                                   data-modal-retirar="#modalRetirarEscolaridade"
                                   data-modal-nome="#retirar_nome_escolaridade"
                                   data-url-buscar="<?= base_url_adm('CargosEscolaridades/buscarAssociacao') ?>"
-                                  data-nome-entidade="escolaridade"
-                                  data-valor-input="INPUT"
-                                  data-valor-check="CHECK">
+                                   data-nome-entidade="escolaridade"
+                                   data-valor-input="SELECT"
+                                   data-valor-check="CHECK">
 
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="fk_id_cargo" value="<?= esc($cargo->pk_id_cargo) ?>">
@@ -227,7 +227,7 @@
         if (!isNaN(min) && !isNaN(max) && min === max) {
             $('#ds_tipo_campo').val('CHECK');
         } else if (!isNaN(min) || !isNaN(max)) {
-            $('#ds_tipo_campo').val('INPUT');
+            $('#ds_tipo_campo').val('SELECT');
         }
     }
 

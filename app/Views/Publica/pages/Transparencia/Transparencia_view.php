@@ -39,114 +39,24 @@
          type="text"
          placeholder="Digite o nome do candidato">
 </div>
+<div class="br-input">
+  <label for="filtro-pcd">Filtrar candidatos</label>
+  <select id="filtro-pcd">
+    <option value="">Ampla Concorrência</option>
+    <option value="1">Candidatos PCD</option>
+  </select>
+</div>
 <div id="tabela-container">
   <div class="text-center mt-3"><p>Selecione o processo seletivo e o cargo</p></div>
 </div>
 
 
 <script>
-function carregarTabela(page = 1) {
-    const processo = document.getElementById('filtro-processo').value;
-    const cargo = document.getElementById('filtro-cargo').value;
-    const busca = document.getElementById('busca-transparencia')?.value || '';
-    const perPage = 10;
-    const container = document.getElementById('tabela-container');
-
-    // So carrega dados se processo e cargo estiverem selecionados
-    if (!processo || !cargo) {
-        container.innerHTML = '<div class="text-center mt-3"><p>Selecione o processo seletivo e o cargo</p></div>';
-        return;
-    }
-
-    const url = new URL('<?= site_url("transparencia/carregarTabela") ?>');
-
-    url.searchParams.set('page', page);
-    url.searchParams.set('processo', processo);
-    url.searchParams.set('cargo', cargo);
-    url.searchParams.set('search', busca);
-    url.searchParams.set('per_page', perPage);
-
-    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-        .then(r => r.text())
-        .then(html => {
-            container.innerHTML = html;
-            bindPaginacaoAjax();
-        });
-}
-
-function carregarCargosPorProcesso(processoId) {
-    const url = new URL('<?= site_url("transparencia/carregarCargosPorProcesso") ?>');
-    url.searchParams.set('processo', processoId);
-
-    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-        .then(r => r.json())
-        .then(cargos => {
-            const selectCargo = document.getElementById('filtro-cargo');
-            selectCargo.innerHTML = '';
-
-            if (!cargos || cargos.length === 0) {
-                selectCargo.innerHTML = '<option value="">Nenhum cargo disponível</option>';
-                return;
-            }
-
-            // Adiciona opção "Todos"
-            const optTodos = document.createElement('option');
-            optTodos.value = '';
-            optTodos.textContent = 'Todos';
-            selectCargo.appendChild(optTodos);
-
-            cargos.forEach(cargo => {
-                const opt = document.createElement('option');
-                opt.value = cargo.pk_id_cargo;
-                opt.textContent = cargo.ds_nome_cargo;
-                selectCargo.appendChild(opt);
-            });
-        });
-}
-
-// filtro processo seletivo
-document.getElementById('filtro-processo')
-  ?.addEventListener('change', function() {
-      const processoId = this.value;
-      const selectCargo = document.getElementById('filtro-cargo');
-
-      if (processoId) {
-          // Carrega os cargos do processo selecionado
-          carregarCargosPorProcesso(processoId);
-      } else {
-          // Volta ao estado inicial
-          selectCargo.innerHTML = '<option value="">Selecione um processo seletivo</option>';
-      }
-
-      // Recarrega a tabela (sem cargo)
-      carregarTabela(1);
-  });
-
-// filtro cargo
-document.getElementById('filtro-cargo')
-  ?.addEventListener('change', () => carregarTabela(1));
-
-// busca por nome com debounce
-let timer;
-
-document.getElementById('busca-transparencia')
-  ?.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => carregarTabela(1), 400);
-  });
-
-function bindPaginacaoAjax() {
-    document.querySelectorAll('.br-pagination a')
-        .forEach(link => {
-            link.addEventListener('click', e => {
-                e.preventDefault();
-
-                const page = new URL(link.href).searchParams.get('page') || 1;
-
-                carregarTabela(page);
-            });
-        });
-}
+window.transparenciaUrls = {
+    carregarTabela: '<?= site_url("transparencia/carregarTabela") ?>',
+    carregarCargos: '<?= site_url("transparencia/carregarCargosPorProcesso") ?>',
+};
 </script>
+<script src="<?= base_url('publica/js/transparencia.js') ?>"></script>
 
 

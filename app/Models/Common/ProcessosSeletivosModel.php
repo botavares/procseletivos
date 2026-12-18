@@ -53,6 +53,25 @@ class ProcessosSeletivosModel extends Model
     }
 
     /**
+     * Retorna o próximo número sequencial de processo para o ano/secretaria informados.
+     */
+    public function proximoNumero(int $ano, ?int $idSecretaria = null): int
+    {
+        $builder = $this->db->table($this->table)
+                            ->select('MAX(nm_numero_processo) AS ultimo')
+                            ->where('nm_ano_processo', $ano)
+                            ->where("{$this->deletedField} IS NULL");
+
+        if ($idSecretaria !== null && $idSecretaria > 0) {
+            $builder->where('fk_id_secretaria', $idSecretaria);
+        }
+
+        $row = $builder->get()->getRow();
+
+        return ((int) ($row->ultimo ?? 0)) + 1;
+    }
+
+    /**
      * Consulta processos por secretaria.
      */
     public function porSecretaria(int $idSecretaria): array
@@ -110,9 +129,23 @@ class ProcessosSeletivosModel extends Model
     public function cargosPorProcesso(int $processoId, ?int $idSecretaria = null): array
     {
         $builder = $this->db->table('tb_processos_cargos')
-            ->select('tb_cargos.pk_id_cargo, tb_cargos.ds_nome_cargo, tb_cargos.fk_id_secretaria, tb_processos_cargos.nm_vagas, tb_processos_cargos.nm_vagas_pcd,tb_processos_cargos.nm_remuneracao,
-            tb_cargos.nm_carga_horaria,tb_cargos.nm_tipo_carga_horaria,tb_processos_cargos.ds_requisito_provimento')
+            ->select([
+                'tb_processos_cargos.fk_id_cargo',
+                'tb_processos_cargos.fk_id_processo',
+                'tb_cargos.pk_id_cargo',
+                'tb_cargos.ds_nome_cargo',
+                'tb_cargos.fk_id_secretaria',
+                'tb_processos_cargos.nm_vagas',
+                'tb_processos_cargos.nm_vagas_pcd',
+                'tb_processos_cargos.nm_remuneracao',
+                'tb_cargos.nm_carga_horaria',
+                'tb_cargos.nm_tipo_carga_horaria',
+                'tb_processos_cargos.ds_requisito_provimento',
+                'tb_processos.nm_numero_processo',
+                'tb_processos.nm_ano_processo',
+            ])
             ->join('tb_cargos', 'tb_cargos.pk_id_cargo = tb_processos_cargos.fk_id_cargo')
+            ->join('tb_processos', 'tb_processos.pk_id_processo = tb_processos_cargos.fk_id_processo')
             ->where('tb_processos_cargos.fk_id_processo', $processoId)
             ->where('tb_processos_cargos.dt_deletado IS NULL');
 

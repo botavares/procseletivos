@@ -17,7 +17,8 @@ interface ITransparenciaRepository
         bool $usaDesempateDinamico,
         array $colunasDinamicas,
         array $criteriosAdicionais,
-        ?int $idProcesso = null
+        ?int $idProcesso = null,
+        bool $somentePcd = false
     ): array;
 
     /**
@@ -39,4 +40,9 @@ interface ITransparenciaRepository
      * Busca critérios adicionais ativos para o cargo/processo
      */
     public function obterCriteriosAdicionaisAtivos(int $cargo, string $busca, ?int $idProcesso = null): array;
+
+    /**
+     * Retorna os valores máximos dos totais agregados da classificação.
+     */
+    public function obterTotaisAgregados(int $cargo, string $busca, ?int $idProcesso = null): object;
 }

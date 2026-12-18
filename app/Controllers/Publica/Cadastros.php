@@ -107,16 +107,22 @@ class Cadastros extends BaseController
             $recursos   = [];
         }
 
+        $processoId = (int) ($this->request->getGet('processo') ?? 0);
+        $cargosAtivos = $processoId > 0
+            ? $this->processosSeletivosService->buscarCargosAtivosPorProcesso($processoId)
+            : $this->processosSeletivosService->buscarCargosAtivos();
+
         return view('Publica/layoutLogado', [
             'camada1'      => $camada1,
             'camada2'      => $camada2,
             'pagina'       => $page,
             'status'       => $candidato ? 'registrado' : 'naoregistrado',
-            'cargosAtivos' => $this->processosSeletivosService->buscarCargosAtivos(),
+            'cargosAtivos' => $cargosAtivos,
             'candidato'    => $idCandidato,
             'params'       => $dataSession,
             'protocolos'   => $protocolos,
             'recursos'     => $recursos,
+            'processoId'   => $processoId,
             'titulo'       => ucfirst('Dados Pessoais e Acadêmicos'),
             'dataAtual'    => date('d/m/Y'),
         ]);
@@ -152,6 +158,8 @@ class Cadastros extends BaseController
             'ds_email'         => $dataSession['email'],
         ];
 
+        $processoId = (int) ($this->request->getGet('processo') ?? 0);
+
         return view('Publica/layoutLogado', [
             'camada1'      => $camada1,
             'camada2'      => $camada2,
@@ -160,6 +168,7 @@ class Cadastros extends BaseController
             'acao'         => $acao,
             'dados'        => $dados,
             'idCandidato'  => $id,
+            'processoId'   => $processoId,
             'titulo'       => ucfirst('Registrar seus dados pessoais'),
             'dataAtual'    => date('d/m/Y'),
             'saudacao'     => $this->saudacao(),
@@ -232,14 +241,27 @@ class Cadastros extends BaseController
         $dto = CandidatoDTO::fromArray($this->request->getPost());
         $resultado = $this->candidatoService->salvar($dto, $this->request->getPost('acao'), $this->request);
 
+        $processoId = (int) ($this->request->getPost('processo') ?? 0);
+
         if ($resultado['sucesso']) {
             $mensagem = $resultado['acao'] === 'create'
                 ? 'Registro gravado com sucesso'
                 : 'Registro alterado com sucesso';
-            return redirect()->route('Cadastros')->with('mensagemSuccess', $mensagem);
+
+            $url = 'Cadastros';
+            if ($processoId > 0) {
+                $url .= '?processo=' . $processoId;
+            }
+
+            return redirect()->to($url)->with('mensagemSuccess', $mensagem);
         }
 
-        return redirect()->route('dadosCandidato')
+        $url = 'dadosCandidato';
+        if ($processoId > 0) {
+            $url .= '?processo=' . $processoId;
+        }
+
+        return redirect()->to($url)
             ->withInput()
             ->with('errors', $resultado['erro'] ?? 'Erro ao salvar');
     }

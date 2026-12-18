@@ -48,7 +48,7 @@ Faixa de destaque
         <?php endif; ?>
     </div>
     <?php if (!empty($permiteInscricao)) : ?>
-        <a href="<?= base_url('Cadastros') ?>" class="home-btn">Inscrever-se</a>
+        <a href="<?= base_url('Cadastros?processo=' . esc($idProcesso, 'url')) ?>" class="home-btn">Inscrever-se</a>
     <?php else : ?>
         <a href="#conv" class="home-btn home-btn--outline">Ver convocações</a>
     <?php endif; ?>

@@ -55,6 +55,32 @@
                         <span class="br-message info pdd-10"><div class="icon"><i class="fas fa-info-circle fa-lg" aria-hidden="true"></i></div>Será observada a pontuação máxima para cada escolaridade de acordo com o edital.</span>
                     <?php endif; ?>
 
+                    <!-- SELECT (DROPDOWN) -->
+                    <?php if($escolaridade->ds_tipo_campo == "SELECT"):
+                        $minimoEscolaridade = (float) ($escolaridade->ds_pontuacao_minima ?: 1);
+                        $maximoEscolaridade = (float) ($escolaridade->ds_pontuacao_maxima ?? 0);
+                        $totalDeOpcoesEscolaridade = $minimoEscolaridade > 0 ? floor($maximoEscolaridade / $minimoEscolaridade) : 0;
+                        $valorSelecionadoEscolaridade = old("escolaridade".$idEscolaridade, $quantidade);
+                    ?>
+                        <div class="br-input mt-3">
+                            <label for="select-escolaridade<?= $idEscolaridade ?>" class="text-normal">
+                                <?= $escolaridade->ds_nome_escolaridade ?><?php if($escolaridade->ds_instrucao): ?><i class = "fas fa-info-circle" aria-hidden="true" title="<?= $escolaridade->ds_instrucao ?>"></i><?php endif; ?>
+                            </label>
+                            <br>
+                            <select
+                                id="select-escolaridade<?= $idEscolaridade ?>"
+                                name="escolaridade<?= $idEscolaridade ?>"
+                                class="select-escolaridade form-control mt-2 col-sm-12 col-lg-4"
+                            >
+                                <option value="0" <?= (string)$valorSelecionadoEscolaridade === '0' ? 'selected' : '' ?>>Não possui</option>
+                                <?php for($i = 1; $i <= $totalDeOpcoesEscolaridade; $i++): ?>
+                                    <option value="<?= $i ?>" <?= (string)$valorSelecionadoEscolaridade === (string)$i ? 'selected' : '' ?>><?= $i ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+                        <span class="br-message info pdd-10"><div class="icon"><i class="fas fa-info-circle fa-lg" aria-hidden="true"></i></div>Selecione a quantidade conforme a pontuação máxima prevista no edital.</span>
+                    <?php endif; ?>
+
                 <?php endforeach; ?>
 
             </div>

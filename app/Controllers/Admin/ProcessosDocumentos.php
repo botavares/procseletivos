@@ -148,10 +148,12 @@ class ProcessosDocumentos extends BaseController
         $processoSelecionado = null;
         $cargosProcesso = [];
         $convocacaoVinculada = null;
+        $existeEditalAbertura = false;
         if ($fkProcessoSelecionado > 0) {
             $documentosProcesso = $this->service->listarPorProcessoIdParaGrid($fkProcessoSelecionado);
             $processoSelecionado = $this->processosModel->find($fkProcessoSelecionado);
             $cargosProcesso = $this->processosCargosModel->buscarPorProcesso($fkProcessoSelecionado);
+            $existeEditalAbertura = $this->service->existeEditalAbertura($fkProcessoSelecionado, $fkIdSecretaria);
 
             if ($dados) {
                 $convocacaoVinculada = $this->convocacaoService->buscarPorDocumento((int) $dados->pk_id_documento);
@@ -173,6 +175,8 @@ class ProcessosDocumentos extends BaseController
             'documentosProcesso'         => $documentosProcesso,
             'proximosNumerosConvocacao'  => $proximosNumerosConvocacao,
             'possuiCargosVinculados'     => !empty($cargosProcesso),
+            'existeEditalAbertura'       => $existeEditalAbertura,
+            'tipoEditalAbertura'         => TiposDocumentosEnum::EDITAL_ABERTURA->value,
             'titulo'                     => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Documento',
             'user'                       => session('nome'),
         ]);
@@ -282,14 +286,25 @@ class ProcessosDocumentos extends BaseController
                 }
             }
 
-            // Validar unicidade de Edital de Abertura por processo
+            // Validar unicidade de Edital de Abertura por processo/secretaria
             if ($tipoDocumento === TiposDocumentosEnum::EDITAL_ABERTURA->value) {
-                if ($this->service->existeEditalAbertura($fkProcessoReferencia, $idDocumentoAtual)) {
+                if ($this->service->existeEditalAbertura($fkProcessoReferencia, $fkIdSecretaria, $idDocumentoAtual)) {
                     return redirect()
                         ->back()
                         ->withInput()
                         ->with('mensagemError', 'Ja existe um Edital de Abertura para este processo seletivo.');
                 }
+            }
+
+            // Se ainda nao existe edital de abertura, somente ele pode ser cadastrado
+            if (
+                $tipoDocumento !== TiposDocumentosEnum::EDITAL_ABERTURA->value
+                && !$this->service->existeEditalAbertura($fkProcessoReferencia, $fkIdSecretaria)
+            ) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('mensagemError', 'Cadastre primeiro o Edital de Abertura para este processo seletivo.');
             }
 
             // Tratar upload de arquivo - salva em subpastas por tipo

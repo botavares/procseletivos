@@ -131,6 +131,12 @@ class ProcessosSeletivos extends BaseController
             $situacaoLabel = $enum?->label() ?? 'Desconhecido';
         }
 
+        $anoAtual      = (int) date('Y');
+        $idSecretaria  = (int) session('fk_id_secretaria');
+        $novoNumero    = ($config['acao'] === 'create')
+            ? $this->service->proximoNumero($anoAtual, $idSecretaria)
+            : null;
+
         return view('Admin/layoutDash', [
             'camada1'       => $config['camada1'],
             'camada2'       => $config['camada2'],
@@ -140,6 +146,8 @@ class ProcessosSeletivos extends BaseController
             'cargos'        => $cargos,
             'documentos'    => $documentos,
             'situacaoLabel' => $situacaoLabel,
+            'anoAtual'      => $anoAtual,
+            'novoNumero'    => $novoNumero,
             'titulo'        => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Processo Seletivo',
             'user'          => session('nome'),
         ]);

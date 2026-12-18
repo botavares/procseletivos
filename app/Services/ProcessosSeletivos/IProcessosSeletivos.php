@@ -125,6 +125,14 @@ interface IProcessosSeletivos
     public function buscarCargosAtivos(): array;
 
     /**
+     * Retorna os cargos de um processo seletivo específico que esteja apto a
+     * receber inscrições no momento.
+     *
+     * @return array<int, object>
+     */
+    public function buscarCargosAtivosPorProcesso(int $processoId): array;
+
+    /**
      * Verifica se o processo seletivo está dentro do período de inscrição.
      *
      * @throws \App\Exceptions\Domain\EditalForaDoPrazoException

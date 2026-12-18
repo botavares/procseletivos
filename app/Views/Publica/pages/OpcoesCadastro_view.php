@@ -83,7 +83,7 @@
  <!-- CARD: DADOS PESSOAIS -->
   <div class="mt-4 row">
     <div class="col-12  smb-3">
-      <a href="<?= base_url("Cadastros/dadosCandidato/") ?>" class="text-decoration-none">
+      <a href="<?= base_url("Cadastros/dadosCandidato") . (($processoId ?? 0) > 0 ? '?processo=' . $processoId : '') ?>" class="text-decoration-none">
         <div class="br-card hover h-100">
           <div class="card-content">
             <div class="d-flex align-items-center">

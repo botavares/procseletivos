@@ -40,7 +40,7 @@
 
             <div class="home-hero__acoes">
                 <?php if ($edital['inscricao_aberta']) : ?>
-                    <a href="<?= base_url('Cadastros') ?>" class="home-btn">Inscrever-se</a>
+                    <a href="<?= base_url('Cadastros?processo=' . esc($edital['id'], 'url')) ?>" class="home-btn">Inscrever-se</a>
                 <?php elseif ($edital['situacao_id'] === \App\Enums\Admin\SituacaoProcessosEnum::AGENDADO->value) : ?>
                     <span class="home-btn home-btn--disabled">Inscrições iniciam em <?= esc($edital['data_inicio']) ?></span>
                 <?php elseif ($edital['situacao_id'] !== 5) : ?>

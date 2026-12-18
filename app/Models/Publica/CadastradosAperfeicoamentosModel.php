@@ -10,7 +10,7 @@ class CadastradosAperfeicoamentosModel extends Model
 {
     protected $table = 'tb_cadastrados_aperfeicoamentos';
     protected $primaryKey = 'pk_id_aperfeicoamento';
-    protected $useAutoIncrement = false;
+    protected $useAutoIncrement = true;
     protected $returnType = 'object';
     protected $useTimestamps = false;
     protected $useSoftDeletes = false;
@@ -30,7 +30,7 @@ class CadastradosAperfeicoamentosModel extends Model
         'fk_id_cargo' => 'required|integer',
         'fk_id_secretaria' => 'permit_empty|integer',
         'fk_id_curso' => 'required|integer',
-        'ds_quantidade' => 'permit_empty|string',
-        'ds_multiplicador' => 'permit_empty|string',
+        'ds_quantidade' => 'permit_empty|integer',
+        'ds_multiplicador' => 'permit_empty|numeric',
     ];
 }

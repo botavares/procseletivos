@@ -65,19 +65,22 @@ $(document).ready(function($){
     
 
 
-	$("#input-ceps").on("blur", function () {
+	$("#input-cep").on("blur", function () {
 
-    let cep = $(this).val()//.replace(/\D/g, "");
-		alert(cep);
+    let cep = $(this).val().replace(/\D/g, "");
+
     // CEP deve ter 8 dígitos
-    if (cep.length !== 9) {
+    if (cep.length !== 8) {
         return;
     }
 
     $.ajax({
-        url: BASE_URL + `/api/cep?cep=${cep}`,
+        url: (BASE_URL.endsWith('/') ? BASE_URL : BASE_URL + '/') + `api/cep?cep=${cep}`,
         type: "GET",
         dataType: "json",
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
 
         success: function (data) {
 
@@ -92,7 +95,8 @@ $(document).ready(function($){
             $("#select-estado").val(data.data.uf).trigger("change");
         },
 
-        error: function () {
+        error: function (xhr, status, error) {
+            console.error("Erro ao buscar CEP:", status, error, xhr.responseText);
             alert("Erro ao buscar o CEP");
         }
     });

@@ -56,6 +56,7 @@ class Transparencia extends BaseController
             'search'   => $this->request->getGet('search'),
             'processo' => $this->request->getGet('processo'),
             'cargo'    => $this->request->getGet('cargo'),
+            'pcd'      => $this->request->getGet('pcd'),
         ];
 
         $service = service('transparenciaService');

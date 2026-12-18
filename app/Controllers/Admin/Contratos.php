@@ -26,8 +26,7 @@ class Contratos extends BaseController
         return $this->listarParaGrid('Contratos');
     }
 
-    public function convocados(): string
-    {
+    public function convocados(): string{
         $this->validarSessao();
         $this->validarView('pages', 'ContratosConvocados');
 

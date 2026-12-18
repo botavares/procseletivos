@@ -1,3 +1,4 @@
+<?php $queryStringProcesso = (($processoId ?? 0) > 0) ? '?processo=' . $processoId : ''; ?>
 <main class="d-flex flex-fill mb-5" id="main">
 	<div class="container-lg d-flex">
 		<div class="col-md-12 row">
@@ -6,7 +7,7 @@
 					<nav class="br-breadcrumb" aria-label="Breadcrumbs">
 						<ol class="crumb-list" role="list">
 							<li class="crumb home"><a class="br-button circle" href="<?php echo base_url("Home")?>"><span class="sr-only">Página inicial</span><i class="fas fa-home"></i></a></li>
-							<li class="crumb"><i class="icon fas fa-chevron-right"></i><a href="<?php echo base_url("Cadastros")?>">Candidato</a>
+							<li class="crumb"><i class="icon fas fa-chevron-right"></i><a href="<?php echo base_url("Cadastros") . $queryStringProcesso ?>">Candidato</a>
 							</li>
 							<li class="crumb" data-active="active"><i class="icon fas fa-chevron-right"></i><span tabindex="0" aria-current="page">Dados Pessoais (Página Atual)</span>
 							</li>
@@ -47,11 +48,12 @@
 						<?php endif; ?>
 					
 					<div class="area-botoes mrg-top-10 mrg-bottom-10">
-            			<a  class="br-button primary voltar" href="<?php echo base_url("Cadastros")?>"><i class="fas fa-arrow-left"></i> Voltar</a>
-        			</div>
+						<a  class="br-button primary voltar" href="<?php echo base_url("Cadastros") . $queryStringProcesso ?>"><i class="fas fa-arrow-left"></i> Voltar</a>
+					</div>
 					<section class="bloco-formulario">
 					<form id="formulario-dadosformulario" action="<?php echo base_url("Cadastros/registrarDadosPessoais")?>" method="post">
 							<input type="hidden" value="<?= csrf_hash(); ?>" name="<?= csrf_token(); ?>" id="csrf">
+							<input type="hidden" name="processo" value="<?php echo ($processoId ?? 0); ?>">
 							<input type="hidden" name="acao" value="<?php echo $acao?>">
 							<input type="hidden" name="fk_id_gov" value="<?php echo set_value('fk_id_gov',$params['id']);?>">
 							<input type="hidden" name="pk_id_cadastrado" value="<?php echo set_value('pk_id_cadastrado',isset($idCandidato) ? $idCandidato : "");?>">

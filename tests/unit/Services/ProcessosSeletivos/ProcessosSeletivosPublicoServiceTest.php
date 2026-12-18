@@ -242,7 +242,7 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
             default => [],
         });
 
-        $this->documentosModel->method('existeEditalAbertura')->willReturnCallback(fn(int $id) => $id !== 2);
+        $this->documentosModel->method('existeEditalAbertura')->willReturnCallback(fn(int $idProcesso, int $idSecretaria) => $idProcesso !== 2);
 
         $this->cargosEscolaridadesModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 4);
         $this->cargosExperienciasModel->method('existePorProcessoCargo')->willReturnCallback(fn(int $proc) => $proc === 1 || $proc === 4);
@@ -270,7 +270,7 @@ final class ProcessosSeletivosPublicoServiceTest extends CIUnitTestCase
 
         $this->documentosModel
             ->method('existeEditalAbertura')
-            ->willReturnCallback(fn(int $id) => $id === 1);
+            ->willReturnCallback(fn(int $idProcesso, int $idSecretaria) => $idProcesso === 1);
 
         $this->processosModel
             ->method('cargosPorProcesso')
