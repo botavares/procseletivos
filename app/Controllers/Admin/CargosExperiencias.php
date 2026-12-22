@@ -46,7 +46,7 @@ class CargosExperiencias extends BaseController{
                 ->with('mensagemError', 'Cargo não encontrado');
         }
 
-        $experiencias = $this->experienciasModel->listarExperienciasPorCargo((int) $id);
+        $experiencias = $this->experienciasModel->listarExperienciasPorCargo((int) $id, true);
         
         // Form sempre inicia em branco para nova associação
         $action = 'create';

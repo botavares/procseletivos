@@ -33,7 +33,7 @@
         <!-- Sidebar Menu -->
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-                
+
                 <li class="nav-item">
                     <a href="<?php echo base_url_adm('Dashboard') ?>" class="nav-link">
                         <i class="nav-icon fas fa-home"></i>
@@ -55,94 +55,154 @@
                 $temCriterios      = pode_acessar_area(App\Enums\Admin\ServicoEnum::Criterios);
                 $temCadastroBasico = $temCargos || $temExperiencias || $temEscolaridades || $temCursos || $temCriterios;
                 $temAlgumServico   = $temProcessos || $temCandidatos || $temClassificacao || $temConvocacao || $temContratos || $ehAdministrador || $temCadastroBasico;
+
+                // Rota atual: auto-abertura do grupo e destaque do item ativo.
+                $rotaUri    = service('uri')->getPath();
+                $prefixoBase = rtrim((string) parse_url((string) base_url(), PHP_URL_PATH), '/');
+                $pathAtual   = str_replace('//', '/', $prefixoBase . '/' . ltrim((string) $rotaUri, '/'));
+                $estaNaRota  = static function (string $rota) use ($pathAtual): bool {
+                    $rel = rtrim((string) parse_url((string) base_url_adm($rota), PHP_URL_PATH), '/');
+
+                    return $rel !== '' && ($pathAtual === $rel || str_starts_with($pathAtual, $rel . '/'));
+                };
                 ?>
 
                 <?php if ($temAlgumServico): ?>
                     <li class="nav-header text-uppercase">Serviços</li>
                 <?php endif; ?>
 
-                <?php if ($temProcessos || $ehAdministrador): ?>
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="nav-link">
+                <?php
+                $mostraProcessosMenu  = $temProcessos || $ehAdministrador;
+                $mostraCandidatosMenu = $temCandidatos || $ehAdministrador;
+                $grupoProcessoAberto  = $estaNaRota('ProcessosSeletivos') || $estaNaRota('Candidatos') || $estaNaRota('Recursos');
+                $totalItensProcesso   = ($mostraProcessosMenu ? 1 : 0) + ($mostraCandidatosMenu ? 3 : 0);
+                ?>
+
+                <?php if ($totalItensProcesso === 1): ?>
+                    <?php if ($mostraProcessosMenu): ?>
+                        <li class="nav-item">
+                            <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="nav-link<?= $estaNaRota('ProcessosSeletivos') ? ' active' : '' ?>">
+                                <i class="nav-icon fas fa-bullhorn"></i>
+                                <p>Processos Seletivos</p>
+                            </a>
+                        </li>
+                    <?php else: ?>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaProcessos">
+                                <i class="nav-icon fas fa-users"></i>
+                                <p>Candidatos</p>
+                            </a>
+                        </li>
+                    <?php endif; ?>
+                <?php elseif ($totalItensProcesso >= 2): ?>
+                    <li class="nav-item has-treeview<?= $grupoProcessoAberto ? ' menu-open' : '' ?>">
+                        <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-bullhorn"></i>
-                            <p>Processos Seletivos</p>
+                            <p>
+                                Processos Seletivos
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
                         </a>
+
+                        <ul class="nav nav-treeview">
+                            <?php if ($mostraProcessosMenu): ?>
+                                <li class="nav-item<?= $estaNaRota('ProcessosSeletivos') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="nav-link<?= $estaNaRota('ProcessosSeletivos') ? ' active' : '' ?>">
+                                        <i class="nav-icon fas fa-tasks"></i>
+                                        <p>Processos</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <?php if ($mostraCandidatosMenu): ?>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaProcessos">
+                                        <i class="nav-icon fas fa-users"></i>
+                                        <p>Candidatos</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaRecursos">
+                                        <i class="nav-icon fas fa-gavel"></i>
+                                        <p>Recursos</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item<?= $estaNaRota('Recursos') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Recursos/historico') ?>" class="nav-link<?= $estaNaRota('Recursos') ? ' active' : '' ?>">
+                                        <i class="nav-icon fas fa-history"></i>
+                                        <p>Histórico de Recursos</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                        </ul>
                     </li>
                 <?php endif; ?>
 
-                <?php if ($temCandidatos || $ehAdministrador): ?>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaProcessos">
-                            <i class="nav-icon fas fa-users"></i>
-                            <p>Candidatos</p>
-                        </a>
-                    </li>
+                <?php
+                $mostraClassificacaoMenu = (bool) session('logged_in');
+                $mostraConvocacaoMenu    = $temConvocacao || $ehAdministrador;
+                $grupoConvocaAberto      = $estaNaRota('Classificacoes') || $estaNaRota('Convocados');
+                $totalItensConvoca       = ($mostraClassificacaoMenu ? 1 : 0) + ($mostraConvocacaoMenu ? 1 : 0);
+                ?>
 
-                    <li class="nav-item">
-                        <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaRecursos">
-                            <i class="nav-icon fas fa-gavel"></i>
-                            <p>Recursos</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('Recursos/historico') ?>" class="nav-link">
-                            <i class="nav-icon fas fa-gavel"></i>
-                            <p>Histórico de Recursos</p>
-                        </a>
-                    </li>
-                <?php endif; ?>
-
-                <?php if (session('logged_in')): ?>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaRelatorioClassificacao">
+                <?php if ($totalItensConvoca === 1 && $mostraClassificacaoMenu): ?>
+                    <li class="nav-item<?= $estaNaRota('Classificacoes') ? ' active' : '' ?>">
+                        <a href="#" class="nav-link<?= $estaNaRota('Classificacoes') ? ' active' : '' ?>" data-toggle="modal" data-target="#escolhaRelatorioClassificacao">
                             <i class="nav-icon fas fa-trophy"></i>
                             <p>Classificação por Cargo</p>
                         </a>
                     </li>
-                <?php endif; ?>
-
-                <?php if ($temConvocacao || $ehAdministrador): ?>
+                <?php elseif ($totalItensConvoca === 1 && $mostraConvocacaoMenu): ?>
                     <li class="nav-item">
                         <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaConvocacao">
                             <i class="nav-icon fas fa-bullhorn"></i>
                             <p>Convocação</p>
                         </a>
                     </li>
+                <?php elseif ($totalItensConvoca >= 2): ?>
+                    <li class="nav-item has-treeview<?= $grupoConvocaAberto ? ' menu-open' : '' ?>">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-envelope-open-text"></i>
+                            <p>
+                                Classificação e Convocação
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+                            <?php if ($mostraClassificacaoMenu): ?>
+                                <li class="nav-item<?= $estaNaRota('Classificacoes') ? ' active' : '' ?>">
+                                    <a href="#" class="nav-link<?= $estaNaRota('Classificacoes') ? ' active' : '' ?>" data-toggle="modal" data-target="#escolhaRelatorioClassificacao">
+                                        <i class="nav-icon fas fa-trophy"></i>
+                                        <p>Classificação por Cargo</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <?php if ($mostraConvocacaoMenu): ?>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaConvocacao">
+                                        <i class="nav-icon fas fa-user-plus"></i>
+                                        <p>Convocação</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                        </ul>
+                    </li>
                 <?php endif; ?>
 
                 <?php if ($temContratos || $ehAdministrador): ?>
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('Contratos') ?>" class="nav-link">
+                    <li class="nav-item<?= $estaNaRota('Contratos') ? ' active' : '' ?>">
+                        <a href="<?php echo base_url_adm('Contratos') ?>" class="nav-link<?= $estaNaRota('Contratos') ? ' active' : '' ?>">
                             <i class="nav-icon fas fa-file-contract"></i>
                             <p>Contratos</p>
                         </a>
                     </li>
                 <?php endif; ?>
 
-                <?php if ($ehAdministrador): ?>
-
-                    <li class="nav-header text-uppercase">Cadastros</li>
-
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('Secretarias') ?>" class="nav-link">
-                            <i class="nav-icon fas fa-building"></i>
-                            <p>Secretarias</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('Setores') ?>" class="nav-link">
-                            <i class="nav-icon fas fa-sitemap"></i>
-                            <p>Setores</p>
-                        </a>
-                    </li>
-
-                <?php endif; ?>
-
                 <?php if ($ehAdministrador || $temCadastroBasico): ?>
 
-                    <li class="nav-item has-treeview">
+                    <li class="nav-item has-treeview<?= ($estaNaRota('Cargos') || $estaNaRota('Experiencias') || $estaNaRota('Escolaridades') || $estaNaRota('Aperfeicoamentos') || $estaNaRota('CriteriosAdicionais')) ? ' menu-open' : '' ?>">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-cogs"></i>
                             <p>
@@ -153,40 +213,40 @@
 
                         <ul class="nav nav-treeview">
                             <?php if ($ehAdministrador || $temCargos): ?>
-                                <li class="nav-item">
-                                    <a href="<?php echo base_url_adm('Cargos') ?>" class="nav-link">
+                                <li class="nav-item<?= $estaNaRota('Cargos') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Cargos') ?>" class="nav-link<?= $estaNaRota('Cargos') ? ' active' : '' ?>">
                                         <i class="nav-icon fas fa-book"></i>
                                         <p>Cargos</p>
                                     </a>
                                 </li>
                             <?php endif; ?>
                             <?php if ($ehAdministrador || $temExperiencias): ?>
-                                <li class="nav-item">
-                                    <a href="<?php echo base_url_adm('Experiencias') ?>" class="nav-link">
+                                <li class="nav-item<?= $estaNaRota('Experiencias') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Experiencias') ?>" class="nav-link<?= $estaNaRota('Experiencias') ? ' active' : '' ?>">
                                         <i class="nav-icon fas fa-briefcase"></i>
                                         <p>Experiências</p>
                                     </a>
                                 </li>
                             <?php endif; ?>
                             <?php if ($ehAdministrador || $temEscolaridades): ?>
-                                <li class="nav-item">
-                                    <a href="<?php echo base_url_adm('Escolaridades') ?>" class="nav-link">
+                                <li class="nav-item<?= $estaNaRota('Escolaridades') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Escolaridades') ?>" class="nav-link<?= $estaNaRota('Escolaridades') ? ' active' : '' ?>">
                                         <i class="nav-icon fas fa-graduation-cap"></i>
                                         <p>Escolaridades</p>
                                     </a>
                                 </li>
                             <?php endif; ?>
                             <?php if ($ehAdministrador || $temCursos): ?>
-                                <li class="nav-item">
-                                    <a href="<?php echo base_url_adm('Aperfeicoamentos') ?>" class="nav-link">
+                                <li class="nav-item<?= $estaNaRota('Aperfeicoamentos') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Aperfeicoamentos') ?>" class="nav-link<?= $estaNaRota('Aperfeicoamentos') ? ' active' : '' ?>">
                                         <i class="nav-icon fas fa-chalkboard-teacher"></i>
                                         <p>Cursos Aperf.</p>
                                     </a>
                                 </li>
                             <?php endif; ?>
                             <?php if ($ehAdministrador || $temCriterios): ?>
-                                <li class="nav-item">
-                                    <a href="<?php echo base_url_adm('CriteriosAdicionais') ?>" class="nav-link">
+                                <li class="nav-item<?= $estaNaRota('CriteriosAdicionais') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('CriteriosAdicionais') ?>" class="nav-link<?= $estaNaRota('CriteriosAdicionais') ? ' active' : '' ?>">
                                         <i class="nav-icon fas fa-clipboard-check"></i>
                                         <p>Critérios Adicionais</p>
                                     </a>
@@ -197,36 +257,64 @@
 
                 <?php endif; ?>
 
-                <?php if ($ehAdministrador): ?>
+                <?php if ($ehAdministrador || session('eh_super_admin')): ?>
 
-                    <li class="nav-header text-uppercase">Relatórios</li>
+                    <?php
+                    $grupoAdmAberto = $estaNaRota('Secretarias') || $estaNaRota('Setores') || $estaNaRota('UsuariosServicos');
+                    ?>
 
-                    <li class="nav-item">
-                        <a href="#" class="nav-link" data-toggle="modal" data-target="#relatorios">
-                            <i class="nav-icon fas fa-file-alt"></i>
-                            <p>Relatórios</p>
+                    <li class="nav-item has-treeview<?= $grupoAdmAberto ? ' menu-open' : '' ?>">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-users-cog"></i>
+                            <p>
+                                Administração
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
                         </a>
+
+                        <ul class="nav nav-treeview">
+                            <?php if ($ehAdministrador): ?>
+                                <li class="nav-item<?= $estaNaRota('Secretarias') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Secretarias') ?>" class="nav-link<?= $estaNaRota('Secretarias') ? ' active' : '' ?>">
+                                        <i class="nav-icon fas fa-building"></i>
+                                        <p>Secretarias</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item<?= $estaNaRota('Setores') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('Setores') ?>" class="nav-link<?= $estaNaRota('Setores') ? ' active' : '' ?>">
+                                        <i class="nav-icon fas fa-sitemap"></i>
+                                        <p>Setores</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-toggle="modal" data-target="#relatorios">
+                                        <i class="nav-icon fas fa-file-alt"></i>
+                                        <p>Relatórios</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
+                            <?php if (session('eh_super_admin')): ?>
+                                <li class="nav-item<?= $estaNaRota('UsuariosServicos') ? ' active' : '' ?>">
+                                    <a href="<?php echo base_url_adm('UsuariosServicos') ?>" class="nav-link<?= $estaNaRota('UsuariosServicos') ? ' active' : '' ?>">
+                                        <i class="nav-icon fas fa-user-lock"></i>
+                                        <p>Controle de Acesso</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                        </ul>
                     </li>
 
                 <?php endif; ?>
 
                 <li class="nav-item">
                     <a href="<?php echo base_url_adm('Login/formAlterarSenha') ?>" class="nav-link">
-                        <i class="nav-icon fas fa-file-alt"></i>
+                        <i class="nav-icon fas fa-key"></i>
                         <p>Altere sua senha</p>
                     </a>
                 </li>
-
-                <?php if (session('eh_super_admin')): ?>
-
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('UsuariosServicos') ?>" class="nav-link">
-                            <i class="nav-icon fas fa-user-lock"></i>
-                            <p>Controle de Acesso</p>
-                        </a>
-                    </li>
-
-                <?php endif; ?>
 
             </ul>
         </nav>

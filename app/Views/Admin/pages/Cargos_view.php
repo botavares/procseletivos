@@ -59,40 +59,20 @@
 									<?php foreach ($cargos as $valueCargos): ?>
 										<tr>
 											<td><?php echo esc($valueCargos->ds_nome_cargo) ?></td>
-											<td class="text-center">
-												<?php
-												echo esc(
-													($valueCargos->nm_carga_horaria ?? '')
-													. 'h '
-													. (($valueCargos->nm_tipo_carga_horaria ?? '') == '1' ? 'semanais' : 'mensais')
-												);
-												?>
-											</td>
-											<td class="text-center">
-												<a class="btn btn-outline-primary btn-sm" href="<?php echo base_url_adm('/CargosExperiencias/formularioCargosExperiencia/' . $valueCargos->pk_id_cargo) ?>">
-													<i class="fas fa-briefcase"></i> Experiências
-												</a>
-											</td>
-											<td class="text-center">
-												<a class="btn btn-outline-primary btn-sm" href="<?php echo base_url_adm('/CargosEscolaridades/formularioCargosEscolaridade/' . $valueCargos->pk_id_cargo) ?>">
-													<i class="fas fa-graduation-cap"></i> Escolaridade
-												</a>
-											</td>
-											<td class="text-center">
-												<a class="btn btn-outline-primary btn-sm" href="<?php echo base_url_adm('/CargosCursos/formularioCargosCurso/' . $valueCargos->pk_id_cargo) ?>">
-													<i class="fas fa-book"></i> Cursos
-												</a>
-											</td>
-											<td class="text-center">
-												<a class="btn btn-outline-primary btn-sm" href="<?php echo base_url_adm('/CargosCriterios/formularioCargosCriterio/' . $valueCargos->pk_id_cargo) ?>">
-													<i class="fas fa-clipboard-check"></i> Critérios
-												</a>
-											</td>
-											<td class="text-center">
-												<a class="btn btn-info btn-sm" href="<?php echo base_url_adm('/Cargos/formularioAlteracao/' . $valueCargos->pk_id_cargo) ?>">
-													<i class="fas fa-edit"></i>
-												</a>
-											</td>
+										<td class="text-center">
+											<?php
+											echo esc(
+												($valueCargos->nm_carga_horaria ?? '')
+												. 'h '
+												. (($valueCargos->nm_tipo_carga_horaria ?? '') == '1' ? 'semanais' : 'mensais')
+											);
+											?>
+										</td>
+										<td class="text-center">
+											<a class="btn btn-info btn-sm" href="<?php echo base_url_adm('/Cargos/formularioAlteracao/' . $valueCargos->pk_id_cargo) ?>">
+												<i class="fas fa-edit"></i>
+											</a>
+										</td>
 											<td class="text-center">
 												<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo $valueCargos->pk_id_cargo . '|' . $valueCargos->ds_nome_cargo ?>">
 													<i class="fas fa-trash"></i>

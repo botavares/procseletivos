@@ -168,7 +168,6 @@ class Classificacoes extends BaseController{
             $experiencias = (new CadastrosExperienciasModel())
                 ->buscarExperienciasParaClassificacao($idCandidato, $processo, $cargo);
             foreach ($experiencias as $exp) {
-                if ((int) $exp->ds_status !== ClassificacaoStatusEnum::CLASSIFICATORIA->value) continue;
                 $total = (float) $exp->ds_quantidade * (float) $exp->ds_multiplicador;
                 $max   = (float) ($exp->ds_quantidade_maxima ?? 0);
                 if ($max > 0 && $total > $max) $total = $max;
@@ -189,7 +188,6 @@ class Classificacoes extends BaseController{
             $escolaridades = (new CadastrosEscolaridadesModel())
                 ->buscarEscolaridadesParaClassificacao($idCandidato, $processo, $cargo);
             foreach ($escolaridades as $esc) {
-                if ((int) $esc->ds_status !== ClassificacaoStatusEnum::CLASSIFICATORIA->value) continue;
                 $total = (float) $esc->ds_quantidade * (float) $esc->ds_multiplicador;
                 $max   = (float) ($esc->ds_pontuacao_maxima ?? 0);
                 if ($max > 0 && $total > $max) $total = $max;
@@ -210,7 +208,6 @@ class Classificacoes extends BaseController{
             $aperfeicoamentos = (new CadastrosAperfeicoamentosModel())
                 ->buscarAperfeicoamentosParaClassificacao($idCandidato, $processo, $cargo);
             foreach ($aperfeicoamentos as $ape) {
-                if ((int) $ape->ds_status !== ClassificacaoStatusEnum::CLASSIFICATORIA->value) continue;
                 $total = (float) $ape->ds_quantidade * (float) $ape->ds_multiplicador;
                 $max   = (float) ($ape->ds_pontuacao_maxima ?? 0);
                 if ($max > 0 && $total > $max) $total = $max;

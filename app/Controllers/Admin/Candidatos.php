@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\DTOs\Admin\SituacaoCandidatoDTO;
 use App\Enums\SituacaoCandidatosEnum;
 use App\Services\Admin\Candidatos\SituacaoService;
 use App\Models\Common\ProcessosSeletivosModel;
@@ -122,11 +123,17 @@ class Candidatos extends BaseController{
             return redirect()->to(base_url('home'))->with('error', 'Candidato não encontrado para a secretaria do usuário logado.');
         }
 
+        $consultaService = service('recursosConsultaService');
+        $dadosCargo      = $consultaService->buscarDadosCargo((int)$dadosCandidato['idCargo']);
+        $dadosProcesso   = (new \App\Models\Common\ProcessosSeletivosModel())->find((int)$dadosCandidato['idProcesso']);
+
         echo view('Admin/layoutDash', [
             'camada1'        => $camada1,
             'camada2'        => $camada2,
             'pagina'         => $page,
             'dadosCandidato' => $dadosCandidato,
+            'nomeCargo'      => ($dadosCargo && !empty($dadosCargo->ds_nome_cargo)) ? $dadosCargo->ds_nome_cargo : '',
+            'numeroProcesso' => $dadosProcesso ? ($dadosProcesso->nm_numero_processo . '/' . $dadosProcesso->nm_ano_processo) : '',
             'perfil'         => session('perfil'),
             'user'           => session('nome'),
             'titulo'         => "Dados do Candidato",
@@ -156,6 +163,10 @@ class Candidatos extends BaseController{
         }
 
         $cargo = $this->cargosModel->where('pk_id_cargo', $dadosCandidato['idCargo'])->first();
+        $dadosProcesso = $this->processosSeletivosModel->find((int) $dadosCandidato['idProcesso']);
+        $codigoOficial = (new \App\Models\Common\SituacaoProcessosModel())
+            ->getCodigoOficialProcesso((int) $dadosCandidato['idProcesso']);
+
         $dados = [
             'candidato'     => $dadosCandidato['candidato']->ds_nome,
             'nomeCandidato' => $dadosCandidato['candidato']->ds_nome,
@@ -163,6 +174,9 @@ class Candidatos extends BaseController{
             'idProcesso'    => $dadosCandidato['idProcesso'],
             'idCargo'       => $dadosCandidato['idCargo'],
             'nomeCargo'     => $cargo->ds_nome_cargo,
+            'numeroProcesso' => ($dadosProcesso->nm_numero_processo ?? '') . '/' . ($dadosProcesso->nm_ano_processo ?? ''),
+            'candidatoDados' => $dadosCandidato['candidato'],
+            'codigoOficial' => $codigoOficial,
         ];
 
         $situacaoService = service('situacaoService');
@@ -195,42 +209,27 @@ class Candidatos extends BaseController{
             return $negado;
         }
 
-        $idCandidato = (int) $this->request->getPost('id_candidato');
-        $idCargo     = (int) $this->request->getPost('id_cargo');
-        $idProcesso  = (int) $this->request->getPost('fk_id_processo');
-        $situacao    = (int) $this->request->getPost('nm_id_situacao');
-
-        $data = [
-            'fk_id_candidato' => $idCandidato,
-            'fk_id_cargo'     => $idCargo,
-            'fk_id_processo'  => $idProcesso,
-            'nm_id_situacao'  => $situacao,
-        ];
-
         $situacaoService = service('situacaoService');
-        $existente = $situacaoService->getCandidatoCargoProcesso($idProcesso, $idCargo, $idCandidato);
 
         try {
-            if ($situacao === SituacaoCandidatosEnum::CONTRATADO->value) {
-                service('convocadosService')->contratarCandidato($idProcesso, $idCargo, $idCandidato);
-                $msg = 'atualizada e candidato removido da convocação atual';
-            } elseif ($existente !== null) {
-                if ($situacao > 0) {
-                    $situacaoService->atualizar($existente['pk_id_situacao'] ?? $existente['id'], $data);
-                    $msg = 'atualizada';
-                } else {
-                    $situacaoService->excluir($existente['pk_id_situacao'] ?? $existente['id']);
-                    $msg = 'excluída';
-                }
-            } else {
-                $situacaoService->salvar($data);
-                $msg = 'registrada';
-            }
+            $dto = SituacaoCandidatoDTO::fromArray([
+                'fk_id_processo'    => $this->request->getPost('fk_id_processo'),
+                'fk_id_cargo'       => $this->request->getPost('fk_id_cargo'),
+                'fk_id_candidato'   => $this->request->getPost('id_candidato'),
+                'nm_id_situacao'    => $this->request->getPost('nm_id_situacao'),
+                'ds_codigo_oficial' => $this->request->getPost('ds_codigo_oficial'),
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            return redirect()->back()->with('mensagemError', $e->getMessage());
+        }
+
+        try {
+            $msg = $situacaoService->registrarSituacao($dto);
         } catch (\Throwable $e) {
             return redirect()->back()->with('mensagemError', 'Erro ao registrar situação: ' . $e->getMessage());
         }
 
-        return redirect()->back()->with('mensagemSuccess', "Situação {$msg} com sucesso.");
+        return redirect()->back()->with('mensagemSuccess', 'Situação registrada — ' . $msg);
     }
 
     public function exportarXlsx($processo, $cargo)

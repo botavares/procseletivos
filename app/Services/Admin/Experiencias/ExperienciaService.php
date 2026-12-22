@@ -21,9 +21,7 @@ class ExperienciaService
         return $this->transactional(function () use ($data) {
             $model = new ExperienciasModel();
 
-            if (isset($data['fk_id_cargo']) && $data['fk_id_cargo'] === '') {
-                $data['fk_id_cargo'] = null;
-            }
+            unset($data['fk_id_cargo']);
 
             if (! $model->save($data)) {
                 throw new \RuntimeException(
@@ -46,9 +44,7 @@ class ExperienciaService
         $this->transactional(function () use ($id, $data) {
             $model = new ExperienciasModel();
 
-            if (isset($data['fk_id_cargo']) && $data['fk_id_cargo'] === '') {
-                $data['fk_id_cargo'] = null;
-            }
+            unset($data['fk_id_cargo']);
 
             if (! $model->update($id, $data)) {
                 throw new \RuntimeException('Erro ao atualizar experiência');

@@ -44,14 +44,16 @@ class Escolaridades extends BaseController
         }
 
         return view('Admin/layoutDash', [
-            'camada1'       => $camada1,
-            'camada2'       => $camada2,
-            'pagina'        => $page,
-            'tipo'          => 'escolaridades',
-            'titulo'        => 'Gerenciar Escolaridades',
-            'escolaridades' => $grid['data'],
-            'titulosTabela' => $grid['columns'],
-            'user'          => session('nome'),
+            'camada1'              => $camada1,
+            'camada2'              => $camada2,
+            'pagina'               => $page,
+            'tipo'                 => 'escolaridades',
+            'titulo'               => 'Gerenciar Escolaridades',
+            'escolaridades'        => $grid['data'],
+            'titulosTabela'        => $grid['columns'],
+            'escolaridadesPorCargo' => $grid['porCargo'] ?? [],
+            'titulosTabelaCargo'   => $grid['columnsCargo'] ?? [],
+            'user'                 => session('nome'),
         ]);
     }
 

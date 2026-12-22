@@ -45,7 +45,7 @@ class RecursosConsultaService
         foreach ($resultados as $item) {
             $map[$item->ds_campo_alterado][$item->fk_id_campo_alterado] = [
                 'marcado'    => true,
-                'observacao' => $item->ds_observacao ?? '',
+                'observacao' => $item->ds_observacoes ?? '',
             ];
         }
         return $map;

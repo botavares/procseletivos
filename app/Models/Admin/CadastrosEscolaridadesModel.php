@@ -12,7 +12,6 @@ class CadastrosEscolaridadesModel extends Model{
         'fk_id_processo',
         'fk_id_cargo',
         'fk_id_escolaridade',
-        'ds_status',
         'ds_quantidade',
         'ds_multiplicador',
     ];
@@ -26,7 +25,6 @@ class CadastrosEscolaridadesModel extends Model{
         'tb_cadastrados_escolaridades.fk_id_cadastrado',
         'tb_cadastrados_escolaridades.fk_id_processo',
         'tb_cadastrados_escolaridades.fk_id_escolaridade',
-        'tb_cadastrados_escolaridades.ds_status',
         'tb_cadastrados_escolaridades.ds_quantidade',
         'tb_cadastrados_escolaridades.ds_multiplicador',
         'tb_escolaridades.ds_nome_escolaridade',

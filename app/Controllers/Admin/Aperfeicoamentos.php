@@ -41,14 +41,16 @@ class Aperfeicoamentos extends BaseController
         }
 
         return view('Admin/layoutDash', [
-            'camada1'         => $camada1,
-            'camada2'         => $camada2,
-            'pagina'          => $page,
-            'tipo'            => 'aperfeicoamentos',
-            'titulo'          => 'Gerenciar Cursos de Aperfeiçoamento',
-            'aperfeicoamentos' => $grid['data'],
-            'titulosTabela'   => $grid['columns'],
-            'user'            => session('nome'),
+            'camada1'               => $camada1,
+            'camada2'               => $camada2,
+            'pagina'                => $page,
+            'tipo'                  => 'aperfeicoamentos',
+            'titulo'                => 'Gerenciar Cursos de Aperfeiçoamento',
+            'aperfeicoamentos'      => $grid['data'],
+            'titulosTabela'         => $grid['columns'],
+            'aperfeicoamentosPorCargo' => $grid['porCargo'] ?? [],
+            'titulosTabelaCargo'    => $grid['columnsCargo'] ?? [],
+            'user'                  => session('nome'),
         ]);
     }
 

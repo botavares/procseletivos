@@ -25,7 +25,6 @@ class CadastrosAperfeicoamentosModel extends Model{
                 'tb_cadastrados_aperfeicoamentos.fk_id_cadastrado',
                 'tb_cadastrados_aperfeicoamentos.fk_id_processo',
                 'tb_cadastrados_aperfeicoamentos.fk_id_curso',
-                'tb_cadastrados_aperfeicoamentos.ds_status',
                 'tb_cadastrados_aperfeicoamentos.ds_quantidade',
                 'tb_cadastrados_aperfeicoamentos.ds_multiplicador',
                 'tb_cursos_aperfeicoamentos.ds_nome_curso',

@@ -45,6 +45,9 @@ class Recursos extends BaseController{
             (int)$candidato
         );
 
+        $dadosCargo    = $consultaService->buscarDadosCargo((int)$cargo);
+        $dadosProcesso = (new \App\Models\Common\ProcessosSeletivosModel())->find((int)$processo);
+
         $parametros = [
             'camada1'               =>  $camada1,
             'camada2'               =>  $camada2,
@@ -56,6 +59,8 @@ class Recursos extends BaseController{
             "dadosRecursos"         =>  $recurso,
             "camposFormularios"     =>  $camposFormularios,
             'indeferimentosMap'     =>  $indeferimentosMap,
+            'nomeCargo'             =>  ($dadosCargo && !empty($dadosCargo->ds_nome_cargo)) ? $dadosCargo->ds_nome_cargo : '',
+            'numeroProcesso'        =>  $dadosProcesso ? ($dadosProcesso->nm_numero_processo . '/' . $dadosProcesso->nm_ano_processo) : '',
             'titulo'                =>  'Aplicação de Recurso',
         ];
         echo view('Admin/layoutDash', $parametros);

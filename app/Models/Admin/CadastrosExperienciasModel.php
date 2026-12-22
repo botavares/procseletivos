@@ -13,7 +13,6 @@ class CadastrosExperienciasModel extends Model{
         'fk_id_processo',
         'fk_id_cargo',
         'fk_id_experiencia',
-        'ds_status',
         'ds_quantidade',
         'ds_multiplicador',
     ];
@@ -26,7 +25,6 @@ class CadastrosExperienciasModel extends Model{
         'tb_cadastrados_experiencias.fk_id_cadastrado',
         'tb_cadastrados_experiencias.fk_id_processo',
         'tb_cadastrados_experiencias.fk_id_experiencia',
-        'tb_cadastrados_experiencias.ds_status',
         'tb_cadastrados_experiencias.ds_quantidade',
         'tb_cadastrados_experiencias.ds_multiplicador',
         'tb_experiencias.ds_nome_experiencia',

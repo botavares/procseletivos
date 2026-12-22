@@ -463,7 +463,9 @@ class Services extends BaseService
         }
 
         return new \App\Services\Admin\Candidatos\SituacaoService(
-                service('situacaoModel')
+                service('situacaoModel'),
+                new \App\Models\Common\SituacaoProcessosModel(),
+                new \App\Models\Common\ProcessosSeletivosModel()
         );
     }
 
@@ -485,6 +487,11 @@ class Services extends BaseService
     public static function experienciaGridService(bool $getShared = true)
     {
         return $getShared ? static::getSharedInstance('experienciaGridService') : new \App\Services\Admin\Experiencias\ExperienciaGridService();
+    }
+
+    public static function experienciasCargosElegiveisModel(bool $getShared = true): \App\Models\Admin\ExperienciasCargosElegiveisModel
+    {
+        return $getShared ? static::getSharedInstance('experienciasCargosElegiveisModel') : new \App\Models\Admin\ExperienciasCargosElegiveisModel();
     }
 
     public static function adminExperienciaService(bool $getShared = true)

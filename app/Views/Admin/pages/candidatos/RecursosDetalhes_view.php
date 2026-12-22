@@ -124,12 +124,12 @@
                                 </div>
                             </div>
 
-                            <?php if ($recurso->ds_tipo === 'indeferido' && !empty($recurso->ds_observacao)): ?>
+                            <?php if ($recurso->ds_tipo === 'indeferido' && !empty($recurso->ds_observacoes)): ?>
                                 <div class="form-row">
                                     <div class="form-group col-md-12">
                                         <label class="text-danger"><i class="fas fa-ban mr-1"></i>Motivo do Indeferimento</label>
                                         <div class="form-control-plaintext border rounded px-3 py-2 bg-light text-danger font-weight-bold">
-                                            <?php echo esc($recurso->ds_observacao); ?>
+                                            <?php echo esc($recurso->ds_observacoes); ?>
                                         </div>
                                     </div>
                                 </div>
@@ -179,8 +179,8 @@
                                                     <td class="text-center"><?= $item->ds_valor_antigo ?? '-' ?></td>
                                                     <td class="text-center"><?= $item->ds_valor_novo ?? '-' ?></td>
                                                     <td>
-                                                        <?php if ($item->ds_tipo === 'indeferido' && !empty($item->ds_observacao)): ?>
-                                                            <span class="text-danger small"><i class="fas fa-ban mr-1"></i><?= esc($item->ds_observacao) ?></span>
+                                                        <?php if ($item->ds_tipo === 'indeferido' && !empty($item->ds_observacoes)): ?>
+                                                            <span class="text-danger small"><i class="fas fa-ban mr-1"></i><?= esc($item->ds_observacoes) ?></span>
                                                         <?php else: ?>
                                                             -
                                                         <?php endif; ?>

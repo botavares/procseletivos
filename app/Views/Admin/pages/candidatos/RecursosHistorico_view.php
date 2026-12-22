@@ -134,8 +134,8 @@
                                                     <td class="text-center"><?= $item->ds_valor_antigo ?? '-' ?></td>
                                                     <td class="text-center"><?= $item->ds_valor_novo ?? '-' ?></td>
                                                     <td>
-                                                        <?php if ($item->ds_tipo === 'indeferido' && !empty($item->ds_observacao)): ?>
-                                                            <span class="text-danger small"><i class="fas fa-ban mr-1"></i><?= esc(substr($item->ds_observacao, 0, 100) . (strlen($item->ds_observacao) > 100 ? '...' : '')) ?></span>
+                                                        <?php if ($item->ds_tipo === 'indeferido' && !empty($item->ds_observacoes)): ?>
+                                                            <span class="text-danger small"><i class="fas fa-ban mr-1"></i><?= esc(substr($item->ds_observacoes, 0, 100) . (strlen($item->ds_observacoes) > 100 ? '...': '')) ?></span>
                                                         <?php else: ?>
                                                             -
                                                         <?php endif; ?>

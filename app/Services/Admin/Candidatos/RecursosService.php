@@ -241,11 +241,6 @@ class RecursosService {
                     'ds_multiplicador' => $ds_multiplicador,
                 ];
 
-                // Compatibilidade: experiências também possuem ds_status
-                if ($nomeCategoria === 'experiencias') {
-                    $insertData['ds_status'] = 1;
-                }
-
                 $this->db->table($tabelaCadastro)->insert($insertData);
             }
         }
@@ -286,7 +281,7 @@ class RecursosService {
                 'ds_tipo'                => 'indeferido',
                 'ds_valor_antigo'        => $valorAtual,
                 'ds_valor_novo'          => $valorAtual,
-                'ds_observacao'          => $observacao,
+                'ds_observacoes'         => $observacao,
                 'ds_numero_protocolo'    => $protocolo,
                 'ds_usuario_responsavel' => session('nome'),
                 'ds_data_alteracao'      => date('Y-m-d'),

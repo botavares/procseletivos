@@ -45,6 +45,23 @@
 						</div>
 
 						<div class="card-body p-2">
+							<div class="d-flex align-items-center mb-2 px-1">
+								<span class="text-muted mr-2"><i class="fas fa-filter"></i> Visualizar:</span>
+							<div class="btn-group-toggle" data-toggle="buttons"
+								data-iniciar="alternancia-grade"
+								data-painel-padrao="#gridPorEscolaridade"
+								data-painel-alternativo="#gridPorCargo"
+								data-ajustar-tabela="#tabela-paginada-cargo">
+								<label class="btn btn-outline-primary btn-sm active" data-modo-padrao>
+									<input type="radio" name="modoGridEscolaridade" checked> Por Escolaridade
+								</label>
+								<label class="btn btn-outline-primary btn-sm" data-modo-alternativo>
+									<input type="radio" name="modoGridEscolaridade"> Por Cargo
+								</label>
+							</div>
+							</div>
+
+							<div id="gridPorEscolaridade">
 							<table id="tabela-paginada" class="table table-sm table-bordered table-striped table-hover minhaDataTable mb-0">
 								<thead class="thead-light">
 									<tr>
@@ -60,8 +77,17 @@
 										<tr>
 											<td><?php echo esc($item->ds_nome_escolaridade) ?></td>
 											<td><?php echo esc($item->ds_instrucao) ?></td>
-											<td class="text-center"><?php echo esc($item->fk_id_nivel) ?></td>
-											<td class="text-center"><?php echo esc($item->ds_nome_cargo ?? 'Todas as escolaridades') ?></td>
+											<td class="text-center"><?php echo esc($item->ds_nivel ?? '—') ?></td>
+											<td>
+												<?php $nomesCargos = array_values(array_filter(array_map('trim', explode(',', (string) ($item->ds_nome_cargo ?? ''))))); ?>
+												<?php if ($nomesCargos === []): ?>
+													<span class="badge badge-secondary">—</span>
+												<?php else: ?>
+													<?php foreach ($nomesCargos as $nomeCargo): ?>
+														<span class="badge badge-light border shadow-sm mr-1 mb-1"><?php echo esc($nomeCargo) ?></span>
+													<?php endforeach; ?>
+												<?php endif; ?>
+											</td>
 											<td class="text-center">
 												<a class="btn btn-info btn-sm" href="<?php echo base_url_adm('/Escolaridades/formularioAlteracao/' . $item->pk_id_escolaridade) ?>">
 													<i class="fas fa-edit"></i>
@@ -76,9 +102,38 @@
 									<?php endforeach; ?>
 								</tbody>
 							</table>
+							</div>
+
+							<div id="gridPorCargo" style="display: none;">
+								<table id="tabela-paginada-cargo" class="table table-sm table-bordered table-striped table-hover minhaDataTable mb-0">
+									<thead class="thead-light">
+										<tr>
+											<?php foreach ($titulosTabelaCargo as $tituloColuna): ?>
+												<th class="text-center"><?php echo esc($tituloColuna) ?></th>
+											<?php endforeach; ?>
+										</tr>
+									</thead>
+									<tbody>
+										<?php foreach ($escolaridadesPorCargo as $linha): ?>
+											<tr>
+												<td><?php echo esc($linha->ds_nome_cargo) ?></td>
+												<td>
+													<?php $nomesEscolaridades = array_values(array_filter(array_map('trim', explode(',', (string) ($linha->ds_escolaridades ?? ''))))); ?>
+													<?php if ($nomesEscolaridades === []): ?>
+														<span class="badge badge-secondary">Sem elegibilidade</span>
+													<?php else: ?>
+														<?php foreach ($nomesEscolaridades as $nomeEscolaridade): ?>
+															<span class="badge badge-light border shadow-sm mr-1 mb-1"><?php echo esc($nomeEscolaridade) ?></span>
+														<?php endforeach; ?>
+													<?php endif; ?>
+												</td>
+											</tr>
+										<?php endforeach; ?>
+									</tbody>
+								</table>
+							</div>
 						</div>
 					</div>
-				</div>
 			</div>
 		</div>
 	</section>
@@ -108,3 +163,5 @@
 		</div>
 	</div>
 </div>
+
+<script src="<?= base_url('admin/js/gradeAlternanciaView.js') ?>"></script>

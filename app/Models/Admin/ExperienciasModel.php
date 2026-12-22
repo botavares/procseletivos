@@ -19,10 +19,11 @@ class ExperienciasModel extends Model{
         return $this->orderBy('ds_nome_experiencia', 'ASC')->findAll();
     }
 
-    public function listarExperienciasPorCargo(int $idCargo){
-        return $this->where('fk_id_cargo', $idCargo)
-                    ->orWhere('fk_id_cargo IS NULL')
-                    ->orderBy('ds_nome_experiencia', 'ASC')
-                    ->findAll();
+    /**
+     * Experências elegíveis para o cargo, conforme tb_experiencias_cargos_elegiveis.
+     * Sem vínculo explícito, a experiência fica disponível para todos os cargos.
+     */
+    public function listarExperienciasPorCargo(int $idCargo, bool $somenteVinculadas = false){
+        return service('experienciasCargosElegiveisModel')->listarExperienciasPorCargo($idCargo, $somenteVinculadas);
     }
 }

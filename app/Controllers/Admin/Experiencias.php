@@ -41,14 +41,16 @@ class Experiencias extends BaseController
         }
 
         return view('Admin/layoutDash', [
-            'camada1'       => $camada1,
-            'camada2'       => $camada2,
-            'pagina'        => $page,
-            'tipo'          => 'experiencias',
-            'titulo'        => 'Gerenciar Experiências',
-            'experiencias'  => $grid['data'],
-            'titulosTabela' => $grid['columns'],
-            'user'          => session('nome'),
+            'camada1'              => $camada1,
+            'camada2'              => $camada2,
+            'pagina'               => $page,
+            'tipo'                 => 'experiencias',
+            'titulo'               => 'Gerenciar Experiências',
+            'experiencias'         => $grid['data'],
+            'titulosTabela'        => $grid['columns'],
+            'experienciasPorCargo' => $grid['porCargo'] ?? [],
+            'titulosTabelaCargo'   => $grid['columnsCargo'] ?? [],
+            'user'                 => session('nome'),
         ]);
     }
 
@@ -119,14 +121,22 @@ class Experiencias extends BaseController
             ->orderBy('ds_nome_cargo', 'asc')
             ->findAll();
 
+        $cargosVinculadosIds = [];
+        if ($config['acao'] === 'update' && $config['id']) {
+            foreach (service('experienciasCargosElegiveisModel')->where('fk_id_experiencia', $config['id'])->findAll() as $vinc) {
+                $cargosVinculadosIds[] = (int) $vinc->fk_id_cargo;
+            }
+        }
+
         $viewData = [
-            'camada1' => $config['camada1'],
-            'camada2' => $config['camada2'],
-            'pagina'  => $config['page'],
-            'acao'    => $config['acao'],
-            'dados'   => $dados,
-            'cargos'  => $cargos,
-            'user'    => session('nome'),
+            'camada1'             => $config['camada1'],
+            'camada2'             => $config['camada2'],
+            'pagina'              => $config['page'],
+            'acao'                => $config['acao'],
+            'dados'               => $dados,
+            'cargos'              => $cargos,
+            'cargosVinculadosIds' => $cargosVinculadosIds,
+            'user'                => session('nome'),
         ];
 
         $padroes = ['id', 'acao', 'camada1', 'camada2', 'page', 'titulo'];
@@ -146,11 +156,14 @@ class Experiencias extends BaseController
             $this->bloquearSemPermissao($acao);
 
             $data = [
-                'pk_id_experiencia'  => $this->request->getPost('pk_id_experiencia'),
-                'fk_id_cargo'         => $this->request->getPost('fk_id_cargo') ?: null,
+                'pk_id_experiencia'   => $this->request->getPost('pk_id_experiencia'),
                 'ds_nome_experiencia' => $this->request->getPost('ds_nome_experiencia'),
                 'ds_tipo_experiencia' => $this->request->getPost('ds_tipo_experiencia'),
             ];
+            $cargosVinculados = $this->request->getPost('cargos_vinculados');
+            if (! is_array($cargosVinculados)) {
+                $cargosVinculados = [];
+            }
 
             if (empty($data['ds_nome_experiencia'])) {
                 throw new \Exception('O nome da experiência deve ser informado.');
@@ -163,9 +176,12 @@ class Experiencias extends BaseController
 
             if ($acao === 'update') {
                 $service->atualizar((int)$data['pk_id_experiencia'], $data);
+                $id = (int) $data['pk_id_experiencia'];
             } else {
                 $id = $service->salvar($data);
             }
+
+            service('experienciasCargosElegiveisModel')->sincronizarCargos($id, $cargosVinculados);
 
             return redirect()->route('Experiencias')
                 ->with('mensagemSuccess', 'Registro salvo com sucesso');

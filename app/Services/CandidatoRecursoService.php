@@ -50,7 +50,7 @@ class CandidatoRecursoService implements ICandidatoRecursoService
                 'status_label' => RecursoFormatter::statusLabel($status),
                 'valor_antigo' => RecursoFormatter::formatarValor($r->ds_campo_alterado, $tipoCampo, $r->ds_valor_antigo),
                 'valor_novo' => RecursoFormatter::formatarValor($r->ds_campo_alterado, $tipoCampo, $r->ds_valor_novo),
-                'observacao' => $r->ds_observacao ?? '',
+                'observacao' => $r->ds_observacoes ?? '',
             ];
         }
 
