@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\DTOs\Admin\CargosDTO;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Services\Admin\Cargos\CargoGridService;
 use App\Services\Admin\Cargos\CargoService;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -60,6 +61,12 @@ class Cargos extends BaseController
     public function formularioCadastro($camada1 = 'pages', $camada2 = 'cadastros', $page = 'formCargos')
     {
         $this->validarSessao();
+
+        if (! pode_executar(ServicosUsuariosEnum::CARGOS_CRIAR)) {
+            return redirect()->route('Cargos')
+                ->with('mensagemError', 'Você não tem permissão para cadastrar cargos.');
+        }
+
         $this->validarView($camada1, $camada2, $page);
 
         return view('Admin/layoutDash', [
@@ -75,6 +82,12 @@ class Cargos extends BaseController
     public function formularioAlteracao($id, $camada1 = 'pages', $camada2 = 'alteracoes', $page = 'formCargos')
     {
         $this->validarSessao();
+
+        if (! pode_executar(ServicosUsuariosEnum::CARGOS_ALTERAR)) {
+            return redirect()->route('Cargos')
+                ->with('mensagemError', 'Você não tem permissão para alterar cargos.');
+        }
+
         $this->validarView($camada1, $camada2, $page);
 
         $dados = $this->cargoService->buscarPorId((int) $id);
@@ -108,6 +121,14 @@ class Cargos extends BaseController
             }
 
             $acao = $this->request->getPost('action') ?? 'create';
+
+            $permissao = $acao === 'update'
+                ? ServicosUsuariosEnum::CARGOS_ALTERAR
+                : ServicosUsuariosEnum::CARGOS_CRIAR;
+
+            if (! pode_executar($permissao)) {
+                throw new \Exception('Você não tem permissão para ' . ($acao === 'update' ? 'alterar' : 'cadastrar') . ' cargos.');
+            }
 
             $rules = [
                 'ds_nome_cargo'         => 'required|max_length[255]',
@@ -172,6 +193,10 @@ class Cargos extends BaseController
     public function deletar()
     {
         try {
+            if (! pode_executar(ServicosUsuariosEnum::CARGOS_EXCLUIR)) {
+                throw new \Exception('Você não tem permissão para excluir cargos.');
+            }
+
             $id = (int) $this->request->getPost('chavePrimaria');
 
             if ($id <= 0) {

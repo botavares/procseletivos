@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Models\Admin\CriteriosAdicionaisModel;
 use App\Services\Admin\CriteriosAdicionais\CriterioAdicionalService;
 use App\Services\Admin\CriteriosAdicionais\CriterioAdicionalGridService;
@@ -72,6 +73,20 @@ class CriteriosAdicionais extends BaseController
         ]);
     }
 
+    private function bloquearSemPermissao(string $acao): void
+    {
+        $permissao = $acao === 'update'
+            ? ServicosUsuariosEnum::CRITERIOS_ALTERAR
+            : ServicosUsuariosEnum::CRITERIOS_CRIAR;
+
+        if (! pode_executar($permissao)) {
+            redirect()->route('CriteriosAdicionais')
+                ->with('mensagemError', 'Você não tem permissão para ' . ($acao === 'update' ? 'alterar' : 'cadastrar') . ' critérios adicionais.')
+                ->send();
+            exit;
+        }
+    }
+
     private function renderFormulario(array $config)
     {
         $config = array_merge([
@@ -81,8 +96,9 @@ class CriteriosAdicionais extends BaseController
             'page'    => 'formCriteriosAdicionais',
         ], $config);
 
-        $this->validarView($config['camada1'], $config['camada2'], $config['page']);
         $this->validarSessao();
+        $this->bloquearSemPermissao($config['acao']);
+        $this->validarView($config['camada1'], $config['camada2'], $config['page']);
 
         $secretariaId = (int) session('fk_id_secretaria');
 
@@ -126,12 +142,14 @@ class CriteriosAdicionais extends BaseController
     public function registrar()
     {
         try {
+            $acao = $this->request->getPost('action') ?? 'create';
+            $this->bloquearSemPermissao($acao);
+
             $data = [
                 'pk_id_criterio'  => $this->request->getPost('pk_id_criterio'),
                 'fk_id_cargo'      => $this->request->getPost('fk_id_cargo') ?: null,
                 'ds_nome_criterio' => $this->request->getPost('ds_nome_criterio'),
             ];
-            $acao = $this->request->getPost('action') ?? 'create';
 
             if (empty($data['ds_nome_criterio'])) {
                 throw new \Exception('O nome do critério deve ser informado.');
@@ -158,6 +176,10 @@ class CriteriosAdicionais extends BaseController
     public function deletar()
     {
         try {
+            if (! pode_executar(ServicosUsuariosEnum::CRITERIOS_EXCLUIR)) {
+                throw new \Exception('Você não tem permissão para excluir critérios adicionais.');
+            }
+
             $id = (int) $this->request->getPost('chavePrimaria');
 
             if ($id <= 0) {

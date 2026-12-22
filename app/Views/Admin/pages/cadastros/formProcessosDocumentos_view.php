@@ -105,7 +105,7 @@
 									<?php endif; ?>
 									<select class="form-control" id="nm_tipo" name="nm_tipo" required>
 										<option value="">Selecione...</option>
-										<?php foreach (\App\Enums\Admin\TiposDocumentosEnum::cases() as $enum): ?>
+										<?php foreach (($tiposDocumentosPermitidos ?? \App\Enums\Admin\TiposDocumentosEnum::cases()) as $enum): ?>
 											<?php
 												$bloquearTipo = !empty($idProcesso)
 														&& empty($existeEditalAbertura)
@@ -218,7 +218,7 @@
 									</h3>
 								</div>
 								<div class="card-body p-2">
-									<?php if (empty($documentosProcesso)): ?>
+									<?php if (empty($documentosProcessoVisiveis)): ?>
 										<div class="alert alert-info mb-0">
 											<i class="fas fa-info-circle mr-1"></i>
 											Nenhum documento registrado para este processo.
@@ -238,7 +238,7 @@
 													</tr>
 												</thead>
 														<tbody>
-															<?php foreach ($documentosProcesso as $doc): ?>
+															<?php foreach ($documentosProcessoVisiveis as $doc): ?>
 																<?php
 																	$pasta = pasta_tipo_documento((int) ($doc->nm_tipo ?? 0));
 																	$caminhoArquivo = WRITEPATH . 'uploads/editais/' . $pasta . '/' . ($doc->ds_arquivo ?? '');

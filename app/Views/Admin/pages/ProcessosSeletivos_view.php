@@ -38,9 +38,11 @@
 								<a href="<?php echo base_url_adm('Dashboard') ?>" class="btn btn-warning btn-sm mr-2">
 									<i class="fas fa-arrow-left"></i> Voltar
 								</a>
-								<a href="<?php echo base_url_adm('ProcessosSeletivos/formularioCadastro') ?>" class="btn btn-primary btn-sm">
-									<i class="fas fa-plus"></i> Adicionar Processo Seletivo
-								</a>
+								<?php if ($podeCriar): ?>
+									<a href="<?php echo base_url_adm('ProcessosSeletivos/formularioCadastro') ?>" class="btn btn-primary btn-sm">
+										<i class="fas fa-plus"></i> Adicionar Processo Seletivo
+									</a>
+								<?php endif; ?>
 							</div>
 						</div>
 
@@ -71,30 +73,38 @@
 													<td class="text-center"><?= esc($proc->dt_inicio_inscricao ? date('d/m/Y', strtotime($proc->dt_inicio_inscricao)) : '-') ?></td>
 													<td class="text-center"><?= esc($proc->dt_fim_inscricao ? date('d/m/Y', strtotime($proc->dt_fim_inscricao)) : '-') ?></td>
 
-												<td class="text-center">
+											<td class="text-center">
+												<?php if ($podeAlterar): ?>
 													<a class="btn btn-info btn-sm" href="<?php echo base_url_adm('ProcessosSeletivos/formularioAlteracao/' . $proc->pk_id_processo) ?>">
 														<i class="fas fa-edit"></i>
 													</a>
-												</td>
-												
-												<td class="text-center">
+												<?php endif; ?>
+											</td>
+											
+											<td class="text-center">
+												<?php if ($podeDocumentos): ?>
 													<a class="btn btn-primary btn-sm" href="<?php echo base_url_adm('ProcessosDocumentos/formularioCadastro/' . $proc->pk_id_processo) ?>" title="Documentos">
 														<i class="fas fa-file-alt"></i>
 													</a>
-												</td>
+												<?php endif; ?>
+											</td>
 
-												<td class="text-center">
+											<td class="text-center">
+												<?php if ($podeVincularCargos): ?>
 													<a class="btn btn-success btn-sm" href="<?php echo base_url_adm('ProcessosCargos/vincular/' . $proc->pk_id_processo . '/from/lista') ?>" title="Vincular cargos">
 														<i class="fas fa-link"></i>
 													</a>
-												</td>
-												
-												<td class="text-center">
+												<?php endif; ?>
+											</td>
+											
+											<td class="text-center">
+												<?php if ($podeExcluir): ?>
 													<button type="button" class="btn btn-danger btn-sm deleteItem"
 															data-id="<?php echo $proc->pk_id_processo . '|' . formatarNumeroEdital(($proc->nm_numero_processo ?? '') . ($proc->nm_ano_processo ?? '')) ?>">
-														<i class="fas fa-trash"></i>
-													</button>
-												</td>
+															<i class="fas fa-trash"></i>
+														</button>
+												<?php endif; ?>
+											</td>
 											</tr>
 										<?php endforeach; ?>
 									</tbody>

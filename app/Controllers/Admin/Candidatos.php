@@ -9,13 +9,16 @@ use App\Models\Common\ProcessosSeletivosModel;
 use App\Models\Admin\CargosModel;
 use App\Models\Common\ContratosModel;
 use App\Models\Admin\CandidatosModel;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Traits\Admin\AtualizarAndamentoTrait;
 use App\Traits\Admin\RegistrarEventoTrait;
+use App\Traits\Admin\AutorizacaoTrait;
 
 class Candidatos extends BaseController{
 
     use AtualizarAndamentoTrait;
     use RegistrarEventoTrait;
+    use AutorizacaoTrait;
     protected $manifestosData;
 
     protected $processosSeletivosModel;
@@ -187,6 +190,11 @@ class Candidatos extends BaseController{
     }
     public function registrarSituacao()
     {
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CANDIDATOS_DESCLASSIFICAR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         $idCandidato = (int) $this->request->getPost('id_candidato');
         $idCargo     = (int) $this->request->getPost('id_cargo');
         $idProcesso  = (int) $this->request->getPost('fk_id_processo');

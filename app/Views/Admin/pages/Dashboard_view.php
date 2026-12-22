@@ -16,7 +16,6 @@
             </div>
         </div>
     </section>
-
     <!-- Main Content -->
     <section class="content">
         <div class="container-fluid dash-container">
@@ -36,10 +35,26 @@
                         <span><?php echo esc(session()->getFlashdata('mensagemSuccess')) ?></span>
                     </div>
                 <?php endif; ?>
+
+                <?php if(session()->has('error')): ?>
+                    <div class="alert dash-alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span><?php echo esc(session()->getFlashdata('error')) ?></span>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Acesso Rápido -->
-            <?php if($administrador == 1): ?>
+            <?php
+            $dashProcessos      = pode_acessar_area(App\Enums\Admin\ServicoEnum::Processos);
+            $dashCandidatos     = pode_acessar_area(App\Enums\Admin\ServicoEnum::Candidatos);
+            $dashClassificacao  = pode_acessar_area(App\Enums\Admin\ServicoEnum::Classificacao);
+            $dashConvocacao     = pode_acessar_area(App\Enums\Admin\ServicoEnum::Convocacao);
+            $dashContratos      = pode_acessar_area(App\Enums\Admin\ServicoEnum::Contratos);
+            $dashAdministrador  = ($administrador == 1);
+            $dashAlgumServico   = $dashProcessos || $dashCandidatos || $dashClassificacao || $dashConvocacao || $dashContratos || $dashAdministrador;
+            ?>
+            <?php if($dashAlgumServico): ?>
                 <div class="dash-section-title mb-2">
                     <i class="fas fa-th-large"></i> Área de Acesso Rápido
                 </div>
@@ -54,6 +69,7 @@
                         </a>
                     </div>
                     -->
+                    <?php if($dashProcessos || $dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros2"><i class="fas fa-bullhorn"></i></div>
@@ -61,7 +77,9 @@
                             <small>Gerenciar Processos Seletivos</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashCandidatos || $dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#escolhaProcessos" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros3"><i class="fas fa-users"></i></div>
@@ -69,7 +87,9 @@
                             <small>Gerenciar candidatos</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#disparoClassificacao" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros4"><i class="fas fa-play-circle"></i></div>
@@ -77,7 +97,9 @@
                             <small>Preliminar / Homologação</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashClassificacao || $dashAdministrador || session('logged_in')): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#escolhaClassificacoes" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--consultas3"><i class="fas fa-trophy"></i></div>
@@ -85,7 +107,9 @@
                             <small>Consultar classificações</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashCandidatos || $dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#escolhaRecursos" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--consultas2"><i class="fas fa-gavel"></i></div>
@@ -93,7 +117,9 @@
                             <small>Aplicar recursos</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashConvocacao || $dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#escolhaConvocacao" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--consultas1"><i class="fas fa-bullhorn"></i></div>
@@ -101,7 +127,9 @@
                             <small>Listar candidatos inscritos</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashContratos || $dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="<?php echo base_url_adm('Contratos') ?>" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--cadastros5"><i class="fas fa-file-contract"></i></div>
@@ -109,7 +137,9 @@
                             <small>Gerenciar contratos</small>
                         </a>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if($dashAdministrador): ?>
                     <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-2">
                         <a href="#" data-toggle="modal" data-target="#relatorios" class="dash-quick-card">
                             <div class="dash-quick-icon dash-quick-icon--relatorios1"><i class="fas fa-file-alt"></i></div>
@@ -117,6 +147,7 @@
                             <small>Emissão de relatórios</small>
                         </a>
                     </div>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 
@@ -223,7 +254,8 @@
 
 <!-- ================================================================
      MODAL: Escolha Processos Seletivos (Candidatos)
-================================================================ -->
+=============================================================== -->
+<?php if($dashCandidatos || $dashAdministrador): ?>
 <div class="modal fade dashboard-modal" id="escolhaProcessos" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -242,7 +274,7 @@
                     <option value="">Selecione um Processo Seletivo</option>
                     <?php foreach ($todosProcessos as $processo): ?>
                         <option value="<?= $processo->pk_id_processo; ?>">
-                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?>
+                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?: "Processo #{$processo->pk_id_processo} (número não informado)" ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -260,10 +292,12 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ================================================================
      MODAL: Escolha Classificações
      ================================================================ -->
+<?php if($dashClassificacao || $dashAdministrador || session('logged_in')): ?>
 <div class="modal fade dashboard-modal" id="escolhaClassificacoes" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -282,7 +316,7 @@
                     <option value="">Selecione um Processo Seletivo</option>
                     <?php foreach ($todosProcessos as $processo): ?>
                         <option value="<?= $processo->pk_id_processo; ?>">
-                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?>
+                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?: "Processo #{$processo->pk_id_processo} (número não informado)" ?>
                             <?= ($processo->nm_situacao == 1) ? ' (Ativo)' : ' (Inativo)' ?>
                         </option>
                     <?php endforeach; ?>
@@ -301,10 +335,12 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ================================================================
      MODAL: Escolha Recursos
      ================================================================ -->
+<?php if($dashCandidatos || $dashAdministrador): ?>
 <div class="modal fade dashboard-modal" id="escolhaRecursos" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -323,7 +359,7 @@
                     <option value="">Selecione um Processo</option>
                     <?php foreach ($todosProcessos as $processo): ?>
                         <option value="<?= $processo->pk_id_processo; ?>">
-                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?>
+                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?: "Processo #{$processo->pk_id_processo} (número não informado)" ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -341,10 +377,12 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ================================================================
      MODAL: Disparo de Classificação
      ================================================================ -->
+<?php if($dashAdministrador): ?>
 <div class="modal fade dashboard-modal" id="disparoClassificacao" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -363,7 +401,7 @@
                     <option value="">Selecione um Processo Seletivo</option>
                     <?php foreach ($todosProcessos as $processo): ?>
                         <option value="<?= $processo->pk_id_processo; ?>">
-                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?>
+                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?: "Processo #{$processo->pk_id_processo} (número não informado)" ?>
                             <?= ($processo->nm_situacao == 1) ? ' (Ativo)' : ' (Inativo)' ?>
                         </option>
                     <?php endforeach; ?>
@@ -397,10 +435,12 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ================================================================
      MODAL: Escolha Convocação
      ================================================================ -->
+<?php if($dashConvocacao || $dashAdministrador): ?>
 <div class="modal fade dashboard-modal" id="escolhaConvocacao" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -419,7 +459,7 @@
                     <option value="">Selecione um Processo Seletivo</option>
                     <?php foreach ($todosProcessos as $processo): ?>
                         <option value="<?= $processo->pk_id_processo; ?>">
-                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?>
+                            <?= formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? '')) ?: "Processo #{$processo->pk_id_processo} (número não informado)" ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -437,6 +477,7 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ================================================================
      MODAL: Erros Genérico

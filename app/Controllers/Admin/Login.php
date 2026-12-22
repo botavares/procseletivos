@@ -3,13 +3,16 @@
 namespace App\Controllers\Admin;
 
 use App\Models\Admin\UsuarioModel;
+use App\Services\Admin\PermissaoService;
 
 class Login extends BaseController{
     
     protected $usuarioModel;
+    protected $permissaoService;
 
     public function __construct(){
         $this->usuarioModel = new \App\Models\Admin\UsuarioModel();
+        $this->permissaoService = new PermissaoService();
     }
     public function index(){
         $parametros = [
@@ -42,8 +45,16 @@ class Login extends BaseController{
                     'status'           => $check->ds_status_user,
                     'administrador'    => $check->ds_administrador,
                     'fk_id_secretaria' => $check->fk_id_secretaria,
-                    'logged_in'     => true
+                    'logged_in'        => true,
                 ];
+
+                $permissoes = $this->permissaoService->obterPermissoesSessao(
+                    (int) $check->pk_id_user,
+                    (int) $check->fl_super_admin
+                );
+
+                $data = array_merge($data, $permissoes);
+
                 $this->session->set($data);
                 $this->makeLog->info('ACESSO REALIZADO: '.$data['nick'].' - '.'Perfil: '.$data['perfil'].' - '.date('d/m/Y H:i:s').'-'.'IP: '.$this->request->getIPAddress());
                 return redirect()->route('Dashboard');

@@ -32,7 +32,7 @@ final class RepetirEditalServiceTest extends CIUnitTestCase
     {
         $prefix = $this->db->getPrefix();
         $tabelas = [
-            'tb_classificacao_desempates_config',
+            'tb_cargos_desempates_config',
             'tb_cargos_aperfeicoamentos',
             'tb_cargos_criterios_adicionais',
             'tb_cargos_escolaridades',
@@ -146,7 +146,7 @@ final class RepetirEditalServiceTest extends CIUnitTestCase
             ds_tipo_campo TEXT NOT NULL
         )");
 
-        $this->db->query("CREATE TABLE {$prefix}tb_classificacao_desempates_config (
+        $this->db->query("CREATE TABLE {$prefix}tb_cargos_desempates_config (
             pk_id_desempate INTEGER PRIMARY KEY AUTOINCREMENT,
             fk_id_secretaria INTEGER,
             fk_id_processo_seletivo INTEGER NOT NULL,
@@ -229,10 +229,10 @@ final class RepetirEditalServiceTest extends CIUnitTestCase
         $this->db->query("INSERT INTO {$prefix}tb_cargos (pk_id_cargo, fk_id_secretaria, ds_nome_cargo) VALUES (10, 1, 'Cargo Teste')");
         $this->db->query("INSERT INTO {$prefix}tb_processos_cargos (fk_id_processo, fk_id_cargo) VALUES (1, 10), (2, 10)");
 
-        $this->db->query("INSERT INTO {$prefix}tb_classificacao_desempates_config
+        $this->db->query("INSERT INTO {$prefix}tb_cargos_desempates_config
             (fk_id_processo_seletivo, fk_id_cargo, ds_ordem, ds_tipo_criterio, fk_id_referencia, ds_direcao)
             VALUES (1, 10, 1, 'PONTUACAO_TOTAL', NULL, 'DESC')");
-        $this->db->query("INSERT INTO {$prefix}tb_classificacao_desempates_config
+        $this->db->query("INSERT INTO {$prefix}tb_cargos_desempates_config
             (fk_id_processo_seletivo, fk_id_cargo, ds_ordem, ds_tipo_criterio, fk_id_referencia, ds_direcao)
             VALUES (1, 10, 2, 'EXPERIENCIA_ESPECIFICA', 1, 'DESC')");
 
@@ -240,7 +240,7 @@ final class RepetirEditalServiceTest extends CIUnitTestCase
 
         $this->assertSame(2, $resultado['total']);
 
-        $criteriosAtual = $this->db->table('tb_classificacao_desempates_config')
+        $criteriosAtual = $this->db->table('tb_cargos_desempates_config')
             ->where('fk_id_processo_seletivo', 2)
             ->where('fk_id_cargo', 10)
             ->orderBy('ds_ordem', 'ASC')
@@ -261,16 +261,16 @@ final class RepetirEditalServiceTest extends CIUnitTestCase
         $this->db->query("INSERT INTO {$prefix}tb_cargos (pk_id_cargo, fk_id_secretaria, ds_nome_cargo) VALUES (10, 1, 'Cargo Teste')");
         $this->db->query("INSERT INTO {$prefix}tb_processos_cargos (fk_id_processo, fk_id_cargo) VALUES (1, 10), (2, 10)");
 
-        $this->db->query("INSERT INTO {$prefix}tb_classificacao_desempates_config
+        $this->db->query("INSERT INTO {$prefix}tb_cargos_desempates_config
             (fk_id_processo_seletivo, fk_id_cargo, ds_ordem, ds_tipo_criterio, fk_id_referencia)
             VALUES (1, 10, 1, 'PONTUACAO_TOTAL', NULL)");
-        $this->db->query("INSERT INTO {$prefix}tb_classificacao_desempates_config
+        $this->db->query("INSERT INTO {$prefix}tb_cargos_desempates_config
             (fk_id_processo_seletivo, fk_id_cargo, ds_ordem, ds_tipo_criterio, fk_id_referencia)
             VALUES (2, 10, 1, 'PONTUACAO_TOTAL', NULL)");
-        $this->db->query("INSERT INTO {$prefix}tb_classificacao_desempates_config
+        $this->db->query("INSERT INTO {$prefix}tb_cargos_desempates_config
             (fk_id_processo_seletivo, fk_id_cargo, ds_ordem, ds_tipo_criterio, fk_id_referencia)
             VALUES (1, 10, 2, 'EXPERIENCIA_ESPECIFICA', 1)");
-        $this->db->query("INSERT INTO {$prefix}tb_classificacao_desempates_config
+        $this->db->query("INSERT INTO {$prefix}tb_cargos_desempates_config
             (fk_id_processo_seletivo, fk_id_cargo, ds_ordem, ds_tipo_criterio, fk_id_referencia)
             VALUES (2, 10, 2, 'EXPERIENCIA_ESPECIFICA', 1)");
 
@@ -278,7 +278,7 @@ final class RepetirEditalServiceTest extends CIUnitTestCase
 
         $this->assertSame(0, $resultado['total']);
 
-        $criteriosAtual = $this->db->table('tb_classificacao_desempates_config')
+        $criteriosAtual = $this->db->table('tb_cargos_desempates_config')
             ->where('fk_id_processo_seletivo', 2)
             ->where('fk_id_cargo', 10)
             ->get()

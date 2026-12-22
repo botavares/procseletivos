@@ -7,13 +7,17 @@ namespace App\Controllers\Admin;
 use App\DTOs\Admin\ContratoAditivoDTO;
 use App\DTOs\Admin\ContratoRescisaoDTO;
 use App\DTOs\Admin\ContratosDTO;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Services\Admin\Contratos\ContratoAditivoRescisaoFormService;
 use App\Services\Admin\Contratos\ContratoFormService;
 use App\Services\Admin\Contratos\ContratoGridService;
+use App\Traits\Admin\AutorizacaoTrait;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Contratos extends BaseController
 {
+    use AutorizacaoTrait;
+
     private ContratoGridService $gridService;
 
     public function __construct()
@@ -133,6 +137,11 @@ class Contratos extends BaseController
 
     public function registrar()
     {
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CONTRATOS_REGISTRAR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         try {
             $formService = new ContratoFormService($this->request);
             $dados       = $formService->dadosContrato();
@@ -155,6 +164,11 @@ class Contratos extends BaseController
 
     public function alterar()
     {
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CONTRATOS_ALTERAR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         try {
             $idContrato  = (int) $this->request->getPost('pk_id_contrato');
             $formService = new ContratoFormService($this->request);
@@ -178,6 +192,11 @@ class Contratos extends BaseController
 
     public function deletar()
     {
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CONTRATOS_RESCINDIR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         try {
             $id = (int) $this->request->getPost('chavePrimaria');
             if ($id <= 0) {
@@ -241,9 +260,17 @@ class Contratos extends BaseController
      */
     public function aditivarRescindir()
     {
-        try {
-            $acao = $this->request->getPost('acao');
+        $acao = (string) $this->request->getPost('acao');
+        $permissao = $acao === 'rescindir'
+            ? ServicosUsuariosEnum::CONTRATOS_RESCINDIR
+            : ServicosUsuariosEnum::CONTRATOS_ALTERAR;
 
+        $negado = $this->verificarPermissao($permissao);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
+        try {
             if ($acao === 'aditivo') {
                 $post = $this->request->getPost();
                 $post['fk_id_contrato'] = $post['pk_id_contrato'] ?? null;

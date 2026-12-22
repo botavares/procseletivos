@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class CargosDesempateConfigModel extends Model
 {
-    protected $table = 'tb_classificacao_desempates_config';
+    protected $table = 'tb_cargos_desempates_config';
     protected $primaryKey = 'pk_id_desempate';
     protected $allowedFields = [
         'fk_id_secretaria',

@@ -589,6 +589,19 @@ class Services extends BaseService
             );
     }
 
+    public static function usuarioServicoService(bool $getShared = true): \App\Services\Admin\Usuarios\UsuarioServicoService
+    {
+        return $getShared
+            ? static::getSharedInstance('usuarioServicoService')
+            : new \App\Services\Admin\Usuarios\UsuarioServicoService(
+                new \App\Repositories\Admin\UsuarioServicoRepository(
+                    new \App\Models\Admin\UsuarioModel(),
+                    new \App\Models\Admin\ServicoModel(),
+                    new \App\Models\Admin\ServicoUsuarioModel(),
+                )
+            );
+    }
+
     public static function vagasModel(bool $getShared = true): \App\Models\Admin\VagasModel
     {
         return $getShared ? static::getSharedInstance('vagasModel') : new \App\Models\Admin\VagasModel();

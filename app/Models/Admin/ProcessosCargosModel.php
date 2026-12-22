@@ -112,7 +112,7 @@ class ProcessosCargosModel extends Model
         )', $id);
 
         $sqlCriterioDesempate = sprintf('(
-            SELECT 1 FROM tb_classificacao_desempates_config cdc
+            SELECT 1 FROM tb_cargos_desempates_config cdc
             WHERE cdc.fk_id_cargo = tb_processos_cargos.fk_id_cargo
               AND cdc.fk_id_processo_seletivo = %d
               AND cdc.ds_tipo_criterio != \'PONTUACAO_TOTAL\'

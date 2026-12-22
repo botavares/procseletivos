@@ -155,12 +155,24 @@
 </table>
 
 <table>
+    <?php
+    // Dados homologados (copiados) nao devem ser recalculados: usam colunas fixas da tb_classificacao
+    $ehHomologacao = !empty($classificacoes) && ($classificacoes[0]['ds_tipo_classificacao'] ?? '') === 'homologacao';
+    ?>
     <thead>
         <tr>
             <th width="6%">Pos.</th>
             <th width="26%">Candidato</th>
 
-            <?php if (isset($usaDesempateDinamico) && $usaDesempateDinamico && !empty($configDesempate)): ?>
+            <?php if ($ehHomologacao): ?>
+                <th>Experiência</th>
+                <th>Graduação</th>
+                <th>Pós-Graduação</th>
+                <th>Mestrado</th>
+                <th>Doutorado</th>
+                <th>Aperfeiçoamentos</th>
+                <th>Critérios Adicionais</th>
+            <?php elseif (isset($usaDesempateDinamico) && $usaDesempateDinamico && !empty($configDesempate)): ?>
                 <?php foreach ($configDesempate as $config): ?>
                     <th><?= esc($config->descricao ?: $config->tipoCriterio) ?></th>
                 <?php endforeach; ?>
@@ -184,7 +196,15 @@
                     <td class="posicao"><?= esc($c['ds_posicao']) ?></td>
                     <td align="left"><?= esc(nome_formatado($c['ds_nome_candidato'])) ?></td>
 
-                    <?php if (isset($usaDesempateDinamico) && $usaDesempateDinamico && !empty($configDesempate)): ?>
+                    <?php if ($ehHomologacao): ?>
+                        <td><?= number_format((float)($c['nr_total_experiencias'] ?? 0), 2, ',', '.') ?></td>
+                        <td><?= number_format((float)($c['nr_total_graduacao'] ?? 0), 2, ',', '.') ?></td>
+                        <td><?= number_format((float)($c['nr_total_posgraduacao'] ?? 0), 2, ',', '.') ?></td>
+                        <td><?= number_format((float)($c['nr_total_mestrado'] ?? 0), 2, ',', '.') ?></td>
+                        <td><?= number_format((float)($c['nr_total_doutorado'] ?? 0), 2, ',', '.') ?></td>
+                        <td><?= number_format((float)($c['nr_total_aperfeicoamentos'] ?? 0), 2, ',', '.') ?></td>
+                        <td><?= number_format((float)($c['nr_total_criterios_adicionais'] ?? 0), 2, ',', '.') ?></td>
+                    <?php elseif (isset($usaDesempateDinamico) && $usaDesempateDinamico && !empty($configDesempate)): ?>
                         <?php foreach ($configDesempate as $config): ?>
                             <?php
                                 $chave = $config->chaveScore();
@@ -234,7 +254,9 @@
         <?php else: ?>
             <?php
                 $colCount = 4;
-                if (isset($usaDesempateDinamico) && $usaDesempateDinamico && !empty($configDesempate)) {
+                if ($ehHomologacao) {
+                    $colCount += 7;
+                } elseif (isset($usaDesempateDinamico) && $usaDesempateDinamico && !empty($configDesempate)) {
                     $colCount += count($configDesempate);
                 } elseif (!empty($colunasDinamicas)) {
                     foreach ($colunasDinamicas as $col) {

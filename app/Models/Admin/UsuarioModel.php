@@ -13,16 +13,17 @@ class UsuarioModel extends Model{
     protected $returnType       = 'object';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['ds_nome_user','ds_nick_user','ds_perfil_user','ds_email_user','ds_senha_user','ds_status_user','ds_administrador','ds_visualiza_recursos','ds_responde_recursos'];
+    protected $allowedFields    = ['fk_id_secretaria','ds_nome_user','ds_nick_user','ds_perfil_user','ds_email_user','ds_senha_user','ds_status_user','ds_administrador','fl_super_admin'];
     
     // Validation
     protected $validationRules      = [
+        'fk_id_secretaria'                 =>'required',
         'ds_nome_user'                  =>'required',
-        'ds_nick_user'                  =>'required|is_unique[tb_users.ds_nick_user]',
-        'ds_email_user'                 =>'required|valid_email|is_unique[tb_users.ds_email_user]',
+        'ds_nick_user'                  =>'required',
+        'ds_perfil_user'                =>'required',
+        'ds_email_user'                 =>'required|valid_email',
         'ds_senha_user'                 =>'required|min_length[6]|matches[ds_confirma_senha]',
         'ds_status_user'                =>'required',
-        'ds_perfil_user'                =>'required',
         'ds_administrador'              =>'required',
         'ds_confirma_senha'             =>'required|matches[ds_senha_user]'
     ];
@@ -49,8 +50,38 @@ class UsuarioModel extends Model{
     protected $afterDelete    = [];
 
     protected function hashPassword($password){
-        $password['data']['ds_senha_user'] = password_hash($password['data']['ds_senha_user'], PASSWORD_DEFAULT);
+        if (! empty($password['data']['ds_senha_user'])) {
+            $password['data']['ds_senha_user'] = password_hash($password['data']['ds_senha_user'], PASSWORD_DEFAULT);
+        }
         return $password;
+    }
+
+    /**
+     * Retorna as regras de validação para o modo informado.
+     *
+     * @param string $modo 'insert' ou 'update'
+     * @param object|null $usuarioAtual Dados atuais do usuário no modo update
+     * @return array<string, mixed>
+     */
+    public function regrasValidacao(string $modo, ?object $usuarioAtual = null): array
+    {
+        $regras = [
+            'fk_id_secretaria' => 'required|integer',
+            'ds_nome_user'      => 'required|max_length[255]',
+            'ds_nick_user'      => 'required|max_length[255]',
+            'ds_perfil_user'    => 'required|in_list[0,1]',
+            'ds_email_user'     => 'required|valid_email|max_length[255]',
+            'ds_status_user'    => 'required|in_list[0,1]',
+            'ds_administrador'  => 'required|in_list[0,1]',
+        ];
+
+        if ($modo === 'insert') {
+            $regras['ds_senha_user'] = 'required|min_length[6]';
+        } else {
+            $regras['ds_senha_user'] = 'permit_empty|min_length[6]';
+        }
+
+        return $regras;
     }
 
     public function checkPassword($user,$password){

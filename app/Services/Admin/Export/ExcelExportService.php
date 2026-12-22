@@ -179,9 +179,22 @@ class ExcelExportService implements ExportadorInterface
         $sufixoPcd  = $somentePcd ? '_PCD' : '';
         $nomeArquivo = "Classificacao{$sufixoPcd}_{$safeEdital}_{$safeCargo}_" . date('Ymd_His') . '.xlsx';
 
+        // Dados homologados (copiados) nao devem ser recalculados: usam colunas fixas da tb_classificacao
+        $ehHomologacao = !empty($classificacoes) && ($classificacoes[0]['ds_tipo_classificacao'] ?? '') === 'homologacao';
+
         $headers = ['Posição', 'Candidato'];
 
-        if ($usaDesempateDinamico) {
+        if ($ehHomologacao) {
+            $headers[] = 'Experiência';
+            $headers[] = 'Graduação';
+            $headers[] = 'Pós-Graduação';
+            $headers[] = 'Mestrado';
+            $headers[] = 'Doutorado';
+            $headers[] = 'Aperfeiçoamentos';
+            $headers[] = 'Critérios Adicionais';
+            $headers[] = 'Nascimento';
+            $headers[] = 'Total de Pontos';
+        } elseif ($usaDesempateDinamico) {
             foreach ($configDesempate as $config) {
                 $headers[] = $config->descricao ?: $config->tipoCriterio;
             }
@@ -204,7 +217,17 @@ class ExcelExportService implements ExportadorInterface
             $linha['Posição']        = $classificacao['ds_posicao'] ?? '';
             $linha['Candidato']      = $classificacao['ds_nome_candidato'] ?? '';
 
-            if ($usaDesempateDinamico) {
+            if ($ehHomologacao) {
+                $linha['Experiência']          = number_format((float)($classificacao['nr_total_experiencias'] ?? 0), 2, ',', '.');
+                $linha['Graduação']            = number_format((float)($classificacao['nr_total_graduacao'] ?? 0), 2, ',', '.');
+                $linha['Pós-Graduação']        = number_format((float)($classificacao['nr_total_posgraduacao'] ?? 0), 2, ',', '.');
+                $linha['Mestrado']             = number_format((float)($classificacao['nr_total_mestrado'] ?? 0), 2, ',', '.');
+                $linha['Doutorado']            = number_format((float)($classificacao['nr_total_doutorado'] ?? 0), 2, ',', '.');
+                $linha['Aperfeiçoamentos']     = number_format((float)($classificacao['nr_total_aperfeicoamentos'] ?? 0), 2, ',', '.');
+                $linha['Critérios Adicionais'] = number_format((float)($classificacao['nr_total_criterios_adicionais'] ?? 0), 2, ',', '.');
+                $linha['Nascimento']           = date('d/m/Y', strtotime($classificacao['dt_nascimento'] ?? ''));
+                $linha['Total de Pontos']      = $classificacao['nr_total_pontos'] ?? 0;
+            } elseif ($usaDesempateDinamico) {
                 foreach ($configDesempate as $config) {
                     $chave = method_exists($config, 'chaveScore') ? $config->chaveScore() : ($config->chave ?? '');
                     $scoreData = $classificacao['_scores'][$chave] ?? null;

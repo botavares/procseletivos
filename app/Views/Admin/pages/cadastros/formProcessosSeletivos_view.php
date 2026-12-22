@@ -186,16 +186,18 @@
 							</div>
 							<div class="card-body p-2">
 								<div class="d-flex flex-column" style="gap: 6px;">
-									<?php if (!empty($dados->pk_id_processo)): ?>
-										<a href="<?= base_url_adm('ProcessosDocumentos/formularioCadastro/' . $dados->pk_id_processo . '/from/alteracao') ?>"
-										   class="btn btn-outline-primary btn-sm">
-											<i class="fas fa-file-alt mr-1"></i> Documentos
-										</a>
-										<a href="<?= base_url_adm('ProcessosCargos/vincular/' . $dados->pk_id_processo . '/from/alteracao') ?>"
-										   class="btn btn-outline-success btn-sm">
-											<i class="fas fa-briefcase mr-1"></i> Cargos do Processo
-										</a>
-									<?php endif; ?>
+											<?php if (!empty($dados->pk_id_processo) && ($podeDocumentos ?? false)): ?>
+												<a href="<?= base_url_adm('ProcessosDocumentos/formularioCadastro/' . $dados->pk_id_processo . '/from/alteracao') ?>"
+												   class="btn btn-outline-primary btn-sm">
+													<i class="fas fa-file-alt mr-1"></i> Documentos
+												</a>
+											<?php endif; ?>
+											<?php if (!empty($dados->pk_id_processo) && ($podeVincularCargos ?? false)): ?>
+												<a href="<?= base_url_adm('ProcessosCargos/vincular/' . $dados->pk_id_processo . '/from/alteracao') ?>"
+												   class="btn btn-outline-success btn-sm">
+													<i class="fas fa-briefcase mr-1"></i> Cargos do Processo
+												</a>
+											<?php endif; ?>
 									<a href="<?php echo base_url_adm('ProcessosSeletivos') ?>"
 									   class="btn btn-warning btn-sm">
 										<i class="fas fa-arrow-left mr-1"></i> Voltar

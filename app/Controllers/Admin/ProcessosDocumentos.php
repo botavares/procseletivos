@@ -11,10 +11,12 @@ use App\Models\Admin\SecretariasModel;
 use App\Models\Common\ProcessosSeletivosModel;
 use App\Services\Admin\ProcessosConvocacao\ProcessosConvocacaoService;
 use App\Services\ProcessosDocumentos\ProcessosDocumentosService;
+use App\Traits\Admin\AutorizacaoTrait;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class ProcessosDocumentos extends BaseController
 {
+    use AutorizacaoTrait;
     public function __construct(
         protected ?ProcessosDocumentosService $service = null,
         protected ?ProcessosSeletivosModel $processosModel = null,
@@ -126,6 +128,7 @@ class ProcessosDocumentos extends BaseController
         }
 
         $processos = $this->processosModel->porSecretaria($fkIdSecretaria);
+        $tiposDocumentosPermitidos = $this->tiposDocumentosPermitidos();
 
         $proximosNumerosConvocacao = [];
         foreach ($processos as $proc) {
@@ -160,6 +163,25 @@ class ProcessosDocumentos extends BaseController
             }
         }
 
+        // Documentos visíveis no grid respeitam as permissões do usuário.
+        // A lista completa continua sendo enviada ao JS para popular o dropdown de retificação.
+        $documentosProcessoVisiveis = array_values(array_filter(
+            $documentosProcesso ?? [],
+            static function ($doc): bool {
+                $tipo = TiposDocumentosEnum::tryFrom((int) ($doc->nm_tipo ?? 0));
+                return $tipo && pode_executar($tipo->permissao());
+            }
+        ));
+
+        // Em alteração, o tipo atual do documento deve continuar disponível no dropdown
+        // mesmo que o usuário não tenha permissão para criar novos documentos daquele tipo.
+        if ($dados) {
+            $tipoAtual = TiposDocumentosEnum::tryFrom((int) $dados->nm_tipo);
+            if ($tipoAtual && !in_array($tipoAtual, $tiposDocumentosPermitidos, true)) {
+                $tiposDocumentosPermitidos[] = $tipoAtual;
+            }
+        }
+
         return view('Admin/layoutDash', [
             'camada1'               => $config['camada1'],
             'camada2'               => $config['camada2'],
@@ -169,16 +191,18 @@ class ProcessosDocumentos extends BaseController
             'processos'             => $processos,
             'cargosProcesso'        => $cargosProcesso,
             'convocacaoVinculada'   => $convocacaoVinculada,
-            'idProcesso'            => $config['idProcesso'],
-            'returnUrl'             => $returnUrl,
-            'processoSelecionado'   => $processoSelecionado,
-            'documentosProcesso'         => $documentosProcesso,
-            'proximosNumerosConvocacao'  => $proximosNumerosConvocacao,
-            'possuiCargosVinculados'     => !empty($cargosProcesso),
-            'existeEditalAbertura'       => $existeEditalAbertura,
-            'tipoEditalAbertura'         => TiposDocumentosEnum::EDITAL_ABERTURA->value,
-            'titulo'                     => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Documento',
-            'user'                       => session('nome'),
+            'idProcesso'                   => $config['idProcesso'],
+            'returnUrl'                    => $returnUrl,
+            'processoSelecionado'          => $processoSelecionado,
+            'documentosProcesso'           => $documentosProcesso,
+            'documentosProcessoVisiveis'   => $documentosProcessoVisiveis,
+            'proximosNumerosConvocacao'    => $proximosNumerosConvocacao,
+            'possuiCargosVinculados'       => !empty($cargosProcesso),
+            'existeEditalAbertura'         => $existeEditalAbertura,
+            'tipoEditalAbertura'           => TiposDocumentosEnum::EDITAL_ABERTURA->value,
+            'tiposDocumentosPermitidos'    => $tiposDocumentosPermitidos,
+            'titulo'                       => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Documento',
+            'user'                         => session('nome'),
         ]);
     }
 
@@ -272,6 +296,29 @@ class ProcessosDocumentos extends BaseController
             $fkProcessoReferencia = (int) $this->request->getPost('fk_processo_referencia');
             $tipoDocumento = (int) $this->request->getPost('nm_tipo');
             $idDocumentoAtual = $acao === 'update' ? (int) $this->request->getPost('pk_id_documento') : null;
+
+            // Verifica permissão do tipo de documento selecionado
+            $tipoDocumentoEnum = TiposDocumentosEnum::tryFrom($tipoDocumento);
+            if (!$tipoDocumentoEnum || !pode_executar($tipoDocumentoEnum->permissao())) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('mensagemError', 'Você não tem permissão para manipular este tipo de documento.');
+            }
+
+            // Em alteração, também exige permissão para o tipo original do documento
+            if ($acao === 'update' && $idDocumentoAtual) {
+                $documentoAtual = $this->service->buscarPorId($idDocumentoAtual);
+                if ($documentoAtual) {
+                    $tipoAtualEnum = TiposDocumentosEnum::tryFrom((int) $documentoAtual->nm_tipo);
+                    if ($tipoAtualEnum && !pode_executar($tipoAtualEnum->permissao())) {
+                        return redirect()
+                            ->back()
+                            ->withInput()
+                            ->with('mensagemError', 'Você não tem permissão para alterar este documento.');
+                    }
+                }
+            }
 
             // fk_id_cargo é obrigatório apenas para Edital de Convocação
             if ($tipoDocumento === TiposDocumentosEnum::EDITAL_CONVOCACAO->value) {
@@ -428,6 +475,16 @@ class ProcessosDocumentos extends BaseController
                 throw new \InvalidArgumentException('Documento inválido');
             }
 
+            $documento = $this->service->buscarPorId($id);
+            if (!$documento) {
+                throw new \InvalidArgumentException('Documento não encontrado');
+            }
+
+            $tipoDocumentoEnum = TiposDocumentosEnum::tryFrom((int) $documento->nm_tipo);
+            if (!$tipoDocumentoEnum || !pode_executar($tipoDocumentoEnum->permissao())) {
+                throw new \InvalidArgumentException('Você não tem permissão para excluir este tipo de documento.');
+            }
+
             $this->service->deletar($id);
 
             return redirect()
@@ -566,5 +623,18 @@ class ProcessosDocumentos extends BaseController
         if (!is_file(APPPATH . "Views/Admin/{$camada1}/{$camada2}/{$page}_view.php")) {
             throw new PageNotFoundException("Página não encontrada: {$page}");
         }
+    }
+
+    /**
+     * Retorna os tipos de documento que o usuário logado tem permissão de manipular.
+     *
+     * @return TiposDocumentosEnum[]
+     */
+    private function tiposDocumentosPermitidos(): array
+    {
+        return array_values(array_filter(
+            TiposDocumentosEnum::cases(),
+            static fn (TiposDocumentosEnum $tipo): bool => pode_executar($tipo->permissao())
+        ));
     }
 }

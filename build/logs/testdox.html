@@ -76,12 +76,84 @@
             <li class="success">To array retorna estrutura correta</li>
             <li class="success">From array sem id documento</li>
         </ul>
+        <h2>Servico Enum (Tests\Admin\Enums\ServicoEnum)</h2>
+        <ul>
+            <li class="success">Possui quinze servicos</li>
+            <li class="success">Slugs sao unicos</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "processos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "documentos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "cargos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "vincular_cargos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "classificatorio_cargos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "desempate_cargos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "disparar_classificacao"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "classificacao"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "convocacao"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "contratos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "candidatos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "experiencias"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "escolaridades"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "cursos"</li>
+            <li class="success">Nome corresponde a ds nome servico with data set "criterios"</li>
+            <li class="success">Agregados do processo incluem documentos e vincular</li>
+            <li class="success">Agregados de cargos nao incluem criterios</li>
+            <li class="success">Agregados padrao contem apenas o servico</li>
+        </ul>
+        <h2>Servicos Usuarios Enum (Tests\Admin\Enums\ServicosUsuariosEnum)</h2>
+        <ul>
+            <li class="success">Possui quarenta e seis permissoes</li>
+            <li class="success">Valores sao sequenciais de um a quarenta e seis</li>
+            <li class="success">Todos os cases possuem configuracao</li>
+            <li class="success">Servico retorna instancia de enum</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "criar processo"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "prorrogar processo"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "edital de abertura"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "edital de republicação"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "criar cargo"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "vincular cargos"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "classificatório"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "alterar desempate"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "disparar classificação"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "divulgar classificação"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "consultar classificação"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "divulgar convocação"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "registrar contrato"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "analisar recursos"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "criar experiência"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "criar escolaridade"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "criar curso"</li>
+            <li class="success">Mapeamento de dominio por permissao with data set "excluir critério"</li>
+            <li class="success">Por servico retorna quinze grupos com quarenta e seis permissoes</li>
+            <li class="success">Por servico chaves sao nomes legiveis</li>
+            <li class="success">Por servico e os exponhem valor inteiro</li>
+            <li class="success">Options tem quarenta e seis itens com formato padronizado</li>
+            <li class="success">Try from name resolve case valido</li>
+            <li class="success">Try from name retorna null para nome desconhecido</li>
+        </ul>
         <h2>Tipos Documentos Enum (Tests\Admin\Enums\TiposDocumentosEnum)</h2>
         <ul>
             <li class="success">Valores enum</li>
             <li class="success">Labels</li>
             <li class="success">Try from valido</li>
             <li class="success">Try from invalido</li>
+        </ul>
+        <h2>Admin Auth Filter (Tests\Admin\Filters\AdminAuthFilter)</h2>
+        <ul>
+            <li class="success">Rota livre permite acesso sem sessao</li>
+            <li class="success">Usuario nao logado e redirecionado para login</li>
+            <li class="success">Usuario sem administrador nao acessa rotas administrativas</li>
+            <li class="success">Administrador acessa rotas administrativas</li>
+            <li class="success">Usuario sem servico nao acessa area de servico</li>
+            <li class="success">Usuario com servico acessa area de servico</li>
+            <li class="success">Super admin acessa qualquer servico</li>
+            <li class="success">Argumento superadmin sempre bloqueia nao super admins</li>
+        </ul>
+        <h2>Permissao Rotas Admin (Tests\Admin\Integration\PermissaoRotasAdmin)</h2>
+        <ul>
+            <li class="success">Usuario sem servico administrador nao acessa cadastros</li>
+            <li class="success">Usuario sem permissao super admin nao acessa usuarios servicos</li>
+            <li class="success">Administrador acessa cadastros</li>
+            <li class="success">Super admin acessa cadastros restritos</li>
         </ul>
         <h2>Processos Documentos Integration (Tests\Admin\Integration\ProcessosDocumentosIntegration)</h2>
         <ul>
@@ -135,6 +207,13 @@
             <li class="success">Obter ultimo id retorna insert id</li>
             <li class="success">Buscar por contrato delega para model</li>
             <li class="success">Buscar mais recente por contrato delega para model</li>
+        </ul>
+        <h2>Servicos Seed Consistencia (Tests\Admin\Seed\ServicosSeedConsistencia)</h2>
+        <ul>
+            <li class="success">Cada permissao deriva do mesmo servico</li>
+            <li class="success">Nomes legiveis sao unicos</li>
+            <li class="success">Quinze tuplas correspondem aos cases do servico enum</li>
+            <li class="success">Chaves da seed tem mesma ordem do enum</li>
         </ul>
         <h2>Desempate Config DTO (Tests\Admin\Services\Classificacao\DesempateConfigDTO)</h2>
         <ul>
@@ -281,6 +360,8 @@
             <li class="success">Listar por processo sem convocacoes retorna array vazio</li>
             <li class="success">Listar por processo monta estrutura esperada</li>
             <li class="success">Convocado desclassificado nao aparece na lista</li>
+            <li class="success">Convocacao sem candidatos nao aparece</li>
+            <li class="success">Convocacao com todos desclassificados nao aparece</li>
         </ul>
         <h2>Editais Controller (Tests\Unit\Controllers\Publica\EditaisController)</h2>
         <ul>

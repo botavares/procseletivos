@@ -115,7 +115,7 @@ class RepetirEditalService
                 'ds_parametro_extra',
             ];
 
-            $registros = $this->db->table('tb_classificacao_desempates_config')
+            $registros = $this->db->table('tb_cargos_desempates_config')
                 ->select($colunas)
                 ->where('fk_id_cargo', $idCargo)
                 ->where('fk_id_processo_seletivo', $idProcessoAnterior)
@@ -136,7 +136,7 @@ class RepetirEditalService
                     continue;
                 }
 
-                $this->db->table('tb_classificacao_desempates_config')->insert($registro);
+                $this->db->table('tb_cargos_desempates_config')->insert($registro);
                 $inseridos++;
             }
 
@@ -240,7 +240,7 @@ class RepetirEditalService
      */
     private function existeDesempateIgual(int $idProcesso, int $idCargo, $ordem, string $tipoCriterio, ?int $referencia): bool
     {
-        $builder = $this->db->table('tb_classificacao_desempates_config')
+        $builder = $this->db->table('tb_cargos_desempates_config')
             ->where('fk_id_processo_seletivo', $idProcesso)
             ->where('fk_id_cargo', $idCargo)
             ->where('ds_ordem', $ordem)

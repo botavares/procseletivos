@@ -94,6 +94,6 @@ class Autoload extends AutoloadConfig
      * @phpstan-var list<string>
      */
     public $helpers = [
-        'form','classificatorios','url','MyHelper','auth','edital',
+        'form','classificatorios','url','MyHelper','auth','edital','Admin/admin_permissao',
     ];
 }

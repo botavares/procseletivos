@@ -18,11 +18,79 @@ Processos Documentos DTO (Tests\Admin\DTOs\ProcessosDocumentosDTO)
  [x] To array retorna estrutura correta
  [x] From array sem id documento
 
+Servico Enum (Tests\Admin\Enums\ServicoEnum)
+ [x] Possui quinze servicos
+ [x] Slugs sao unicos
+ [x] Nome corresponde a ds nome servico with data set "processos"
+ [x] Nome corresponde a ds nome servico with data set "documentos"
+ [x] Nome corresponde a ds nome servico with data set "cargos"
+ [x] Nome corresponde a ds nome servico with data set "vincular_cargos"
+ [x] Nome corresponde a ds nome servico with data set "classificatorio_cargos"
+ [x] Nome corresponde a ds nome servico with data set "desempate_cargos"
+ [x] Nome corresponde a ds nome servico with data set "disparar_classificacao"
+ [x] Nome corresponde a ds nome servico with data set "classificacao"
+ [x] Nome corresponde a ds nome servico with data set "convocacao"
+ [x] Nome corresponde a ds nome servico with data set "contratos"
+ [x] Nome corresponde a ds nome servico with data set "candidatos"
+ [x] Nome corresponde a ds nome servico with data set "experiencias"
+ [x] Nome corresponde a ds nome servico with data set "escolaridades"
+ [x] Nome corresponde a ds nome servico with data set "cursos"
+ [x] Nome corresponde a ds nome servico with data set "criterios"
+ [x] Agregados do processo incluem documentos e vincular
+ [x] Agregados de cargos nao incluem criterios
+ [x] Agregados padrao contem apenas o servico
+
+Servicos Usuarios Enum (Tests\Admin\Enums\ServicosUsuariosEnum)
+ [x] Possui quarenta e seis permissoes
+ [x] Valores sao sequenciais de um a quarenta e seis
+ [x] Todos os cases possuem configuracao
+ [x] Servico retorna instancia de enum
+ [x] Mapeamento de dominio por permissao with data set "criar processo"
+ [x] Mapeamento de dominio por permissao with data set "prorrogar processo"
+ [x] Mapeamento de dominio por permissao with data set "edital de abertura"
+ [x] Mapeamento de dominio por permissao with data set "edital de republicação"
+ [x] Mapeamento de dominio por permissao with data set "criar cargo"
+ [x] Mapeamento de dominio por permissao with data set "vincular cargos"
+ [x] Mapeamento de dominio por permissao with data set "classificatório"
+ [x] Mapeamento de dominio por permissao with data set "alterar desempate"
+ [x] Mapeamento de dominio por permissao with data set "disparar classificação"
+ [x] Mapeamento de dominio por permissao with data set "divulgar classificação"
+ [x] Mapeamento de dominio por permissao with data set "consultar classificação"
+ [x] Mapeamento de dominio por permissao with data set "divulgar convocação"
+ [x] Mapeamento de dominio por permissao with data set "registrar contrato"
+ [x] Mapeamento de dominio por permissao with data set "analisar recursos"
+ [x] Mapeamento de dominio por permissao with data set "criar experiência"
+ [x] Mapeamento de dominio por permissao with data set "criar escolaridade"
+ [x] Mapeamento de dominio por permissao with data set "criar curso"
+ [x] Mapeamento de dominio por permissao with data set "excluir critério"
+ [x] Por servico retorna quinze grupos com quarenta e seis permissoes
+ [x] Por servico chaves sao nomes legiveis
+ [x] Por servico e os exponhem valor inteiro
+ [x] Options tem quarenta e seis itens com formato padronizado
+ [x] Try from name resolve case valido
+ [x] Try from name retorna null para nome desconhecido
+
 Tipos Documentos Enum (Tests\Admin\Enums\TiposDocumentosEnum)
  [x] Valores enum
  [x] Labels
  [x] Try from valido
  [x] Try from invalido
+
+Admin Auth Filter (Tests\Admin\Filters\AdminAuthFilter)
+ [x] Rota livre permite acesso sem sessao
+ [x] Usuario nao logado e redirecionado para login
+ [x] Usuario sem administrador nao acessa rotas administrativas
+ [x] Administrador acessa rotas administrativas
+ [x] Usuario sem servico nao acessa area de servico
+ [x] Usuario com servico acessa area de servico
+ [x] Super admin acessa qualquer servico
+ [x] Argumento superadmin sempre bloqueia nao super admins
+
+Permissao Rotas Admin (Tests\Admin\Integration\PermissaoRotasAdmin)
+ [x] Usuario sem servico administrador nao acessa cadastros
+ [x] Usuario sem permissao super admin nao acessa usuarios servicos
+ [x] Administrador acessa cadastros
+ [x] Super admin acessa cadastros restritos
 
 Processos Documentos Integration (Tests\Admin\Integration\ProcessosDocumentosIntegration)
  [x] Cadastro documento
@@ -69,6 +137,12 @@ Contrato Rescisao Repository (Tests\Admin\Repositories\ContratoRescisaoRepositor
  [x] Obter ultimo id retorna insert id
  [x] Buscar por contrato delega para model
  [x] Buscar mais recente por contrato delega para model
+
+Servicos Seed Consistencia (Tests\Admin\Seed\ServicosSeedConsistencia)
+ [x] Cada permissao deriva do mesmo servico
+ [x] Nomes legiveis sao unicos
+ [x] Quinze tuplas correspondem aos cases do servico enum
+ [x] Chaves da seed tem mesma ordem do enum
 
 Desempate Config DTO (Tests\Admin\Services\Classificacao\DesempateConfigDTO)
  [x] Chave score pontuacao total
@@ -202,6 +276,8 @@ Convocacoes Service (Tests\Publica\Services\ConvocacoesService)
  [x] Listar por processo sem convocacoes retorna array vazio
  [x] Listar por processo monta estrutura esperada
  [x] Convocado desclassificado nao aparece na lista
+ [x] Convocacao sem candidatos nao aparece
+ [x] Convocacao com todos desclassificados nao aparece
 
 Editais Controller (Tests\Unit\Controllers\Publica\EditaisController)
  [x] Pagina editais renderiza com filtros padrao

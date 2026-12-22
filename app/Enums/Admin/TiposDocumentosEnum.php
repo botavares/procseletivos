@@ -26,4 +26,20 @@ enum TiposDocumentosEnum: int
             self::REPUBLICACAO      => 'Republicação Consolidada',
         };
     }
+
+    /**
+     * Retorna a permissão de usuário necessária para manipular este tipo de documento.
+     */
+    public function permissao(): ServicosUsuariosEnum
+    {
+        return match ($this) {
+            self::EDITAL_ABERTURA   => ServicosUsuariosEnum::DOCUMENTOS_ABERTURA,
+            self::RETIFICACAO       => ServicosUsuariosEnum::DOCUMENTOS_RETIFICAR,
+            self::RESULTADO_PARCIAL => ServicosUsuariosEnum::DOCUMENTOS_RESULTADO_PARCIAL,
+            self::HOMOLOGACAO       => ServicosUsuariosEnum::DOCUMENTOS_HOMOLOGACAO,
+            self::EDITAL_CONVOCACAO => ServicosUsuariosEnum::DOCUMENTOS_CONVOCAR,
+            self::COMUNICADO        => ServicosUsuariosEnum::DOCUMENTOS_COMUNICADO,
+            self::REPUBLICACAO      => ServicosUsuariosEnum::DOCUMENTOS_REPUBLICACAO,
+        };
+    }
 }

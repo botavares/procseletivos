@@ -4,6 +4,8 @@ namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
 use App\Enums\Admin\ClassificacaoStatusEnum;
+use App\Enums\Admin\ServicosUsuariosEnum;
+use App\Traits\Admin\AutorizacaoTrait;
 use App\Models\Admin\ClassificacaoModel;
 use App\Models\Admin\CargosModel;
 use App\Models\Admin\ProtocolosModel;
@@ -14,6 +16,7 @@ use App\Models\Admin\CadastrosCriteriosAdicionaisModel;
 use App\Models\Common\ProcessosSeletivosModel;
 
 class Classificacoes extends BaseController{
+    use AutorizacaoTrait;
 
     protected $classificacaoModel;
     protected $cargosModel;
@@ -115,8 +118,9 @@ class Classificacoes extends BaseController{
             return redirect()->route('home')->with('error', 'Sua sessão expirou');
         }
 
-        if (session('administrador') != '1') {
-            return redirect()->to(base_url_adm('Dashboard'))->with('mensagemError', 'Apenas administradores podem disparar a classificação.');
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CLASSIFICACAO_DISPARAR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
         }
 
         $processo = (int) $this->request->getPost('processo');

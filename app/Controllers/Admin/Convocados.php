@@ -3,15 +3,18 @@
 namespace App\Controllers\Admin;
 
 use App\Enums\SituacaoCandidatosEnum;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Models\Admin\CargosModel;
 use App\Models\Admin\ClassificacaoModel;
 use App\Models\Admin\SituacaoModel;
 use App\Services\Admin\Convocados\ConvocadosService;
 use App\Services\Admin\ProcessosConvocacao\ProcessosConvocacaoService;
+use App\Traits\Admin\AutorizacaoTrait;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Convocados extends BaseController
 {
+    use AutorizacaoTrait;
     protected ?ProcessosConvocacaoService $convocacaoService = null;
     protected ?ConvocadosService $convocadosService = null;
     protected ?ClassificacaoModel $classificacaoModel = null;
@@ -183,8 +186,9 @@ class Convocados extends BaseController
      */
     public function convocarCandidato()
     {
-        if (!checklogged()) {
-            return redirect()->route('home')->with('error', 'Sua sessão expirou');
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CONVOCACAO_DIVULGAR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
         }
 
         $idProcesso   = (int) $this->request->getPost('idProcesso');

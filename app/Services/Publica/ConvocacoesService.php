@@ -70,6 +70,12 @@ class ConvocacoesService implements IConvocacoesService
                 return $a['pos'] <=> $b['pos'];
             });
 
+            // Chamamento sem convocados elegíveis (desmarcados ou desclassificados)
+            // não aparece no portal: a aba se comporta como se não houvesse convocação.
+            if ($lista === []) {
+                continue;
+            }
+
             $dataPublicacao = !empty($convocacao['dt_data_publicacao'])
                 ? date('d/m/Y', strtotime((string) $convocacao['dt_data_publicacao']))
                 : null;

@@ -6,14 +6,19 @@ namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
 use App\DTOs\Admin\ProcessosSeletivosDTO;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Enums\Admin\SituacaoProcessosEnum;
+use App\Enums\Admin\ServicoEnum;
 use App\Services\Admin\ProcessosCargos\ProcessosCargosService;
 use App\Services\ProcessosDocumentos\ProcessosDocumentosService;
 use App\Services\ProcessosSeletivos\ProcessosSeletivosService;
+use App\Traits\Admin\AutorizacaoTrait;
 use App\Utils\Formatador;
 
 class ProcessosSeletivos extends BaseController
 {
+    use AutorizacaoTrait;
+
     public function __construct(
         protected ?ProcessosSeletivosService $service = null,
         protected ?ProcessosCargosService $processosCargosService = null,
@@ -54,12 +59,20 @@ class ProcessosSeletivos extends BaseController
         }
 
         return view('Admin/layoutDash', [
-            'camada1'   => $camada1,
-            'camada2'   => $camada2,
-            'pagina'    => $page,
-            'titulo'    => 'Gerenciar Processos Seletivos',
-            'processos' => $processos,
-            'user'      => session('nome'),
+            'camada1'             => $camada1,
+            'camada2'             => $camada2,
+            'pagina'              => $page,
+            'titulo'              => 'Gerenciar Processos Seletivos',
+            'processos'           => $processos,
+            'user'                => session('nome'),
+            'podeCriar'           => pode_executar(ServicosUsuariosEnum::PROCESSOS_CRIAR),
+            'podeAlterar'         => pode_executar(ServicosUsuariosEnum::PROCESSOS_ALTERAR),
+            'podeExcluir'         => pode_executar(ServicosUsuariosEnum::PROCESSOS_EXCLUIR),
+            'podeVincularCargos'  => pode_executar(ServicosUsuariosEnum::CARGOS_VINCULAR),
+            'podeDocumentos'      => pode_acessar_servico(ServicoEnum::Documentos) && !empty(array_filter(
+                \App\Enums\Admin\TiposDocumentosEnum::cases(),
+                static fn (\App\Enums\Admin\TiposDocumentosEnum $tipo): bool => pode_executar($tipo->permissao())
+            )),
         ]);
     }
 
@@ -68,6 +81,12 @@ class ProcessosSeletivos extends BaseController
      ============================================================= */
     public function formularioCadastro($camada1 = 'pages', $camada2 = 'cadastros', $page = 'formProcessosSeletivos')
     {
+        if (! pode_executar(ServicosUsuariosEnum::PROCESSOS_CRIAR)) {
+            return redirect()
+                ->to(base_url_adm('ProcessosSeletivos'))
+                ->with('mensagemError', 'Você não tem permissão para criar processos seletivos.');
+        }
+
         return $this->renderFormulario([
             'acao'    => 'create',
             'camada1' => $camada1,
@@ -78,6 +97,12 @@ class ProcessosSeletivos extends BaseController
 
     public function formularioAlteracao($id, $camada1 = 'pages', $camada2 = 'cadastros', $page = 'formProcessosSeletivos')
     {
+        if (! pode_executar(ServicosUsuariosEnum::PROCESSOS_ALTERAR)) {
+            return redirect()
+                ->to(base_url_adm('ProcessosSeletivos'))
+                ->with('mensagemError', 'Você não tem permissão para alterar processos seletivos.');
+        }
+
         return $this->renderFormulario([
             'id'      => $id,
             'acao'    => 'update',
@@ -144,12 +169,17 @@ class ProcessosSeletivos extends BaseController
             'acao'          => $config['acao'],
             'dados'         => $dados,
             'cargos'        => $cargos,
-            'documentos'    => $documentos,
-            'situacaoLabel' => $situacaoLabel,
-            'anoAtual'      => $anoAtual,
-            'novoNumero'    => $novoNumero,
-            'titulo'        => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Processo Seletivo',
-            'user'          => session('nome'),
+            'documentos'         => $documentos,
+            'situacaoLabel'      => $situacaoLabel,
+            'anoAtual'           => $anoAtual,
+            'novoNumero'         => $novoNumero,
+            'titulo'             => ($config['acao'] === 'update' ? 'Alterar' : 'Cadastrar') . ' Processo Seletivo',
+            'user'               => session('nome'),
+            'podeVincularCargos' => pode_executar(ServicosUsuariosEnum::CARGOS_VINCULAR),
+            'podeDocumentos'     => pode_acessar_servico(ServicoEnum::Documentos) && !empty(array_filter(
+                \App\Enums\Admin\TiposDocumentosEnum::cases(),
+                static fn (\App\Enums\Admin\TiposDocumentosEnum $tipo): bool => pode_executar($tipo->permissao())
+            )),
         ]);
     }
 
@@ -158,13 +188,21 @@ class ProcessosSeletivos extends BaseController
      ============================================================= */
     public function registrar()
     {
+        $acao = (string) ($this->request->getPost('acao') ?? 'create');
+        $permissao = $acao === 'update'
+            ? ServicosUsuariosEnum::PROCESSOS_ALTERAR
+            : ServicosUsuariosEnum::PROCESSOS_CRIAR;
+
+        $negado = $this->verificarPermissao($permissao);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         try {
             $fkIdSecretaria = (int) session('fk_id_secretaria');
             if ($fkIdSecretaria <= 0) {
                 throw new \Exception('Sua sessão não contém a secretaria vinculada. Faça logout e login novamente.');
             }
-
-            $acao = $this->request->getPost('acao') ?? 'create';
 
             $rules = [
                 'nm_numero_processo'   => 'required|integer',
@@ -274,6 +312,11 @@ class ProcessosSeletivos extends BaseController
 
     public function deletar()
     {
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::PROCESSOS_EXCLUIR);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         try {
             $id = (int) $this->request->getPost('chavePrimaria');
 

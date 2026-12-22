@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Models\Admin\ExperienciasModel;
 use App\Services\Admin\Experiencias\ExperienciaService;
 use App\Services\Admin\Experiencias\ExperienciaGridService;
@@ -72,6 +73,20 @@ class Experiencias extends BaseController
         ]);
     }
 
+    private function bloquearSemPermissao(string $acao): void
+    {
+        $permissao = $acao === 'update'
+            ? ServicosUsuariosEnum::EXPERIENCIAS_ALTERAR
+            : ServicosUsuariosEnum::EXPERIENCIAS_CRIAR;
+
+        if (! pode_executar($permissao)) {
+            redirect()->route('Experiencias')
+                ->with('mensagemError', 'Você não tem permissão para ' . ($acao === 'update' ? 'alterar' : 'cadastrar') . ' experiências.')
+                ->send();
+            exit;
+        }
+    }
+
     private function renderFormulario(array $config)
     {
         $config = array_merge([
@@ -81,8 +96,9 @@ class Experiencias extends BaseController
             'page'    => 'formExperiencias',
         ], $config);
 
-        $this->validarView($config['camada1'], $config['camada2'], $config['page']);
         $this->validarSessao();
+        $this->bloquearSemPermissao($config['acao']);
+        $this->validarView($config['camada1'], $config['camada2'], $config['page']);
 
         $secretariaId = (int) session('fk_id_secretaria');
 
@@ -126,13 +142,15 @@ class Experiencias extends BaseController
     public function registrar()
     {
         try {
+            $acao = $this->request->getPost('action') ?? 'create';
+            $this->bloquearSemPermissao($acao);
+
             $data = [
                 'pk_id_experiencia'  => $this->request->getPost('pk_id_experiencia'),
                 'fk_id_cargo'         => $this->request->getPost('fk_id_cargo') ?: null,
                 'ds_nome_experiencia' => $this->request->getPost('ds_nome_experiencia'),
                 'ds_tipo_experiencia' => $this->request->getPost('ds_tipo_experiencia'),
             ];
-            $acao = $this->request->getPost('action') ?? 'create';
 
             if (empty($data['ds_nome_experiencia'])) {
                 throw new \Exception('O nome da experiência deve ser informado.');
@@ -162,6 +180,10 @@ class Experiencias extends BaseController
     public function deletar()
     {
         try {
+            if (! pode_executar(ServicosUsuariosEnum::EXPERIENCIAS_EXCLUIR)) {
+                throw new \Exception('Você não tem permissão para excluir experiências.');
+            }
+
             $id = (int) $this->request->getPost('chavePrimaria');
 
             if ($id <= 0) {

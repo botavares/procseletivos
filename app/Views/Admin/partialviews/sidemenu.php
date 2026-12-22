@@ -41,24 +41,43 @@
                     </a>
                 </li>
 
-                <?php if (session('administrador') == '1'): ?>
+                <?php
+                $temProcessos      = pode_acessar_area(App\Enums\Admin\ServicoEnum::Processos);
+                $temCandidatos     = pode_acessar_area(App\Enums\Admin\ServicoEnum::Candidatos);
+                $temClassificacao  = pode_acessar_area(App\Enums\Admin\ServicoEnum::Classificacao);
+                $temConvocacao     = pode_acessar_area(App\Enums\Admin\ServicoEnum::Convocacao);
+                $temContratos      = pode_acessar_area(App\Enums\Admin\ServicoEnum::Contratos);
+                $ehAdministrador   = session('administrador') == '1';
+                $temCargos         = pode_acessar_area(App\Enums\Admin\ServicoEnum::Cargos);
+                $temExperiencias   = pode_acessar_area(App\Enums\Admin\ServicoEnum::Experiencias);
+                $temEscolaridades  = pode_acessar_area(App\Enums\Admin\ServicoEnum::Escolaridades);
+                $temCursos         = pode_acessar_area(App\Enums\Admin\ServicoEnum::Cursos);
+                $temCriterios      = pode_acessar_area(App\Enums\Admin\ServicoEnum::Criterios);
+                $temCadastroBasico = $temCargos || $temExperiencias || $temEscolaridades || $temCursos || $temCriterios;
+                $temAlgumServico   = $temProcessos || $temCandidatos || $temClassificacao || $temConvocacao || $temContratos || $ehAdministrador || $temCadastroBasico;
+                ?>
 
-                    <li class="nav-header text-uppercase">Cadastros</li>
+                <?php if ($temAlgumServico): ?>
+                    <li class="nav-header text-uppercase">Serviços</li>
+                <?php endif; ?>
 
+                <?php if ($temProcessos || $ehAdministrador): ?>
                     <li class="nav-item">
                         <a href="<?php echo base_url_adm('ProcessosSeletivos') ?>" class="nav-link">
                             <i class="nav-icon fas fa-bullhorn"></i>
                             <p>Processos Seletivos</p>
                         </a>
                     </li>
+                <?php endif; ?>
 
+                <?php if ($temCandidatos || $ehAdministrador): ?>
                     <li class="nav-item">
                         <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaProcessos">
                             <i class="nav-icon fas fa-users"></i>
                             <p>Candidatos</p>
                         </a>
                     </li>
-                    
+
                     <li class="nav-item">
                         <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaRecursos">
                             <i class="nav-icon fas fa-gavel"></i>
@@ -72,7 +91,39 @@
                             <p>Histórico de Recursos</p>
                         </a>
                     </li>
-                    
+                <?php endif; ?>
+
+                <?php if (session('logged_in')): ?>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaRelatorioClassificacao">
+                            <i class="nav-icon fas fa-trophy"></i>
+                            <p>Classificação por Cargo</p>
+                        </a>
+                    </li>
+                <?php endif; ?>
+
+                <?php if ($temConvocacao || $ehAdministrador): ?>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaConvocacao">
+                            <i class="nav-icon fas fa-bullhorn"></i>
+                            <p>Convocação</p>
+                        </a>
+                    </li>
+                <?php endif; ?>
+
+                <?php if ($temContratos || $ehAdministrador): ?>
+                    <li class="nav-item">
+                        <a href="<?php echo base_url_adm('Contratos') ?>" class="nav-link">
+                            <i class="nav-icon fas fa-file-contract"></i>
+                            <p>Contratos</p>
+                        </a>
+                    </li>
+                <?php endif; ?>
+
+                <?php if ($ehAdministrador): ?>
+
+                    <li class="nav-header text-uppercase">Cadastros</li>
+
                     <li class="nav-item">
                         <a href="<?php echo base_url_adm('Secretarias') ?>" class="nav-link">
                             <i class="nav-icon fas fa-building"></i>
@@ -87,6 +138,10 @@
                         </a>
                     </li>
 
+                <?php endif; ?>
+
+                <?php if ($ehAdministrador || $temCadastroBasico): ?>
+
                     <li class="nav-item has-treeview">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-cogs"></i>
@@ -95,48 +150,54 @@
                                 <i class="right fas fa-angle-left"></i>
                             </p>
                         </a>
-                        
+
                         <ul class="nav nav-treeview">
-                            <li class="nav-item">
-                                <a href="<?php echo base_url_adm('Cargos') ?>" class="nav-link">
-                                    <i class="nav-icon fas fa-book"></i>
-                                    <p>Cargos</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?php echo base_url_adm('Experiencias') ?>" class="nav-link">
-                                    <i class="nav-icon fas fa-briefcase"></i>
-                                    <p>Experiências</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?php echo base_url_adm('Escolaridades') ?>" class="nav-link">
-                                    <i class="nav-icon fas fa-graduation-cap"></i>
-                                    <p>Escolaridades</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?php echo base_url_adm('Aperfeicoamentos') ?>" class="nav-link">
-                                    <i class="nav-icon fas fa-chalkboard-teacher"></i>
-                                    <p>Cursos Aperf.</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?php echo base_url_adm('CriteriosAdicionais') ?>" class="nav-link">
-                                    <i class="nav-icon fas fa-clipboard-check"></i>
-                                    <p>Critérios Adicionais</p>
-                                </a>
-                            </li>
-                            
+                            <?php if ($ehAdministrador || $temCargos): ?>
+                                <li class="nav-item">
+                                    <a href="<?php echo base_url_adm('Cargos') ?>" class="nav-link">
+                                        <i class="nav-icon fas fa-book"></i>
+                                        <p>Cargos</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <?php if ($ehAdministrador || $temExperiencias): ?>
+                                <li class="nav-item">
+                                    <a href="<?php echo base_url_adm('Experiencias') ?>" class="nav-link">
+                                        <i class="nav-icon fas fa-briefcase"></i>
+                                        <p>Experiências</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <?php if ($ehAdministrador || $temEscolaridades): ?>
+                                <li class="nav-item">
+                                    <a href="<?php echo base_url_adm('Escolaridades') ?>" class="nav-link">
+                                        <i class="nav-icon fas fa-graduation-cap"></i>
+                                        <p>Escolaridades</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <?php if ($ehAdministrador || $temCursos): ?>
+                                <li class="nav-item">
+                                    <a href="<?php echo base_url_adm('Aperfeicoamentos') ?>" class="nav-link">
+                                        <i class="nav-icon fas fa-chalkboard-teacher"></i>
+                                        <p>Cursos Aperf.</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <?php if ($ehAdministrador || $temCriterios): ?>
+                                <li class="nav-item">
+                                    <a href="<?php echo base_url_adm('CriteriosAdicionais') ?>" class="nav-link">
+                                        <i class="nav-icon fas fa-clipboard-check"></i>
+                                        <p>Critérios Adicionais</p>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
                         </ul>
                     </li>
 
-                    <li class="nav-item">
-                        <a href="<?php echo base_url_adm('Login/formAlterarSenha') ?>" class="nav-link">
-                            <i class="nav-icon fas fa-file-alt"></i>
-                            <p>Altere sua senha</p>
-                        </a>
-                    </li>
+                <?php endif; ?>
+
+                <?php if ($ehAdministrador): ?>
 
                     <li class="nav-header text-uppercase">Relatórios</li>
 
@@ -147,10 +208,21 @@
                         </a>
                     </li>
 
+                <?php endif; ?>
+
+                <li class="nav-item">
+                    <a href="<?php echo base_url_adm('Login/formAlterarSenha') ?>" class="nav-link">
+                        <i class="nav-icon fas fa-file-alt"></i>
+                        <p>Altere sua senha</p>
+                    </a>
+                </li>
+
+                <?php if (session('eh_super_admin')): ?>
+
                     <li class="nav-item">
-                        <a href="#" class="nav-link" data-toggle="modal" data-target="#escolhaRelatorioClassificacao">
-                            <i class="nav-icon fas fa-trophy"></i>
-                            <p>Classificação por Cargo</p>
+                        <a href="<?php echo base_url_adm('UsuariosServicos') ?>" class="nav-link">
+                            <i class="nav-icon fas fa-user-lock"></i>
+                            <p>Controle de Acesso</p>
                         </a>
                     </li>
 

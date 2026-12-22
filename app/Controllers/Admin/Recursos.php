@@ -2,14 +2,17 @@
 namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Services\Admin\LogsService;
 use App\Services\Admin\Candidatos\RecursosService;
 use App\Services\Admin\Candidatos\RecursosConsultaService;
 use App\Services\Admin\Candidatos\CandidatosService;
+use App\Traits\Admin\AutorizacaoTrait;
 
 use DateTime;
 
 class Recursos extends BaseController{
+    use AutorizacaoTrait;
 
     protected $cargosModel;
 
@@ -170,6 +173,11 @@ class Recursos extends BaseController{
      * Registra recurso do candidato
      */
     public function registrar(){
+        $negado = $this->verificarPermissao(ServicosUsuariosEnum::CANDIDATOS_RECURSOS);
+        if ($negado instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $negado;
+        }
+
         $recursosService = service('recursosService');
         $dados = $this->request->getPost();
 

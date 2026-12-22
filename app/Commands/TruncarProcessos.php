@@ -53,7 +53,7 @@ class TruncarProcessos extends BaseCommand
         'tb_cargos_escolaridades',
         'tb_cargos_experiencias',
         'tb_classificacao',
-        'tb_classificacao_desempates_config',
+        'tb_cargos_desempates_config',
         'tb_contratos',
         'tb_processos_cargos',
         'tb_processos_convocacao',

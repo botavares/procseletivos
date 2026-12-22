@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\Enums\Admin\ServicosUsuariosEnum;
 use App\Models\Admin\EscolaridadesModel;
 use App\Models\Admin\NiveisEscolaridadeModel;
 use App\Services\Admin\Escolaridades\EscolaridadeService;
@@ -75,6 +76,20 @@ class Escolaridades extends BaseController
         ]);
     }
 
+    private function bloquearSemPermissao(string $acao): void
+    {
+        $permissao = $acao === 'update'
+            ? ServicosUsuariosEnum::ESCOLARIDADES_ALTERAR
+            : ServicosUsuariosEnum::ESCOLARIDADES_CRIAR;
+
+        if (! pode_executar($permissao)) {
+            redirect()->route('Escolaridades')
+                ->with('mensagemError', 'Você não tem permissão para ' . ($acao === 'update' ? 'alterar' : 'cadastrar') . ' escolaridades.')
+                ->send();
+            exit;
+        }
+    }
+
     private function renderFormulario(array $config)
     {
         $config = array_merge([
@@ -84,8 +99,9 @@ class Escolaridades extends BaseController
             'page'    => 'formEscolaridades',
         ], $config);
 
-        $this->validarView($config['camada1'], $config['camada2'], $config['page']);
         $this->validarSessao();
+        $this->bloquearSemPermissao($config['acao']);
+        $this->validarView($config['camada1'], $config['camada2'], $config['page']);
 
         $secretariaId = (int) session('fk_id_secretaria');
 
@@ -139,6 +155,9 @@ class Escolaridades extends BaseController
     public function registrar()
     {
         try {
+            $acao = $this->request->getPost('action') ?? 'create';
+            $this->bloquearSemPermissao($acao);
+
             $data = [
                 'pk_id_escolaridade'  => $this->request->getPost('pk_id_escolaridade'),
                 'ds_nome_escolaridade' => $this->request->getPost('ds_nome_escolaridade'),
@@ -149,7 +168,6 @@ class Escolaridades extends BaseController
             if (! is_array($cargosVinculados)) {
                 $cargosVinculados = [];
             }
-            $acao = $this->request->getPost('action') ?? 'create';
 
             if (empty($data['ds_nome_escolaridade'])) {
                 throw new \Exception('O nome da escolaridade deve ser informado.');
@@ -182,6 +200,10 @@ class Escolaridades extends BaseController
     public function deletar()
     {
         try {
+            if (! pode_executar(ServicosUsuariosEnum::ESCOLARIDADES_EXCLUIR)) {
+                throw new \Exception('Você não tem permissão para excluir escolaridades.');
+            }
+
             $id = (int) $this->request->getPost('chavePrimaria');
 
             if ($id <= 0) {
