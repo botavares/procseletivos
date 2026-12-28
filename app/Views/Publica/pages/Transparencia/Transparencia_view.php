@@ -51,12 +51,12 @@
 </div>
 
 
+<script src="<?= base_url('publica/js/transparencia.js') ?>" defer></script>
 <script>
 window.transparenciaUrls = {
     carregarTabela: '<?= site_url("transparencia/carregarTabela") ?>',
     carregarCargos: '<?= site_url("transparencia/carregarCargosPorProcesso") ?>',
 };
 </script>
-<script src="<?= base_url('publica/js/transparencia.js') ?>"></script>
 
 
