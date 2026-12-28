@@ -53,17 +53,19 @@ class ContentSecurityPolicy extends BaseConfig
 
     /**
      * Lists allowed scripts' URLs.
+     * Permite inline temporariamente devido a scripts gerados dinamicamente pelas views.
      *
      * @var string|string[]
      */
-    public $scriptSrc = 'self';
+    public $scriptSrc = ['self', 'unsafe-inline'];
 
     /**
      * Lists allowed stylesheets' URLs.
+     * Permite inline temporariamente devido a estilos gerados dinamicamente pelas views.
      *
      * @var string|string[]
      */
-    public $styleSrc = 'self';
+    public $styleSrc = ['self', 'unsafe-inline'];
 
     /**
      * Defines the origins from which images can be loaded.
