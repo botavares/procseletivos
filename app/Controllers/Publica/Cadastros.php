@@ -25,7 +25,6 @@ class Cadastros extends BaseController
     protected GovBrService            $govBrService;
     protected SessaoService           $sessaoService;
     protected CandidatoRecursoService $candidatoRecursoService;
-    protected string                  $loginMode;
 
     public function __construct()
     {
@@ -37,7 +36,6 @@ class Cadastros extends BaseController
         $this->govBrService            = service('govBrService');
         $this->sessaoService            = service('sessao');
         $this->candidatoRecursoService  = service('candidatoRecursoService');
-        $this->loginMode              = env('LOGIN_MODE', 'govbr');
     }
 
     /* ---------- Métodos auxiliares privados ---------- */
@@ -70,10 +68,6 @@ class Cadastros extends BaseController
         }
 
         if (!checklogged()) {
-            if ($this->loginMode === 'local') {
-                return $this->loginLocal();
-            }
-
             return redirect()->to(
                 'https://app.prefeituradivinopolis.com.br/app/7ddde5c6897f39b7b139238d0dd94d7f?destino=Cadastros'
             );
@@ -131,10 +125,6 @@ class Cadastros extends BaseController
     public function dadosCandidato($camada1 = '', $camada2 = 'pages', $page = 'FormularioPessoais')
     {
         if (!checklogged()) {
-            if ($this->loginMode === 'local') {
-                return $this->loginLocal();
-            }
-
             return redirect()->to('Home');
         }
 
@@ -187,10 +177,6 @@ class Cadastros extends BaseController
         }
 
         if (!checklogged()) {
-            if ($this->loginMode === 'local') {
-                return $this->loginLocal();
-            }
-
             return redirect()->to('Home');
         }
 
@@ -391,27 +377,6 @@ class Cadastros extends BaseController
         return redirect()->route('home');
     }
 
-    /**
-     * Login automático para ambiente de desenvolvimento local.
-     */
-    public function loginLocal()
-    {
-        $dataSession = [
-            'su'        => '1234567',
-            'id'        => '69',
-            'email'     => 'breno.o.tavares@gmail.com',
-            'nome'      => 'Breno Oliveira Tavares',
-            'cpf'       => '03455783686',
-            'logged_in' => true,
-        ];
-
-        $this->sessaoService->definirUsuario($dataSession);
-
-        $destino = $this->request->getVar('destino') ?? 'Cadastros';
-
-        return redirect()->to(base_url($destino));
-    }
-
     public function detalhesRecurso($protocolo, $camada1 = '', $camada2 = 'pages', $page = 'DetalhesRecurso')
     {
         if (!is_file(APPPATH . "Views/Publica/{$camada1}/{$camada2}/{$page}_view.php")) {
@@ -419,10 +384,6 @@ class Cadastros extends BaseController
         }
 
         if (!checklogged()) {
-            if ($this->loginMode === 'local') {
-                return $this->loginLocal();
-            }
-
             return redirect()->to('Home');
         }
 
