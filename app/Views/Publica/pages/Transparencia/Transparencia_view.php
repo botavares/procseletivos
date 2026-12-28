@@ -55,6 +55,6 @@
      data-url-tabela="<?= site_url('transparencia/carregarTabela') ?>"
      data-url-cargos="<?= site_url('transparencia/carregarCargosPorProcesso') ?>">
 </div>
-<script src="<?= base_url('publica/js/transparencia.js') ?>?v=2" defer></script>
+<script src="<?= base_url('publica/js/transparencia.js') ?>?v=3" defer></script>
 
 

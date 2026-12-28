@@ -1,9 +1,13 @@
 /**
  * Script da página pública de transparência/classificação.
  * Centraliza carregamento AJAX da tabela, do filtro de cargo e da paginação.
+ * v2026-12-28-001 - data-attributes
  */
 (function () {
     'use strict';
+
+    console.log('[transparencia.js] v2026-12-28-001 carregado');
+    console.log('[transparencia.js] configElement:', document.getElementById('transparencia-config'));
 
     const containerTabela = document.getElementById('tabela-container');
     const filtroProcesso = document.getElementById('filtro-processo');
