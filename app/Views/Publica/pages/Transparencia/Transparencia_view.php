@@ -51,12 +51,10 @@
 </div>
 
 
+<div id="transparencia-config"
+     data-url-tabela="<?= site_url('transparencia/carregarTabela') ?>"
+     data-url-cargos="<?= site_url('transparencia/carregarCargosPorProcesso') ?>">
+</div>
 <script src="<?= base_url('publica/js/transparencia.js') ?>" defer></script>
-<script>
-window.transparenciaUrls = {
-    carregarTabela: '<?= site_url("transparencia/carregarTabela") ?>',
-    carregarCargos: '<?= site_url("transparencia/carregarCargosPorProcesso") ?>',
-};
-</script>
 
 

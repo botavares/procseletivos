@@ -10,6 +10,15 @@
     const filtroCargo = document.getElementById('filtro-cargo');
     const buscaTransparencia = document.getElementById('busca-transparencia');
     const filtroPcd = document.getElementById('filtro-pcd');
+    const configElement = document.getElementById('transparencia-config');
+
+    function urlTabela() {
+        return configElement?.dataset.urlTabela || '';
+    }
+
+    function urlCargos() {
+        return configElement?.dataset.urlCargos || '';
+    }
 
     /**
      * Carrega a tabela via AJAX com base nos filtros selecionados.
@@ -29,7 +38,7 @@
             return;
         }
 
-        const url = new URL(window.transparenciaUrls.carregarTabela);
+        const url = new URL(urlTabela());
 
         url.searchParams.set('page', page);
         url.searchParams.set('processo', processo);
@@ -59,7 +68,7 @@
      * @param {string|number} processoId
      */
     function carregarCargosPorProcesso(processoId) {
-        const url = new URL(window.transparenciaUrls.carregarCargos);
+        const url = new URL(urlCargos());
         url.searchParams.set('processo', processoId);
 
         fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
