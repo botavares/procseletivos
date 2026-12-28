@@ -53,17 +53,28 @@ class ContentSecurityPolicy extends BaseConfig
 
     /**
      * Lists allowed scripts' URLs.
+     * Domínios do gov.br, VLibras, Font Awesome e CDN padrão.
      *
      * @var string|string[]
      */
-    public $scriptSrc = 'self';
+    public $scriptSrc = [
+        'self',
+        'https://vlibras.gov.br',
+        'https://cdngovbr-ds.estaleiro.serpro.gov.br',
+        'https://cdnjs.cloudflare.com',
+    ];
 
     /**
      * Lists allowed stylesheets' URLs.
+     * Domínios do gov.br, Font Awesome e CDN padrão.
      *
      * @var string|string[]
      */
-    public $styleSrc = 'self';
+    public $styleSrc = [
+        'self',
+        'https://cdngovbr-ds.estaleiro.serpro.gov.br',
+        'https://cdnjs.cloudflare.com',
+    ];
 
     /**
      * Defines the origins from which images can be loaded.
