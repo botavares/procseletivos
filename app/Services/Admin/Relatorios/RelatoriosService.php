@@ -2,7 +2,7 @@
 namespace App\Services\Admin\Relatorios;
 
 use App\Models\Admin\CandidatosModel;
-use App\Models\Admin\AcademicosModel;
+use App\Models\Common\AcademicosModel;
 use App\Models\Admin\CursosModel;
 use App\Models\Admin\EditaisAbrangenciasModel;
 

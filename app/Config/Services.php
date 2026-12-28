@@ -247,20 +247,6 @@ class Services extends BaseService
         return new \App\Services\Endereco\CepService();
     }
 
-    public static function verificarContratosService(bool $getShared = true): \App\Services\VerificarContratosService
-    {
-        if ($getShared) {
-            return static::getSharedInstance('verificarContratosService');
-        }
-
-        return new \App\Services\VerificarContratosService(
-            new \App\Models\Publica\VerificadorModel(),
-            new \App\Models\Common\ContratosModel(),
-            new \App\Models\Publica\CandidatosModel(),
-            new \App\Models\Common\AcademicosModel(),
-        );
-    }
-
     public static function ordenacaoDinamicaService(bool $getShared = true): \App\Services\Classificacao\OrdenacaoDinamicaService
     {
         if ($getShared) {
@@ -305,19 +291,6 @@ class Services extends BaseService
         );
     }
 
-    public static function dadosContratadoService(bool $getShared = true): \App\Services\DadosContratadoService
-    {
-        if ($getShared) {
-            return static::getSharedInstance('dadosContratadoService');
-        }
-
-        return new \App\Services\DadosContratadoService(
-            new \App\Models\Publica\CandidatosModel(),
-            new \App\Models\Publica\SetoresModel(),
-            new \App\Models\Common\ContratosModel(),
-            service('contratoRepository', false),
-        );
-    }
     public static function secretariasService(bool $getShared = true): \App\Services\SecretariasService
     {
         if ($getShared) {
@@ -330,39 +303,6 @@ class Services extends BaseService
     // -------------------------------------------------------------------------
     // Repositories
     // -------------------------------------------------------------------------
-
-    public static function candidatoRepository(bool $getShared = true): \App\Repositories\CandidatoRepository
-    {
-        if ($getShared) {
-            return static::getSharedInstance('candidatoRepository');
-        }
-
-        return new \App\Repositories\CandidatoRepository(
-            new \App\Models\Publica\CandidatosModel()
-        );
-    }
-
-    public static function contratoRepository(bool $getShared = true): \App\Repositories\ContratoRepository
-    {
-        if ($getShared) {
-            return static::getSharedInstance('contratoRepository');
-        }
-
-        return new \App\Repositories\ContratoRepository(
-            new \App\Models\Common\ContratosModel()
-        );
-    }
-
-    public static function convocadoRepository(bool $getShared = true): \App\Repositories\ConvocadoRepository
-    {
-        if ($getShared) {
-            return static::getSharedInstance('convocadoRepository');
-        }
-
-        return new \App\Repositories\ConvocadoRepository(
-            new \App\Models\Publica\ConvocadosModel()
-        );
-    }
 
     public static function protocoloRepository(bool $getShared = true): \App\Repositories\ProtocoloRepository
     {
@@ -609,14 +549,14 @@ class Services extends BaseService
             );
     }
 
-    public static function vagasModel(bool $getShared = true): \App\Models\Admin\VagasModel
-    {
-        return $getShared ? static::getSharedInstance('vagasModel') : new \App\Models\Admin\VagasModel();
-    }
-
     public static function cursosModel(bool $getShared = true): \App\Models\Admin\CursosModel
     {
         return $getShared ? static::getSharedInstance('cursosModel') : new \App\Models\Admin\CursosModel();
+    }
+
+    public static function candidatosModel(bool $getShared = true): \App\Models\Admin\CandidatosModel
+    {
+        return $getShared ? static::getSharedInstance('candidatosModel') : new \App\Models\Admin\CandidatosModel();
     }
 
     public static function cargoRepository(bool $getShared = true): \App\Repositories\Admin\Interfaces\ICargosRepository
@@ -724,11 +664,6 @@ class Services extends BaseService
     public static function dadosRescisaoModel(bool $getShared = true): \App\Models\Admin\DadosRescisaoModel
     {
         return $getShared ? static::getSharedInstance('dadosRescisaoModel') : new \App\Models\Admin\DadosRescisaoModel();
-    }
-
-    public static function dadosAditivosModel(bool $getShared = true): \App\Models\Admin\DadosAditivosModel
-    {
-        return $getShared ? static::getSharedInstance('dadosAditivosModel') : new \App\Models\Admin\DadosAditivosModel();
     }
 
     public static function convocadosModel(bool $getShared = true): \App\Models\Admin\ConvocadosModel
@@ -847,9 +782,9 @@ class Services extends BaseService
         return $getShared ? static::getSharedInstance('protocolosModel') : new \App\Models\Admin\ProtocolosModel();
     }
 
-    public static function academicosModel(bool $getShared = true): \App\Models\Admin\AcademicosModel
+    public static function academicosModel(bool $getShared = true): \App\Models\Common\AcademicosModel
     {
-        return $getShared ? static::getSharedInstance('academicosModel') : new \App\Models\Admin\AcademicosModel();
+        return $getShared ? static::getSharedInstance('academicosModel') : new \App\Models\Common\AcademicosModel();
     }
 
     public static function abrangenciasModel(bool $getShared = true): \App\Models\Admin\EditaisAbrangenciasModel

@@ -53,7 +53,8 @@ class ContentSecurityPolicy extends BaseConfig
 
     /**
      * Lists allowed scripts' URLs.
-     * Domínios do gov.br, VLibras, Font Awesome e CDN padrão.
+     * Domínios do gov.br, VLibras (plugin oficial é servido por CDN), Font Awesome e CDN padrão.
+     * 'unsafe-hashes' cobre handlers inline auditados (ex.: window.toggleContrast()).
      *
      * @var string|string[]
      */
@@ -62,6 +63,9 @@ class ContentSecurityPolicy extends BaseConfig
         'https://vlibras.gov.br',
         'https://cdngovbr-ds.estaleiro.serpro.gov.br',
         'https://cdnjs.cloudflare.com',
+        'https://cdn.jsdelivr.net',
+        'unsafe-hashes',
+        'sha256-3RGTS3FssO+DNdFyEDSzvhU/w5fwaYfkWDZW5vM6aKk=',
     ];
 
     /**
@@ -110,10 +114,15 @@ class ContentSecurityPolicy extends BaseConfig
 
     /**
      * Specifies the origins that can serve web fonts.
+     * Fontes Rawline (gov.br) e Font Awesome servidas por CDN.
      *
      * @var string|string[]
      */
-    public $fontSrc;
+    public $fontSrc = [
+        'self',
+        'https://cdngovbr-ds.estaleiro.serpro.gov.br',
+        'https://cdnjs.cloudflare.com',
+    ];
 
     /**
      * Lists valid endpoints for submission from `<form>` tags.

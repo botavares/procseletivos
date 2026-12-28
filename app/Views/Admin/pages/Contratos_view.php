@@ -79,22 +79,22 @@
 											</span>
 										</td>
 										<td class="text-center">
-											<a class="btn btn-primary btn-sm <?php echo $c->ds_situacao === 'Rescindido' ? 'disabled' : '' ?>" href="<?php echo base_url_adm("Contratos/formAditivoRescindir/{$c->pk_id_contrato}?acao=aditivo") ?>">
+											<a class="btn btn-primary btn-sm <?php echo $c->ds_situacao === 'Rescindido' ? 'disabled' : '' ?>" href="<?php echo esc(base_url_adm("Contratos/formAditivoRescindir/{$c->pk_id_contrato}?acao=aditivo")) ?>">
 												<i class="fas fa-plus-circle"></i>
 											</a>
 										</td>
 										<td class="text-center">
-											<a class="btn btn-danger btn-sm <?php echo $c->ds_situacao === 'Rescindido' ? 'disabled' : '' ?>" href="<?php echo base_url_adm("Contratos/formAditivoRescindir/{$c->pk_id_contrato}?acao=rescindir") ?>">
+											<a class="btn btn-danger btn-sm <?php echo $c->ds_situacao === 'Rescindido' ? 'disabled' : '' ?>" href="<?php echo esc(base_url_adm("Contratos/formAditivoRescindir/{$c->pk_id_contrato}?acao=rescindir")) ?>">
 												<i class="fas fa-file-excel"></i>
 											</a>
 										</td>
 										<td class="text-center">
-											<a class="btn btn-info btn-sm" href="<?php echo base_url_adm("Contratos/formAlterarContrato/{$c->pk_id_contrato}") ?>">
+											<a class="btn btn-info btn-sm" href="<?php echo esc(base_url_adm("Contratos/formAlterarContrato/{$c->pk_id_contrato}")) ?>">
 												<i class="fas fa-edit"></i>
 											</a>
 										</td>
 										<td class="text-center">
-											<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo $c->pk_id_contrato ?>">
+											<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo esc($c->pk_id_contrato) ?>">
 												<i class="fas fa-trash"></i>
 											</button>
 										</td>

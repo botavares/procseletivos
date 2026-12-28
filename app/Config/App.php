@@ -22,7 +22,7 @@ class App extends BaseConfig
      * explicitly and never rely on auto-guessing, especially in production
      * environments.
      * */
-
+    //public string $baseURL = 'http://10.1.1.56:8091/procseletivos/';
     public string $baseURL = 'https://servicos.prefeituradivinopolis.com.br/procseletivos/';
     
 	//public string $baseURL = 'http://localhost/servicos/procseletivos/';

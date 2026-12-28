@@ -264,15 +264,42 @@ class Recursos extends BaseController{
 
         $historico = $consultaService->buscarHistorico($filtros);
 
+        // Busca dados do candidato quando a URL traz processo + cargo + cpf
+        $dadosCandidato = null;
+        $nomeCargo      = '';
+        $numeroProcesso = '';
+        if (!empty($filtros['processo']) && !empty($filtros['cargo']) && !empty($filtros['candidato'])) {
+            $cpf = preg_replace('/\D/', '', $filtros['candidato']);
+            if ($cpf !== '') {
+                $candidatoObj = service('candidatosService')->listarCandidatoCpf($cpf);
+                if ($candidatoObj) {
+                    $dadosCandidato = service('candidatosService')->listarCandidatoId(
+                        (int) $filtros['processo'],
+                        (int) $filtros['cargo'],
+                        (int) $candidatoObj->pk_id_cadastrado
+                    );
+
+                    $dadosCargo    = $consultaService->buscarDadosCargo((int) $filtros['cargo']);
+                    $dadosProcesso = (new \App\Models\Common\ProcessosSeletivosModel())->find((int) $filtros['processo']);
+
+                    $nomeCargo      = ($dadosCargo && !empty($dadosCargo->ds_nome_cargo)) ? $dadosCargo->ds_nome_cargo : '';
+                    $numeroProcesso = $dadosProcesso ? ($dadosProcesso->nm_numero_processo . '/' . $dadosProcesso->nm_ano_processo) : '';
+                }
+            }
+        }
+
         $parametros = [
-            'camada1'    => $camada1,
-            'camada2'    => $camada2,
-            'pagina'     => $page,
-            'titulo'     => 'Histórico de Recursos',
-            'historico'  => $historico,
-            'filtros'    => $filtros,
-            'processos'  => $consultaService->listarProcessos(),
-            'cargos'     => $consultaService->listarCargos(),
+            'camada1'        => $camada1,
+            'camada2'        => $camada2,
+            'pagina'         => $page,
+            'titulo'         => 'Histórico de Recursos',
+            'historico'      => $historico,
+            'filtros'        => $filtros,
+            'processos'      => $consultaService->listarProcessos(),
+            'cargos'         => $consultaService->listarCargos(),
+            'dadosCandidato' => $dadosCandidato,
+            'nomeCargo'      => $nomeCargo,
+            'numeroProcesso' => $numeroProcesso,
         ];
 
         echo view('Admin/layoutDash', $parametros);
@@ -307,6 +334,21 @@ class Recursos extends BaseController{
             $registrosProtocolo = $consultaService->buscarRegistrosPorProtocolo($recurso->ds_numero_protocolo);
         }
 
+        // Busca dados do candidato para o painel visual
+        $dadosCandidato = null;
+        $nomeCargo      = $recurso->ds_nome_cargo ?? '';
+        $numeroProcesso = $recurso->ds_numero_edital ?? '';
+        if (!empty($recurso->ds_cpf)) {
+            $candidatoObj = service('candidatosService')->listarCandidatoCpf(preg_replace('/\D/', '', $recurso->ds_cpf));
+            if ($candidatoObj) {
+                $dadosCandidato = service('candidatosService')->listarCandidatoId(
+                    (int) $recurso->fk_id_processo,
+                    (int) $recurso->fk_id_cargo,
+                    (int) $candidatoObj->pk_id_cadastrado
+                );
+            }
+        }
+
         $parametros = [
             'camada1'           => $camada1,
             'camada2'           => $camada2,
@@ -314,6 +356,9 @@ class Recursos extends BaseController{
             'titulo'            => 'Detalhes do Recurso',
             'recurso'           => $recurso,
             'registrosProtocolo'=> $registrosProtocolo,
+            'dadosCandidato'    => $dadosCandidato,
+            'nomeCargo'         => $nomeCargo,
+            'numeroProcesso'    => $numeroProcesso,
         ];
 
         echo view('Admin/layoutDash', $parametros);

@@ -26,11 +26,6 @@ class ContratoRepository implements IContratoRepository
         return $this->model->getDadoContrato($id);
     }
 
-    public function buscarDetalhadoPorId(int $id): ?object
-    {
-        return $this->model->getContratosPorId($id);
-    }
-
     public function buscarExpirando(int $prazoDias): array
     {
         return $this->model->getContratosExpirando($prazoDias);
@@ -41,19 +36,9 @@ class ContratoRepository implements IContratoRepository
         return $this->model->getContratosAtivos();
     }
 
-    public function buscarPorEditalCurso(int $idEdital, int $idCurso): array
-    {
-        return $this->model->getContratosPorEditalCurso($idEdital, $idCurso);
-    }
-
     public function buscarPorCandidato(int $idCandidato): array
     {
         return $this->model->getContratosPorCandidato($idCandidato);
-    }
-
-    public function buscarPorCandidatoCurso(int $idCandidato, int $idCurso): array
-    {
-        return $this->model->getContratosPorCandidatoCurso($idCandidato, $idCurso);
     }
 
     public function inserir(array $dados): bool|int|string

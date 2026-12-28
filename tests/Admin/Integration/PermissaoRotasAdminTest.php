@@ -63,7 +63,7 @@ final class PermissaoRotasAdminTest extends CIUnitTestCase
                 'servicos'       => [],
                 'permissoes'     => [],
             ])
-            ->get('adm/tempcheck');
+            ->get('adm/seguranca/csrf');
 
         $resultado->assertNotRedirect();
     }
@@ -78,7 +78,7 @@ final class PermissaoRotasAdminTest extends CIUnitTestCase
                 'servicos'       => [],
                 'permissoes'     => [],
             ])
-            ->get('adm/tempcheck');
+            ->get('adm/seguranca/csrf');
 
         $resultado->assertNotRedirect();
     }

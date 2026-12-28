@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="<?= base_url("public/publica/external/css/padroes.css") ?>">
 <link rel="stylesheet" href="<?= base_url("public/publica/external/css/brTables.css") ?>">
 
-<script>
+<script <?= csp_script_nonce() ?>>
   const BASE_URL = '<?= base_url() ?>';
 </script>
 </head>

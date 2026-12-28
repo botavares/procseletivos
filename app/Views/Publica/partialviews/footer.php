@@ -81,25 +81,11 @@
                 </div>
             </div>
         </div>
-        <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/vlibras-portal@v7.12.3/app/vlibras-plugin.js"></script>
 
 
-<script>
+<script <?= csp_script_nonce() ?>>
     new window.VLibras.Widget("https://vlibras.gov.br/app");
-</script>
-<script>
-    /*
-document.addEventListener('DOMContentLoaded', function () {
-  const tableList = []
-  const paginationList = []
-  for (const [index, brTable] of document.querySelectorAll('.br-table').entries()) {
-    tableList.push(new core.BRTable('br-table', brTable, index))
-
-    for (const brPagination of window.document.querySelectorAll('.br-pagination')) {
-  paginationList.push(new core.BRPagination('br-pagination', brPagination))
-}
-  }
-})*/
 </script>
         
 

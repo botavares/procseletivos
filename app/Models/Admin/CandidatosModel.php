@@ -169,10 +169,9 @@ class CandidatosModel extends Model{
         ->getResult();
     }
     public function listarCandidatoCpf($cpf){
-        $this->join('tb_dados_academicos', 'tb_cadastrados.pk_id_cadastrado = tb_dados_academicos.pk_id_cadastrado');
-        $this->where('tb_cadastrados.ds_cpf', $cpf);
-        $this->orderBy('tb_cadastrados.ds_cpf', 'asc');
-        return $this->first();
+        return $this->where('ds_cpf', $cpf)
+            ->orderBy('ds_cpf', 'asc')
+            ->first();
     }
     public function listarCandidatoId($processo,$cargo,$id){
         $this->select('tb_cadastrados.*');

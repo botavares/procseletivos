@@ -25,11 +25,11 @@
   <link rel="stylesheet" href="<?= base_url("public/publica/external/css/padroes.css") ?>">
   <link rel="stylesheet" href="<?= base_url("public/publica/external/css/brTables.css") ?>">
 
-  <script>
+  <script <?= csp_script_nonce() ?>>
     const BASE_URL = '<?= base_url() ?>';
   </script>
-  <script type="text/javascript">
-   		var path = '<?= base_url(); ?>'
+  <script <?= csp_script_nonce() ?> type="text/javascript">
+    		var path = '<?= base_url(); ?>'
 	</script>
 </head>
 

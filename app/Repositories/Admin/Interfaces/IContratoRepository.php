@@ -20,11 +20,6 @@ interface IContratoRepository
     public function buscarPorId(int $id): ?object;
 
     /**
-     * Busca contrato pelo ID com joins em dados relacionados.
-     */
-    public function buscarDetalhadoPorId(int $id): ?object;
-
-    /**
      * Retorna contratos ativos com data de encerramento dentro do prazo.
      */
     public function buscarExpirando(int $prazoDias): array;
@@ -35,19 +30,9 @@ interface IContratoRepository
     public function buscarAtivos(): array;
 
     /**
-     * Retorna candidatos de um edital/curso que não possuem contrato ativo.
-     */
-    public function buscarPorEditalCurso(int $idEdital, int $idCurso): array;
-
-    /**
      * Retorna todos os contratos de um candidato.
      */
     public function buscarPorCandidato(int $idCandidato): array;
-
-    /**
-     * Retorna contratos de um candidato filtrados por curso.
-     */
-    public function buscarPorCandidatoCurso(int $idCandidato, int $idCurso): array;
 
     /**
      * Insere um novo contrato.

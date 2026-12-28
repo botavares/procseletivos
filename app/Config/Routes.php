@@ -31,10 +31,6 @@ $routes->get('/Home', 'Home::index');
 $routes->get('/loginGovBr', 'Cadastros::loginGovBr');
 $routes->get('/Home/acessarGovBr', 'Home::acessarGovBr');
 
-// Gov.BR
-$routes->get('/loginGovBr', 'Cadastros::loginGovBr');
-$routes->get('/Home/acessarGovBr', 'Home::acessarGovBr');
-
 // Cadastros
 $routes->get('/Cadastros', 'Cadastros::index');
 $routes->get('/Cadastros/dadosCandidato', 'Cadastros::dadosCandidato', ['as' => 'dadosCandidato']);
@@ -54,7 +50,6 @@ $routes->get('/Editais/filtrar', 'Editais::filtrar', ['as' => 'editaisFiltrar'])
 $routes->get('/ProcessosSeletivos', 'ProcessosSeletivos::index');
 $routes->get('/ProcessosSeletivos/detalhes/(:num)', 'ProcessosSeletivos::detalhes/$1', ['as' => 'detalhesEdital']);
 $routes->get('/ProcessosSeletivos/obterEdital/(:any)/(:any)', 'ProcessosSeletivos::obterEdital/$1/$2', ['as' => 'obterEdital']);
-$routes->get('/ProcessosSeletivos/autenticarEdital/(:any)', 'ProcessosSeletivos::autenticarEdital/$1');
 
 // Perguntas Frequentes
 $routes->get('/PerguntasFrequentes', 'PerguntasFrequentes::index');
@@ -77,7 +72,6 @@ $routes->get('api/cep', 'Api\CepController::buscar');
 $routes->group('adm', ['namespace' => 'App\Controllers\Admin', 'filter' => 'adminauth'], function($routes) {
     $routes->get('', 'Home::index', ['as' => 'home']);
     $routes->get('/', 'Home::index');
-    $routes->get('tempcheck', 'TempCheck::index', ['filter'=>'adminauth:administrador']);
     $routes->get('login', 'Login::index', ['as'=>'login']);
     $routes->post('login', 'Login::acesso', ['as'=>'login.acesso']);
     $routes->get('Login/formAlterarSenha', 'Login::formAlterarSenha', ['as'=>'Login.formAlterarSenha']);
@@ -92,8 +86,6 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admi
     $routes->get('Classificacoes/exportarXlsx/(:num)/(:num)', 'Classificacoes::exportarXlsx/$1/$2', ['as'=>'Classificacoes.exportarXlsx', 'filter'=>'adminauth:classificacao']);
     $routes->post('Classificacoes/exportarTabela/(:num)/(:num)', 'Classificacoes::exportarTabela/$1/$2', ['as'=>'Classificacoes.exportarTabela', 'filter'=>'adminauth:classificacao']);
     // Rotas AJAX de leitura para popular selects: acessíveis a qualquer usuário logado.
-    $routes->get('Editais/editaisAtivos', 'Editais::editaisAtivos');
-    $routes->get('Editais/editaisTodos', 'Editais::editaisTodos');
     $routes->get('ProcessosSeletivos/processosTodos', 'ProcessosSeletivos::processosTodos');
     $routes->post('ProcessosSeletivos/getCargosByProcesso', 'ProcessosSeletivos::getCargosByProcesso');
     $routes->post('Classificacoes/salvarEscolha', 'Classificacoes::salvarEscolha', ['filter'=>'adminauth:classificacao']);
@@ -157,29 +149,11 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admi
     $routes->post('CargosCriterios/registrarAssociacaoCargoCriterio', 'CargosCriterios::registrarAssociacaoCargoCriterio', ['filter'=>'adminauth:administrador']);
     $routes->post('CargosCriterios/deletarAssociacaoCargoCriterio', 'CargosCriterios::deletarAssociacaoCargoCriterio', ['filter'=>'adminauth:administrador']);
     $routes->get('CargosCriterios/buscarAssociacao/(:num)', 'CargosCriterios::buscarAssociacao/$1', ['filter'=>'adminauth:administrador']);
-    $routes->get('Instituicoes', 'Instituicoes::index', ['filter'=>'adminauth:administrador']);
-    $routes->get('Instituicoes/formularioCadastro', 'Instituicoes::formularioCadastro', ['as'=>'Instituicoes.formularioCadastro', 'filter'=>'adminauth:administrador']);
-    $routes->post('Instituicoes/registrar', 'Instituicoes::registrar', ['filter'=>'adminauth:administrador']);
-    $routes->get('Instituicoes/formularioAlteracao/(:num)', 'Instituicoes::formularioAlteracao/$1', ['as'=>'Instituicoes.formularioAlteracao', 'filter'=>'adminauth:administrador']);
-    $routes->post('Instituicoes/deletar', 'Instituicoes::deletar', ['filter'=>'adminauth:administrador']);
-    $routes->get('Editais', 'Editais::index', ['as'=>'Editais', 'filter'=>'adminauth:processos']);
-    $routes->get('Editais/encerrados', 'Editais::encerrados', ['filter'=>'adminauth:processos']);
-    $routes->get('Editais/formularioCadastro', 'Editais::formularioCadastro', ['as'=>'Editais.formularioCadastro', 'filter'=>'adminauth:processos']);
-    $routes->post('Editais/registrar', 'Editais::registrar', ['filter'=>'adminauth:processos']);
-    $routes->get('Editais/formularioAlteracao/(:num)', 'Editais::formularioAlteracao/$1', ['as'=>'Editais.formularioAlteracao', 'filter'=>'adminauth:processos']);
-    $routes->post('Editais/deletar', 'Editais::deletar', ['filter'=>'adminauth:processos']);
-    $routes->post('Editais/getCargosByEdital', 'Editais::getCargosByEdital', ['filter'=>'adminauth:processos']);
-    $routes->get('Editais/obterEdital/(:any)', 'Editais::obterEdital/$1', ['as'=>'Editais.obterEdital', 'filter'=>'adminauth:processos']);
     $routes->post('Candidatos/salvarEscolha', 'Candidatos::salvarEscolha', ['filter'=>'adminauth:candidatos']);
     //$routes->get('Candidatos/formularioConvocar/(:num)', 'Candidatos::formularioConvocar/$1', ['as'=>'Candidatos.formularioConvocar']);
     $routes->get('Candidatos/(:num)/(:num)', 'Candidatos::index/$1/$2', ['as'=>'Candidatos', 'filter'=>'adminauth:candidatos']);
     $routes->get('Candidatos/exportarXlsx/(:num)/(:num)', 'Candidatos::exportarXlsx/$1/$2', ['as'=>'Candidatos.exportarXlsx', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Candidatos/formularioCadastro', 'Candidatos::formularioCadastro', ['as'=>'Candidatos.formularioCadastro', 'filter'=>'adminauth:candidatos']);
-    $routes->post('Candidatos/registrar', 'Candidatos::registrar', ['filter'=>'adminauth:candidatos']);
     $routes->get('Candidatos/exibirDados/(:num)/(:num)/(:num)', 'Candidatos::exibirDados/$1/$2/$3', ['as'=>'Candidatos.exibirDados', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Candidatos/atualizarInteresse/(:num)/(:num)/(:num)', 'Candidatos::atualizarInteresse/$1/$2/$3', ['as'=>'Candidatos.atualizarInteresse', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Candidatos/formularioAlteracao/(:num)', 'Candidatos::formularioAlteracao/$1', ['as'=>'Candidatos.formularioAlteracao', 'filter'=>'adminauth:candidatos']);
-    $routes->post('Candidatos/deletar', 'Candidatos::deletar', ['filter'=>'adminauth:candidatos']);
     $routes->post('Candidatos/getCandidatosByCargoAndProcesso', 'Candidatos::getCandidatosByCargoAndProcesso', ['filter'=>'adminauth:candidatos']);
     $routes->get('Candidatos/formSituacaoCandidato/(:num)/(:num)/(:num)', 'Candidatos::formSituacaoCandidato/$1/$2/$3', ['as'=>'Candidatos.formSituacaoCandidato', 'filter'=>'adminauth:candidatos']);
     $routes->post('Candidatos/registrarSituacao', 'Candidatos::registrarSituacao', ['as'=>'Candidatos.registrarSituacao', 'filter'=>'adminauth:candidatos']);
@@ -193,7 +167,6 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admi
     $routes->post('Vagas/registrar', 'Vagas::registrar', ['filter'=>'adminauth:processos']);
     $routes->get('Vagas/formularioAlteracao/(:num)', 'Vagas::formularioAlteracao/$1', ['as'=>'Vagas.formularioAlteracao', 'filter'=>'adminauth:processos']);
     $routes->post('Vagas/deletar', 'Vagas::deletar', ['filter'=>'adminauth:processos']);
-    $routes->post('Vagas/getSetoresByCargo', 'Vagas::getSetoresByCargo', ['filter'=>'adminauth:processos']);
     $routes->get('Contratos', 'Contratos::index', ['as'=>'Contratos', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/convocados', 'Contratos::convocados', ['as'=>'Contratos.convocados', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/formularioCadastro', 'Contratos::formularioCadastro', ['as'=>'Contratos.formularioCadastro', 'filter'=>'adminauth:contratos']);
@@ -207,28 +180,17 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admi
     $routes->get('Contratos/imprimirContrato/(:num)', 'Contratos::imprimirContrato/$1', ['as'=>'Contratos.imprimirContrato', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/imprimirAditivo/(:num)', 'Contratos::imprimirAditivo/$1', ['as'=>'Contratos.imprimirAditivo', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/imprimirRescisao/(:num)', 'Contratos::imprimirRescisao/$1', ['as'=>'Contratos.imprimirRescisao', 'filter'=>'adminauth:contratos']);
-    $routes->post('Contratos/contratar/', 'Contratos::contratar', ['as'=>'Contratos.contratar', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/formAlterarContrato/(:num)', 'Contratos::formAlterarContrato/$1', ['as'=>'Contratos.formAlterarContrato', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/verificarStatusCandidato/(:num)', 'Contratos::verificarStatusCandidato/$1', ['as'=>'Contratos.verificarStatusCandidato', 'filter'=>'adminauth:contratos']);
     $routes->get('Contratos/formAditivoRescindir/(:num)', 'Contratos::formAditivoRescindir/$1', ['as'=>'Contratos.formAditivoRescindir', 'filter'=>'adminauth:contratos']);
     $routes->post('Contratos/aditivarRescindir', 'Contratos::aditivarRescindir', ['filter'=>'adminauth:contratos']);
     $routes->get('Contratos/atualizarVencidos', 'Contratos::atualizarVencidos', ['as'=>'Contratos.atualizarVencidos', 'filter'=>'adminauth:contratos']);
     $routes->post('Contratos/deletar', 'Contratos::deletar', ['filter'=>'adminauth:contratos']);
-    $routes->get('Ferias', 'Ferias::index', ['filter'=>'adminauth:contratos']);
-    $routes->get('Ferias/formularioCadastro/(:num)', 'Ferias::formularioCadastro/$1', ['as'=>'Ferias.formularioCadastro', 'filter'=>'adminauth:contratos']);
-    $routes->get('Ferias/formularioAlteracao/(:num)', 'Ferias::formularioAlteracao/$1', ['as'=>'Ferias.formularioAlteracao', 'filter'=>'adminauth:contratos']);
-    $routes->post('Ferias/registrar', 'Ferias::registrar', ['filter'=>'adminauth:contratos']);
-    $routes->post('Ferias/deletar', 'Ferias::deletar', ['filter'=>'adminauth:contratos']);
     $routes->get('Secretarias', 'Secretarias::index', ['as'=>'Secretarias', 'filter'=>'adminauth:administrador']);
     $routes->get('Secretarias/formularioCadastro', 'Secretarias::formularioCadastro', ['as'=>'Secretarias.formularioCadastro', 'filter'=>'adminauth:administrador']);
     $routes->post('Secretarias/registrar', 'Secretarias::registrar', ['filter'=>'adminauth:administrador']);
     $routes->post('Secretarias/deletar', 'Secretarias::deletar', ['filter'=>'adminauth:administrador']);
     $routes->get('Secretarias/formularioAlteracao/(:num)', 'Secretarias::formularioAlteracao/$1', ['as'=>'Secretarias.formularioAlteracao', 'filter'=>'adminauth:administrador']);
-    $routes->get('Seguros', 'Seguros::index', ['filter'=>'adminauth:contratos']);
-    $routes->get('Seguros/formularioCadastro', 'Seguros::formularioCadastro', ['as'=>'Seguros.formularioCadastro', 'filter'=>'adminauth:contratos']);
-    $routes->post('Seguros/registrar', 'Seguros::registrar', ['filter'=>'adminauth:contratos']);
-    $routes->get('Seguros/formularioAlteracao/(:num)', 'Seguros::formularioAlteracao/$1', ['as'=>'Seguros.formularioAlteracao', 'filter'=>'adminauth:contratos']);
-    $routes->post('Seguros/deletar', 'Seguros::deletar', ['filter'=>'adminauth:contratos']);
     $routes->get('Setores', 'Setores::index', ['as'=>'Setores', 'filter'=>'adminauth:administrador']);
     $routes->get('Setores/formularioCadastro', 'Setores::formularioCadastro', ['as'=>'Setores.formularioCadastro', 'filter'=>'adminauth:administrador']);
     $routes->get('Setores/formularioAlteracao/(:num)', 'Setores::formularioAlteracao/$1', ['as'=>'Setores.formularioAlteracao', 'filter'=>'adminauth:administrador']);
@@ -241,20 +203,6 @@ $routes->group('adm', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admi
     $routes->get('Relatorios/formCandidatosPorAbrangencia', 'Relatorios::formCandidatosPorAbrangencia', ['as'=>'Relatorios.formCandidatosPorAbrangencia', 'filter'=>'adminauth:administrador']);
     $routes->get('Relatorios/relatorioCandidatosPorAbrangencia/(:num)', 'Relatorios::relatorioCandidatosPorAbrangencia/$1', ['as'=>'Relatorios.relatorioCandidatosPorAbrangencia', 'filter'=>'adminauth:administrador']);
     $routes->post('Relatorios/relatorioCandidatosPorAbrangencia', 'Relatorios::relatorioCandidatosPorAbrangencia', ['as'=>'Relatorios.relatorioCandidatosPorAbrangencia.post', 'filter'=>'adminauth:administrador']);
-    $routes->get('Respostas', 'Respostas::index', ['filter'=>'adminauth:candidatos']);
-    $routes->post('Respostas/registrarResposta', 'Respostas::registrarResposta', ['filter'=>'adminauth:candidatos']);
-    $routes->get('Respostas/gerarResposta/(:num)', 'Respostas::gerarResposta/$1', ['as'=>'Respostas.gerarResposta', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Respostas/alterarResposta/(:num)', 'Respostas::alterarResposta/$1', ['as'=>'alterarResposta', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Respostas/gerarRespostaContestacao/(:num)', 'Respostas::gerarRespostaContestacao/$1', ['as'=>'Respostas.gerarRespostaContestacao', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Respostas/marcarRespondido/(:num)', 'Respostas::marcarRespondido/$1', ['as'=>'Respostas.marcarRespondido', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Perguntas', 'Perguntas::index', ['filter'=>'adminauth:candidatos']);
-    $routes->post('Perguntas/registrar', 'Perguntas::registrar', ['filter'=>'adminauth:candidatos']);
-    $routes->get('Perguntas/formularioCadastro', 'Perguntas::formularioCadastro', ['as'=>'Perguntas.formularioCadastro', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Perguntas/formularioAlteracao/(:num)', 'Perguntas::formularioAlteracao/$1', ['as'=>'Perguntas.formularioAlteracao', 'filter'=>'adminauth:candidatos']);
-    $routes->get('Perguntas/getPerguntas/', 'Perguntas::getPerguntas/', ['as'=>'Perguntas.getPerguntas', 'filter'=>'adminauth:candidatos']);
-    $routes->post('Perguntas/deletar', 'Perguntas::deletar', ['filter'=>'adminauth:candidatos']);
-    $routes->get('Migrador/migrar', 'Migrador::migrar', ['filter'=>'adminauth:superadmin']);
-    $routes->get('Migrador/adequarContratos', 'Migrador::adequarContratos', ['filter'=>'adminauth:superadmin']);
 
     /* ============================================================
      * Controle de Acesso - Usuários e Serviços

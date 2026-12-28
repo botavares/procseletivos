@@ -17,6 +17,11 @@ class CandidatosService{
         return $this->candidatosRepository->buscarPorProcessoCargo($idProcesso, $idCargo);
     }
 
+    public function listarCandidatoCpf(string $cpf): ?object
+    {
+        return $this->candidatosRepository->buscarPorCpf($cpf);
+    }
+
     public function listarCandidatoId($processo,$cargo,$id){
         $candidato = $this->candidatosRepository->buscarPorId($processo,$cargo,$id);
         $experiencias = $this->candidatosRepository->buscarExperiencias($processo,$cargo,$id);

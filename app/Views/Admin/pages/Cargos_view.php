@@ -74,7 +74,7 @@
 											</a>
 										</td>
 											<td class="text-center">
-												<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo $valueCargos->pk_id_cargo . '|' . $valueCargos->ds_nome_cargo ?>">
+												<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo esc($valueCargos->pk_id_cargo . '|' . $valueCargos->ds_nome_cargo) ?>">
 													<i class="fas fa-trash"></i>
 												</button>
 											</td>

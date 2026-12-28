@@ -1,14 +1,125 @@
 <div class="content-wrapper">
-    <section class="content pt-3">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1><?php echo esc($titulo) ?></h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="<?php echo base_url_adm('Dashboard') ?>">Home</a></li>
+                        <?php if (!empty($dadosCandidato)): ?>
+                            <li class="breadcrumb-item">
+                                <a href="<?php echo base_url_adm('Candidatos/' . $dadosCandidato['idProcesso'] . '/' . $dadosCandidato['idCargo']) ?>">Candidatos</a>
+                            </li>
+                        <?php endif; ?>
+                        <li class="breadcrumb-item active">Histórico de Recursos</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content pb-4">
         <div class="container-fluid">
             <div class="row justify-content-center">
-                <div class="col-lg-12 col-md-12">
+                <div class="col-lg-10 col-md-12">
+
+                    <!-- VOLTAR -->
+                    <div class="mb-2">
+                        <?php if (!empty($dadosCandidato)): ?>
+                            <a href="<?php echo base_url_adm('Candidatos/' . $dadosCandidato['idProcesso'] . '/' . $dadosCandidato['idCargo']); ?>"
+                               class="btn btn-warning btn-sm">
+                                <i class="fas fa-arrow-left mr-1"></i> Voltar
+                            </a>
+                        <?php else: ?>
+                            <a href="<?php echo base_url_adm('Dashboard'); ?>"
+                               class="btn btn-warning btn-sm">
+                                <i class="fas fa-arrow-left mr-1"></i> Voltar
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- MENSAGENS -->
+                    <?php if(session()->has('error')): ?>
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                <?php foreach(session()->getFlashdata('error') as $valueError): ?>
+                                    <li><?php echo esc($valueError); ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if(session()->has('success')): ?>
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <?php echo esc(session()->getFlashdata('success')); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($dadosCandidato)): ?>
+                        <?php
+                            $cand          = $dadosCandidato['candidato'];
+                            $nomeCandidato = $cand->ds_nome ?? '';
+                            $partesNome    = preg_split('/\s+/', trim($nomeCandidato));
+                            $primeiroNome  = $partesNome[0] ?? '';
+                            $ultimoNome    = $partesNome[count($partesNome) - 1] ?? '';
+                            $iniciais      = strtoupper(mb_substr($primeiroNome, 0, 1) . mb_substr($ultimoNome, 0, 1));
+                            if ($iniciais === '') {
+                                $iniciais = 'NA';
+                            }
+                        ?>
+
+                        <!-- PAINEL DO CANDIDATO -->
+                        <div class="card card-outline card-info mb-3">
+                            <div class="card-body py-3">
+                                <div class="d-flex align-items-center flex-wrap">
+                                    <div class="rounded-circle bg-info text-white d-flex justify-content-center align-items-center font-weight-bold shadow-sm mr-3"
+                                         style="width:64px;height:64px;font-size:1.5rem;flex:0 0 64px;">
+                                        <?php echo esc($iniciais) ?>
+                                    </div>
+                                    <div class="mr-auto">
+                                        <h5 class="mb-1 font-weight-bold text-dark mb-0">
+                                            <?php echo esc(strtoupper($nomeCandidato)) ?>
+                                        </h5>
+                                        <div class="small text-muted mt-1">
+                                            <?php if (!empty($cand->ds_cpf)): ?>
+                                                <span class="mr-3"><i class="fas fa-id-card mr-1"></i><?php echo mask($cand->ds_cpf, '###.###.###-##') ?></span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($cand->ds_nascimento)): ?>
+                                                <span class="mr-3"><i class="far fa-calendar mr-1"></i><?php echo date('d/m/Y', strtotime($cand->ds_nascimento)) ?></span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($cand->ds_email)): ?>
+                                                <span><i class="far fa-envelope mr-1"></i><?php echo esc($cand->ds_email) ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <div class="text-right mt-2">
+                                        <?php if (!empty($numeroProcesso)): ?>
+                                            <span class="badge badge-light border px-3 py-2 mb-1">
+                                                <i class="fas fa-file-contract text-info mr-1"></i> Processo Nº <?php echo esc($numeroProcesso) ?>
+                                            </span><br>
+                                        <?php endif; ?>
+                                        <?php if (!empty($nomeCargo)): ?>
+                                            <span class="badge badge-light border px-3 py-2">
+                                                <i class="fas fa-briefcase text-info mr-1"></i> <?php echo esc($nomeCargo) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    <?php endif; ?>
+
+                    <!-- HISTÓRICO DE RECURSOS -->
                     <div class="card card-outline card-primary shadow-sm">
                         <!-- HEADER -->
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h3 class="card-title m-0">
                                 <i class="fas fa-history mr-2"></i>
-                                <?php echo esc($titulo); ?>
+                                Histórico de Alterações
                             </h3>
                         </div>
 

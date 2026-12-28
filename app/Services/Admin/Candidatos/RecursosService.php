@@ -12,11 +12,18 @@ use App\Models\Admin\CargosAperfeicoamentosModel;
 use App\Models\Admin\CargosCriteriosAdicionaisModel;
 
 class RecursosService {
+    use TransactionalTrait;
+
+    public function __construct(?\Config\Database $db = null)
+    {
+        $this->db = $db ?? \Config\Database::connect();
+    }
 
     public function aplicarRecursos(int $idProcesso, int $idCargo, int $idCandidato, array $recursos){
         $protocolo = $recursos['ds_protocolo'] ?? '';
 
         return $this->transactional(function () use($idProcesso, $idCargo, $idCandidato, $protocolo, $recursos){
+            // se o campo de experiencias for aceito a alteração, então atualiza o banco de dados com os novos valores
             $this->salvarCategoria(
                 'experiencias',
                 $idProcesso,
@@ -30,7 +37,7 @@ class RecursosService {
                 'fk_id_experiencia',
                 new CargosExperienciasModel()
             );
-
+            // se o campo de escolaridades for aceito a alteração, então atualiza o banco de dados com os novos valores
             $this->salvarCategoria(
                 'escolaridades',
                 $idProcesso,
@@ -44,7 +51,7 @@ class RecursosService {
                 'fk_id_escolaridade',
                 new CargosEscolaridadesModel()
             );
-
+            // se o campo de aperfeiçoamentos for aceito a alteração, então atualiza o banco de dados com os novos valores
             $this->salvarCategoria(
                 'aperfeicoamentos',
                 $idProcesso,
@@ -58,7 +65,7 @@ class RecursosService {
                 'fk_id_curso',
                 new CargosAperfeicoamentosModel()
             );
-
+            // se o campo de criterios adicionais for aceito a alteração, então atualiza o banco de dados com os novos valores
             $this->salvarCategoria(
                 'criterios',
                 $idProcesso,

@@ -5,8 +5,16 @@ use DateTime;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 use App\Services\Admin\Relatorios\RelatoriosService;
+use App\Services\Admin\Relatorios\RelatoriosFormService;
 
 class Relatorios extends BaseController{
+
+    /*==================================================================================
+    * MENU DE RELATÓRIOS
+    *==================================================================================*/
+    public function index(){
+        return redirect()->to(base_url_adm('Dashboard'));
+    }
 
     /*==================================================================================
     * RENDERIZAÇÃO DE FORMULÁRIOS

@@ -31,13 +31,4 @@ class CandidatosModel extends Model
         'ds_celular' => 'required',
         'ds_email' => 'required',
     ];
-
-    public function listarCadastradoId($id)
-    {
-        $this->select('tb_cadastrados.*, tb_dados_academicos.*');
-        //$this->join('tb_dados_academicos', 'tb_cadastrados.pk_id_cadastrado = tb_dados_academicos.pk_id_cadastrado');
-        $this->where('tb_cadastrados.pk_id_cadastrado', $id);
-        $this->orderBy('tb_cadastrados.ds_nome', 'asc');
-        return $this->first();
-    }
 }

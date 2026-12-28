@@ -89,7 +89,7 @@
 											</a>
 										</td>
 										<td class="text-center">
-											<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo $item->pk_id_curso . '|' . $item->ds_nome_curso ?>">
+											<button type="button" class="btn btn-danger btn-sm deleteItem" data-id="<?php echo esc($item->pk_id_curso . '|' . $item->ds_nome_curso) ?>">
 												<i class="fas fa-trash"></i>
 											</button>
 										</td>

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="<?= base_url("public/publica/external/css/contrast.css") ?>">
   <link rel="stylesheet" href="<?= base_url("public/publica/external/css/padroes.css") ?>">
 
-  <script>
+  <script <?= csp_script_nonce() ?>>
     const BASE_URL = '<?= base_url() ?>';
   </script>
 </head>

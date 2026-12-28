@@ -58,7 +58,7 @@ final class AdminAuthFilterTest extends CIUnitTestCase
 
         $this->assertNotNull($resposta);
         $this->assertSame(302, $resposta->getStatusCode());
-        $this->assertSame('http://example.com/adm/login', $resposta->getHeaderLine('Location'));
+        $this->assertSame(base_url('adm/login'), $resposta->getHeaderLine('Location'));
     }
 
     public function testUsuarioSemAdministradorNaoAcessaRotasAdministrativas(): void
@@ -75,7 +75,7 @@ final class AdminAuthFilterTest extends CIUnitTestCase
 
         $this->assertNotNull($resposta);
         $this->assertSame(302, $resposta->getStatusCode());
-        $this->assertSame('http://example.com/adm/Dashboard', $resposta->getHeaderLine('Location'));
+        $this->assertSame(base_url_adm('Dashboard'), $resposta->getHeaderLine('Location'));
     }
 
     public function testAdministradorAcessaRotasAdministrativas(): void
