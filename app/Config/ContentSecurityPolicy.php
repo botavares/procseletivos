@@ -67,10 +67,11 @@ class ContentSecurityPolicy extends BaseConfig
 
     /**
      * Defines the origins from which images can be loaded.
+     * Permite 'self' e data URIs (ex.: SVG inline do gov.br e ícones base64).
      *
      * @var string|string[]
      */
-    public $imageSrc = 'self';
+    public $imageSrc = ['self', 'data:'];
 
     /**
      * Restricts the URLs that can appear in a page's `<base>` element.
