@@ -1,13 +1,7 @@
 <?php
 
-// Proteção contra acesso direto se o VirtualHost estiver mal configurado
-if (isset($_SERVER['DOCUMENT_ROOT']) && realpath(__FILE__) === realpath($_SERVER['DOCUMENT_ROOT'] . '/index.php')) {
-    header('HTTP/1.1 403 Forbidden');
-    exit('Acesso negado.');
-}
-
 // Check PHP version.
-$minPhpVersion = '8.3'; // If you update this, don't forget to update `spark`.
+$minPhpVersion = '8.2'; // If you update this, don't forget to update `spark`.
 if (version_compare(PHP_VERSION, $minPhpVersion, '<')) {
     $message = sprintf(
         'Your PHP version must be %s or higher to run CodeIgniter. Current version: %s',
@@ -18,8 +12,8 @@ if (version_compare(PHP_VERSION, $minPhpVersion, '<')) {
     exit($message);
 }
 
-// Path to the front controller (this file)
-define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR);
+// Path to the front controller (public directory)
+define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR);
 
 // Ensure the current directory is pointing to the front controller's directory
 chdir(FCPATH);
@@ -34,9 +28,7 @@ chdir(FCPATH);
  */
 
 // Load our paths config file
-// This is the line that might need to be changed, depending on your folder structure.
-require FCPATH . 'app/Config/Paths.php';
-// ^^^ Change this line if you move your application folder
+require FCPATH . '../app/Config/Paths.php';
 
 $paths = new Config\Paths();
 

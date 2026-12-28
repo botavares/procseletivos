@@ -3,7 +3,7 @@
 // Correção para FastCGI no Windows: SCRIPT_NAME vem com caminho absoluto do disco
 // Isso quebra a detecção de URI do CI4. Forçamos o valor correto.
 if (isset($_SERVER['SCRIPT_NAME']) && (strpos($_SERVER['SCRIPT_NAME'], 'C:/') === 0 || strpos($_SERVER['SCRIPT_NAME'], 'c:/') === 0)) {
-    $_SERVER['SCRIPT_NAME'] = '/servicos/procseletivos/public/index.php';
+    $_SERVER['SCRIPT_NAME'] = '/procseletivos/public/index.php';
 }
 
 // Correção para FastCGi no Windows:
@@ -40,7 +40,7 @@ if (isset($_SERVER['QUERY_STRING']) && strpos($_SERVER['QUERY_STRING'], '/') ===
 }
 
 // Check PHP version.
-$minPhpVersion = '8.3'; // If you update this, don't forget to update `spark`.
+$minPhpVersion = '8.2'; // If you update this, don't forget to update `spark`.
 if (version_compare(PHP_VERSION, $minPhpVersion, '<')) {
     $message = sprintf(
         'Your PHP version must be %s or higher to run CodeIgniter. Current version: %s',
