@@ -212,7 +212,7 @@ php spark list
 - **SO**: Windows (Laragon)
 - **PHP**: 8.3+
 - **Banco**: MySQL (via MySQLi)
-- **Servidor local**: Apache/Nginx via Laragon; public admin acessível em `http://localhost/servicos/procseletivos/adm`
+- **Servidor local**: Apache via Laragon; vhost `servicos.test` (docroot `C:/laragon/www/servicos`, topologia idêntica à de produção). Público em `http://servicos.test/procseletivos/` e admin em `http://servicos.test/procseletivos/adm`; `app.baseURL` deve conter o subcaminho `/procseletivos/`
 
 **Comandos úteis do ambiente:**
 

@@ -65,8 +65,8 @@
 									<?php foreach ($titulosTabela as $tituloColuna): ?>
 										<th class="text-center"><?php echo esc($tituloColuna) ?></th>
 									<?php endforeach; ?>
-									<th class="text-center" style="width: 70px;">Alterar</th>
-									<th class="text-center" style="width: 70px;">Excluir</th>
+									<th class="text-center wpx-70">Alterar</th>
+									<th class="text-center wpx-70">Excluir</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -99,7 +99,7 @@
 						</table>
 						</div>
 
-						<div id="gridPorCargo" style="display: none;">
+						<div id="gridPorCargo" class="js-hidden">
 							<table id="tabela-paginada-cargo" class="table table-sm table-bordered table-striped table-hover minhaDataTable mb-0">
 								<thead class="thead-light">
 									<tr>

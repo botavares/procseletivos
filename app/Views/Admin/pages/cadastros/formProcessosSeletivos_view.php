@@ -45,7 +45,7 @@
 			<div class="row">
 				<!-- COLUNA ESQUERDA: CARDS INFORMATIVOS FIXOS -->
 				<div class="col-lg-4 col-md-12">
-					<div class="sticky-top" style="top: 10px; z-index: 1020;">
+					<div class="sticky-top sticky-toolbar">
 
 						<!-- CARD 1: DADOS DO PROCESSO -->
 						<div class="card card-outline card-primary mb-3">
@@ -58,7 +58,7 @@
 								<table class="table table-sm table-borderless mb-0">
 									<tbody>
 										<tr>
-											<td class="py-1" style="width: 45%;"><strong>Número:</strong></td>
+											<td class="py-1 w-45pct"><strong>Número:</strong></td>
 											<td class="py-1" id="preview-numero-processo">
 												<?php if (!empty($dados->nm_numero_processo) && !empty($dados->nm_ano_processo)): ?>
 													<?= esc(formatarNumeroEdital(($dados->nm_numero_processo ?? '') . ($dados->nm_ano_processo ?? ''))) ?>
@@ -116,7 +116,7 @@
 									<ul class="list-group list-group-flush">
 										<?php foreach ($cargos as $cargo): ?>
 											<li class="list-group-item py-1 px-0 d-flex justify-content-between align-items-start">
-												<span class="small text-truncate mr-2" style="max-width: 75%;" title="<?= esc($cargo->ds_nome_cargo ?? '') ?>">
+												<span class="small text-truncate mr-2 mw-75pct" title="<?= esc($cargo->ds_nome_cargo ?? '') ?>">
 													<i class="fas fa-briefcase text-secondary mr-1"></i>
 													<?= esc($cargo->ds_nome_cargo ?? 'Cargo não informado') ?>
 												</span>
@@ -151,7 +151,7 @@
 											$existeArquivo = !empty($doc->ds_arquivo) && file_exists($caminhoArquivo) && is_file($caminhoArquivo);
 											?>
 											<li class="list-group-item py-1 px-0 d-flex justify-content-between align-items-start">
-												<div class="small text-truncate mr-2" style="max-width: 75%;" title="<?= esc($tipoLabel) ?> <?= $numeroDoc ?>">
+												<div class="small text-truncate mr-2 mw-75pct" title="<?= esc($tipoLabel) ?> <?= $numeroDoc ?>">
 													<i class="fas fa-file-alt text-primary mr-1"></i>
 													<?= esc($tipoLabel) ?> <small class="text-muted"><?= $numeroDoc ?></small>
 												</div>
@@ -185,7 +185,7 @@
 								</h6>
 							</div>
 							<div class="card-body p-2">
-								<div class="d-flex flex-column" style="gap: 6px;">
+								<div class="d-flex flex-column gap-6px">
 											<?php if (!empty($dados->pk_id_processo) && ($podeDocumentos ?? false)): ?>
 												<a href="<?= base_url_adm('ProcessosDocumentos/formularioCadastro/' . $dados->pk_id_processo . '/from/alteracao') ?>"
 												   class="btn btn-outline-primary btn-sm">

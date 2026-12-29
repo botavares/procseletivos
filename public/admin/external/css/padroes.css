@@ -270,3 +270,25 @@ TOOL TIP E TOOL TIP TEXT PARA EXPLICAÇÕES
 	font-size:1em;
 }
 
+/* ================================================================
+   Utilidades CSP — substituem estilos inline das views do admin
+   ================================================================ */
+/* Sem !important: estilos inline aplicados via CSSOM (jQuery .show(),
+   el.style.display) devem poder sobrepor este estado inicial. */
+.js-hidden{display:none;}
+
+.wpx-60{width:60px;}
+.wpx-70{width:70px;}
+.wpx-100{width:100px;}
+.wpx-120{width:120px;}
+.wpx-160{width:160px;}
+.wpx-260{width:260px;}
+.w-45pct{width:45%;}
+.mw-75pct{max-width:75%;}
+.td-nowrap-280{min-width:280px;white-space:nowrap;}
+.pt-5px{padding-top:5px;}
+.gap-6px{gap:6px;}
+.sticky-toolbar{top:10px;}
+.avatar-64{width:64px;height:64px;font-size:1.5rem;flex:0 0 64px;}
+
+

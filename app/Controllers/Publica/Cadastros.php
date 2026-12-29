@@ -68,8 +68,13 @@ class Cadastros extends BaseController
         }
 
         if (!checklogged()) {
+            // Marca a intenção do login pela inscrição: após validado,
+            // retornar à página de cadastros com o processo da sessão
+            session()->set('govbr_destino', 'Cadastros');
+            session()->set('govbr_processo', $this->request->getGet('processo') ?? '');
+
             return redirect()->to(
-                'https://app.prefeituradivinopolis.com.br/app/7ddde5c6897f39b7b139238d0dd94d7f?destino=Cadastros'
+                'https://app.prefeituradivinopolis.com.br/app/7ddde5c6897f39b7b139238d0dd94d7f?destino=Cadastros' .'&processo=' . ($this->request->getGet('processo') ?? '')
             );
         }
 
@@ -338,7 +343,6 @@ class Cadastros extends BaseController
 
     public function loginGovBr(){
         $user    = $this->request->getVar('user');
-        $destino = $this->request->getVar('destino') ?? 'Home';
 
         if (empty($user)) {
             return $this->response
@@ -349,9 +353,8 @@ class Cadastros extends BaseController
         $resultado = $this->govBrService->autenticar($user);
         if (!$resultado->sucesso) {
             log_message('error', 'Gov.BR Auth Error: ' . $resultado->erro);
-            return $this->response
-                ->setStatusCode(ResponseInterface::HTTP_UNAUTHORIZED)
-                ->setJSON(['error' => 'Falha na autenticação', 'details' => $resultado->erro]);
+            return redirect()->to('Home')
+                ->with('mensagemError', 'Falha na autenticação Gov.BR. Tente novamente.');
         }
 
         $dataSession = $this->govBrService->prepararDadosSessao($resultado->dados, $user);
@@ -365,16 +368,42 @@ class Cadastros extends BaseController
         $this->sessaoService->definirUsuario($dataSession);
         log_message('info', "Usuário {$dataSession['nome']} ({$dataSession['cpf']}) autenticado via Gov.BR");
 
+        // O destino é definido pelo botão que iniciou o login (sessão);
+        // o parâmetro do gateway serve apenas como padrão de segurança
+        $destino  = session('govbr_destino') ?: ($this->request->getVar('destino') ?? 'Home');
+        $processo = session('govbr_processo') ?: '';
+        session()->remove('govbr_destino');
+        session()->remove('govbr_processo');
+
+        if (!preg_match('/^Home$|^Cadastros(\?processo=\d+)?$/', $destino)) {
+            $destino = 'Home';
+        }
+
+        if ($destino === 'Cadastros' && $processo !== '' && ctype_digit((string) $processo)) {
+            $destino .= '?processo=' . $processo;
+        }
+
         return redirect()->to($destino);
     }
 
     public function logOut()
     {
         $usuario = $this->sessaoService->obterUsuario();
-        $su = $usuario['su'] ?? null;
+        $su = (string) ($usuario['su'] ?? '');
+
+        // 1) Encerra a sessão local (limpa os dados e regenera o ID/cookie)
         $this->sessaoService->destruir();
-        log_message('info', "Logout realizado para sessão: {$su}");
-        return redirect()->route('home');
+        log_message('info', "Logout Gov.BR realizado para sessão: {$su}");
+
+        // 2) Encerra a sessão do Login Único gov.br e retorna à capa,
+        //    de modo que a próxima visita exija nova autenticação
+        // (no modo mock, retorna direto à capa sem tocar no gov.br real)
+        if (env('GOVBR_MOCK_LOGIN')) {
+            return redirect()->to(base_url());
+        }
+
+        return redirect()
+            ->to('https://sso.acesso.gov.br/logout?post_logout_redirect_uri=' . urlencode(base_url()));
     }
 
     public function detalhesRecurso($protocolo, $camada1 = '', $camada2 = 'pages', $page = 'DetalhesRecurso')

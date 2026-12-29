@@ -55,6 +55,7 @@ class ContentSecurityPolicy extends BaseConfig
      * Lists allowed scripts' URLs.
      * Domínios do gov.br, VLibras (plugin oficial é servido por CDN), Font Awesome e CDN padrão.
      * 'unsafe-hashes' cobre handlers inline auditados (ex.: window.toggleContrast()).
+     * Hash de string vazia: handlers "onxxx=''" atribuídos por jquery.maskedinput.js (admin).
      *
      * @var string|string[]
      */
@@ -67,12 +68,16 @@ class ContentSecurityPolicy extends BaseConfig
         'https://us-assets.i.posthog.com',
         'unsafe-hashes',
         'sha256-3RGTS3FssO+DNdFyEDSzvhU/w5fwaYfkWDZW5vM6aKk=',
+        'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=',
     ];
 
     /**
      * Lists allowed stylesheets' URLs.
      * Domínios do gov.br, Google Fonts (admin), Font Awesome e CDN padrão.
      * 'unsafe-hashes' + hash do VLibras cobrem estilos inline aplicados pelo plugin oficial.
+     * Hashes do admin (Report-Only Dashboard/tables): 'display:none' e '1'/'0' são atributos
+     * de estilo aplicados pelo DataTables em runtime; ixVUG é o <style> injetado por
+     * all.min.js (Font Awesome 6).
      *
      * @var string|string[]
      */
@@ -86,6 +91,10 @@ class ContentSecurityPolicy extends BaseConfig
         'sha256-6yGv3aB3hfTEfPXLLsjWJS7qLg4GUsRrepEaeQbZIY0=',
         'sha256-awytb91xnVLWJuWz5AwdV5dAJPERvSsx0KrWWhJuNnM=',
         'sha256-aONVQQvH1cFuvg38jkGtM/thDaulvTnuyax++NvB8kA=',
+        'sha256-aqNNdDLnnrDOnTNdkJpYlAxKVJtLt9CtFLklmInuUAE=',
+        'sha256-a4ayc/80/OGda4BO/1o/V0etpOqiLx1JwB5S3beHW0s=',
+        'sha256-X+zrZv/IbzjZUnhsbWlsecLbwjndTpG0ZynXOif7V+k=',
+        'sha256-ixVUGs3ai0rMA0pgIVBN0KVlYbQip7/5SGmnUwJPNqE=',
     ];
 
     /**

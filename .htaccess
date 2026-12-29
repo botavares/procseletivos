@@ -5,6 +5,11 @@ Options -Indexes
     RewriteEngine On
     RewriteBase /procseletivos/
 
+    # Página inicial do diretório: garantir passagem pelo front-controller
+    # (fcgid entrega SCRIPT_NAME sem o caminho da URL nas entradas diretas,
+    # quebrando o parseRequestURI; passar a rota pela query do chain público)
+    RewriteRule ^$ public/index.php?/home [L,QSA]
+
     # Proteger arquivos sensíveis
     RewriteRule ^\.env - [F,L]
     RewriteRule ^\.git - [F,L]

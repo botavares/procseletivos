@@ -84,12 +84,12 @@
 										<table class="table table-bordered table-striped table-hover">
 											<thead>
 												<tr>
-													<th style="width: 60px;">Ordem</th>
+													<th class="wpx-60">Ordem</th>
 															<th>Tipo</th>
 															<th>Descrição</th>
 													<th>Referência</th>
-														<th style="width: 120px;">Direção</th>
-													<th style="width: 160px;">Ações</th>
+														<th class="wpx-120">Direção</th>
+													<th class="wpx-160">Ações</th>
 												</tr>
 											</thead>
 											<tbody>
@@ -200,7 +200,7 @@
 											</div>
 										</div>
 
-										<div class="col-md-3" id="campo-referencia-container" style="display: none;">
+										<div class="col-md-3 js-hidden" id="campo-referencia-container">
 											<div class="form-group">
 												<label>Referencia <span class="text-danger">*</span></label>
 												<select class="form-control" name="fk_id_referencia" id="fk_id_referencia">
@@ -291,7 +291,7 @@
 						</div>
 					</div>
 					<div class="row">
-						<div class="col-md-6" id="edit-referencia-container" style="display: none;">
+						<div class="col-md-6 js-hidden" id="edit-referencia-container">
 							<div class="form-group">
 								<label>Referencia <span class="text-danger">*</span></label>
 								<select class="form-control" name="fk_id_referencia" id="edit_referencia">

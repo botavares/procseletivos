@@ -48,8 +48,8 @@
 										<?php foreach ($titulosTabela as $tituloColuna): ?>
 											<th class="text-center"><?php echo esc($tituloColuna) ?></th>
 										<?php endforeach; ?>
-										<th class="text-center" style="width: 70px;">Alterar</th>
-										<th class="text-center" style="width: 70px;">Excluir</th>
+										<th class="text-center wpx-70">Alterar</th>
+										<th class="text-center wpx-70">Excluir</th>
 									</tr>
 								</thead>
 								<tbody>

@@ -38,7 +38,7 @@
 										<?php foreach ($titulosTabela as $tituloColuna): ?>
 											<th class="text-center"><?php echo esc($tituloColuna) ?></th>
 										<?php endforeach; ?>
-										<th class="text-center" style="width: 120px;">Histórico do Recurso</th>
+										<th class="text-center wpx-120">Histórico do Recurso</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -46,7 +46,7 @@
 										<tr>
 											<td align="center"><?php echo formatarNumeroEdital($valueCandidato['ds_numero_edital']) ?></td>
 											<td align="center"><?php echo date('d/m/Y', strtotime($valueCandidato['ds_data_cadastro'])) ?></td>
-											<td align="left" style="min-width: 280px; white-space: nowrap;"><?php echo esc($valueCandidato['ds_nome']) ?></td>
+											<td align="left" class="td-nowrap-280"><?php echo esc($valueCandidato['ds_nome']) ?></td>
 											<td align="center"><?php echo date('d/m/Y', strtotime($valueCandidato['ds_nascimento'])) ?></td>
 											<td align="left"><?php echo mask($valueCandidato['ds_celular'], '(##) #####-####') ?></td>
 											<td align="left"><?php echo esc($valueCandidato['ds_email']) ?></td>

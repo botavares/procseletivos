@@ -57,10 +57,10 @@
 									<?php foreach ($titulosTabela as $tituloColuna): ?>
 										<th class="text-center"><?php echo esc($tituloColuna) ?></th>
 									<?php endforeach; ?>
-									<th class="text-center" style="width: 70px;">Aditivo</th>
-									<th class="text-center" style="width: 70px;">Rescisão</th>
-									<th class="text-center" style="width: 70px;">Alterar</th>
-									<th class="text-center" style="width: 70px;">Excluir</th>
+									<th class="text-center wpx-70">Aditivo</th>
+									<th class="text-center wpx-70">Rescisão</th>
+									<th class="text-center wpx-70">Alterar</th>
+									<th class="text-center wpx-70">Excluir</th>
 									</tr>
 								</thead>
 								<tbody>

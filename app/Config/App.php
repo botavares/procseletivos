@@ -23,9 +23,10 @@ class App extends BaseConfig
      * environments.
      * */
     //public string $baseURL = 'http://10.1.1.56:8091/procseletivos/';
-    public string $baseURL = 'https://servicos.prefeituradivinopolis.com.br/procseletivos/';
-    
-	//public string $baseURL = 'http://localhost/servicos/procseletivos/';
+    //public string $baseURL = 'https://servicos.prefeituradivinopolis.com.br/procseletivos/';
+    //public string $baseURL = 'http://procseletivos.test/';
+
+    public string $baseURL = 'http://servicos.test/procseletivos/';
 
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.

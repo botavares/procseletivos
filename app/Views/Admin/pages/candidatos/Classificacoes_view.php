@@ -47,10 +47,10 @@
 								<button type="button" id="btnExportarPlanilha" class="btn btn-success btn-sm mr-2">
 									<i class="fas fa-file-excel"></i> Exportar Planilha
 								</button>
-								<button type="button" id="btnExportarPlanilhaPcd" class="btn btn-success btn-sm mr-2" style="display:none;">
+								<button type="button" id="btnExportarPlanilhaPcd" class="btn btn-success btn-sm mr-2 js-hidden">
 									<i class="fas fa-file-excel"></i> Exportar Planilha PCD
 								</button>
-								<div class="custom-control custom-switch ml-2" style="padding-top: 5px;">
+								<div class="custom-control custom-switch ml-2 pt-5px">
 									<input type="checkbox" class="custom-control-input" id="togglePcd">
 									<label class="custom-control-label" for="togglePcd">Apenas PCD</label>
 								</div>
@@ -95,14 +95,14 @@
 										<?php endif; ?>
 
 										<th class="text-center">PCD</th>
-										<th class="text-center" style="width: 100px;">Exibir Dados</th>
+										<th class="text-center wpx-100">Exibir Dados</th>
 									</tr>
 								</thead>
 								<tbody>
 									<?php foreach ($classificacoes as $classificacao): ?>
 										<tr>
 											<td class="text-center"><?= esc($classificacao['ds_posicao']) ?></td>
-											<td style="min-width: 280px; white-space: nowrap;"><?= esc($classificacao['ds_nome_candidato']) ?></td>
+											<td class="td-nowrap-280"><?= esc($classificacao['ds_nome_candidato']) ?></td>
 
 											<?php if ($ehHomologacao): ?>
 												<td class="text-center"><?= number_format((float)($classificacao['nr_total_experiencias'] ?? 0), 2, ',', '.') ?></td>

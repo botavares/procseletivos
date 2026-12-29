@@ -73,8 +73,7 @@
                         <div class="card card-outline card-info mb-3">
                             <div class="card-body py-3">
                                 <div class="d-flex align-items-center flex-wrap">
-                                    <div class="rounded-circle bg-info text-white d-flex justify-content-center align-items-center font-weight-bold shadow-sm mr-3"
-                                         style="width:64px;height:64px;font-size:1.5rem;flex:0 0 64px;">
+                                    <div class="rounded-circle bg-info text-white d-flex justify-content-center align-items-center font-weight-bold shadow-sm mr-3 avatar-64">
                                         <?php echo esc($iniciais) ?>
                                     </div>
                                     <div class="mr-auto">
@@ -149,7 +148,7 @@
                                 <h3 class="card-title font-weight-bold mb-0">
                                     <i class="fas fa-star mr-2 text-primary"></i>Pontuações Classificatórias
                                 </h3>
-                                <span id="js-cont-indeferidos" class="badge badge-danger ml-3" style="display:none;">0 indeferimento(s)</span>
+                                <span id="js-cont-indeferidos" class="badge badge-danger ml-3 js-hidden">0 indeferimento(s)</span>
                             </div>
                             <div class="card-body">
                                 <div class="alert alert-light border-info px-3 py-2 small text-muted mb-3">

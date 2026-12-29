@@ -65,7 +65,7 @@
 									<thead class="thead-light">
 										<tr>
 											<th class="text-left">Nome do Cargo</th>
-											<th class="text-center" style="width: 120px;">Escolher</th>
+											<th class="text-center wpx-120">Escolher</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -112,10 +112,10 @@
 																							<th class="text-center">Vagas PCD</th>
 																							<th class="text-center">C. Horária</th>
 																							<th class="text-right">Remuneração</th>
-																							<th class="text-center" style="width: 120px;">Alterar</th>
-																							<th class="text-center" style="width: 260px;">Classificatórios</th>
-																							<th class="text-center" style="width: 260px;">Desempate</th>
-																							<th class="text-center" style="width: 100px;">Excluir</th>
+																							<th class="text-center wpx-120">Alterar</th>
+																							<th class="text-center wpx-260">Classificatórios</th>
+																							<th class="text-center wpx-260">Desempate</th>
+																							<th class="text-center wpx-100">Excluir</th>
 																</tr>
 										</thead>
 										<tbody>

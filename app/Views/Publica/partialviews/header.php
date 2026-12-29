@@ -104,11 +104,9 @@
 
         <!-- Login -->
         <div class="header-login">
-          <a href="<?= base_url("Home/acessarGovBr") ?>">
-            <button class="br-sign-in small">
-              <i class="fas fa-user"></i>
-              <span>Entrar com gov.br</span>
-            </button>
+          <a href="<?= base_url("Home/acessarGovBr") ?>" class="br-sign-in small">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span>Entrar com gov.br</span>
           </a>
         </div>
 
@@ -154,7 +152,7 @@
                                     <span class="content">Serviços Digitais</span>
                                     </a>
 
-                                    <a class="menu-item divider" href="<?= base_url("logOut") ?>">
+                                    <a class="menu-item divider" href="<?= base_url("Cadastros/logOut") ?>">
                                     <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
                                     <span class="content">Sair</span>
                                     </a>

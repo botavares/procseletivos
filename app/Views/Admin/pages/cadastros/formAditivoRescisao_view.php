@@ -73,7 +73,7 @@ $isAditivo = ($acao ?? 'aditivo') === 'aditivo';
 										</div>
 									</div>
 
-									<div class="row" id="campos-lotacao" style="display: none;">
+									<div class="row js-hidden" id="campos-lotacao">
 										<div class="col-md-6">
 											<div class="form-group">
 												<label>Novo setor de lotação <span class="text-danger">*</span></label>

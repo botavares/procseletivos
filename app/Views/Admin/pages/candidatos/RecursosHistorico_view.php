@@ -75,8 +75,7 @@
                         <div class="card card-outline card-info mb-3">
                             <div class="card-body py-3">
                                 <div class="d-flex align-items-center flex-wrap">
-                                    <div class="rounded-circle bg-info text-white d-flex justify-content-center align-items-center font-weight-bold shadow-sm mr-3"
-                                         style="width:64px;height:64px;font-size:1.5rem;flex:0 0 64px;">
+                                    <div class="rounded-circle bg-info text-white d-flex justify-content-center align-items-center font-weight-bold shadow-sm mr-3 avatar-64">
                                         <?php echo esc($iniciais) ?>
                                     </div>
                                     <div class="mr-auto">

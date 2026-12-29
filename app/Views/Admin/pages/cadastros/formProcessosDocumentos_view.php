@@ -148,12 +148,12 @@
 										   inputmode="numeric" maxlength="10" />
 								</div>
 
-								<div class="form-group col-md-3" id="grupoFkIdCargo" style="display: none;">
+								<div class="form-group col-md-3 js-hidden" id="grupoFkIdCargo">
 									<label for="fk_id_cargo">Cargo vinculado à Convocação <span class="text-danger">*</span></label>
 									<select class="form-control" id="fk_id_cargo" name="fk_id_cargo">
 										<option value="">Selecione...</option>
 									</select>
-									<small id="avisoSemCargo" class="form-text text-danger" style="display: none;">
+									<small id="avisoSemCargo" class="form-text text-danger js-hidden">
 										Não existem cargos vinculados a este processo.
 									</small>
 								</div>
@@ -171,7 +171,7 @@
 										<select class="form-control" id="nm_documento_retificado" name="nm_documento_retificado">
 											<option value="0">Selecione...</option>
 										</select>
-										<small id="avisoSemEdital" class="form-text text-danger" style="display: none;">
+										<small id="avisoSemEdital" class="form-text text-danger js-hidden">
 											Não existe Edital de Abertura para este processo.
 										</small>
 									</div>
@@ -232,9 +232,9 @@
 														<th class="text-center">Nº/Ano</th>
 														<th class="text-left">Código Oficial</th>
 														<th class="text-center">Vigente</th>
-														<th class="text-center" style="width: 120px;">Visualizar</th>
-														<th class="text-center" style="width: 120px;">Alterar</th>
-														<th class="text-center" style="width: 120px;">Excluir</th>
+														<th class="text-center wpx-120">Visualizar</th>
+														<th class="text-center wpx-120">Alterar</th>
+														<th class="text-center wpx-120">Excluir</th>
 													</tr>
 												</thead>
 														<tbody>

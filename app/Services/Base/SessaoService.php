@@ -118,6 +118,8 @@ class SessaoService implements ISessaoService
             'cpf'       => null,
             'protocolo_autenticado' => null,
             'ultima_atividade'      => null,
+            'govbr_destino'         => null,
+            'govbr_processo'        => null,
         ]);
         // Regenera o ID da sessão para invalidar o cookie antigo
         $session->regenerate(true);

@@ -66,13 +66,13 @@
         const cargos = buscarCargosDoProcesso(processoId);
 
         if (cargos.length === 0) {
-            avisoSemCargo.style.display = '';
+            avisoSemCargo.classList.remove('js-hidden');
             cargoSelect.value = '';
             cargoSelect.removeAttribute('required');
             return;
         }
 
-        avisoSemCargo.style.display = 'none';
+        avisoSemCargo.classList.add('js-hidden');
         cargos.forEach(function (cargo) {
             const option = document.createElement('option');
             option.value = cargo.cargoId;
@@ -90,12 +90,12 @@
         const editais = buscarEditaisDoProcesso();
 
         if (editais.length === 0) {
-            avisoSemEdital.style.display = '';
+            avisoSemEdital.classList.remove('js-hidden');
             retificarSelect.value = '0';
             return;
         }
 
-        avisoSemEdital.style.display = 'none';
+        avisoSemEdital.classList.add('js-hidden');
         editais.forEach(function (edital) {
             const option = document.createElement('option');
             option.value = edital.id;
@@ -204,22 +204,22 @@
                 retificarSelect.removeAttribute('required');
                 retificarSelect.value = '0';
                 if (avisoSemEdital) {
-                    avisoSemEdital.style.display = 'none';
+                    avisoSemEdital.classList.add('js-hidden');
                 }
             }
         }
 
         if (grupoFkIdCargo && cargoSelect) {
             if (tipo === tipoEditalConvocacao) {
-                grupoFkIdCargo.style.display = '';
+                grupoFkIdCargo.classList.remove('js-hidden');
                 cargoSelect.setAttribute('required', 'required');
                 atualizarSelectCargo();
             } else {
-                grupoFkIdCargo.style.display = 'none';
+                grupoFkIdCargo.classList.add('js-hidden');
                 cargoSelect.removeAttribute('required');
                 cargoSelect.value = '';
                 if (avisoSemCargo) {
-                    avisoSemCargo.style.display = 'none';
+                    avisoSemCargo.classList.add('js-hidden');
                 }
             }
         }

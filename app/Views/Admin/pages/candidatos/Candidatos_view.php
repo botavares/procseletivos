@@ -47,10 +47,10 @@
 								<button type="button" id="btnExportarPlanilha" class="btn btn-success btn-sm mr-2">
 									<i class="fas fa-file-excel"></i> Exportar Planilha
 								</button>
-								<button type="button" id="btnExportarPlanilhaPcd" class="btn btn-success btn-sm mr-2" style="display:none;">
+								<button type="button" id="btnExportarPlanilhaPcd" class="btn btn-success btn-sm mr-2 js-hidden">
 									<i class="fas fa-file-excel"></i> Exportar Planilha PCD
 								</button>
-								<div class="custom-control custom-switch ml-2" style="padding-top: 5px;">
+								<div class="custom-control custom-switch ml-2 pt-5px">
 									<input type="checkbox" class="custom-control-input" id="togglePcd">
 									<label class="custom-control-label" for="togglePcd">Apenas PCD</label>
 								</div>
@@ -65,8 +65,8 @@
 										<th class="text-center"><?php echo esc($tituloColuna) ?></th>
 									<?php endforeach; ?>
 										<th class="text-center">PCD</th>
-										<th class="text-center" style="width: 100px;">Exibir Dados</th>
-										<th class="text-center" style="width: 100px;">Situação</th>
+										<th class="text-center wpx-100">Exibir Dados</th>
+										<th class="text-center wpx-100">Situação</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -74,7 +74,7 @@
 										<tr data-pcd="<?= (($valueCandidato['ds_possui_pne'] ?? 0) == 1) ? '1' : '0' ?>">
                                         <td align="center"><?php echo formatarNumeroEdital($valueCandidato['ds_numero_edital']) ?></td>
                                         <td align="center"><?php echo date('d/m/Y', strtotime($valueCandidato['ds_data_cadastro'])) ?></td>
-                                        <td align="left" style="min-width: 280px; white-space: nowrap;"><?php echo esc($valueCandidato['ds_nome']) ?></td>
+                                        <td align="left" class="td-nowrap-280"><?php echo esc($valueCandidato['ds_nome']) ?></td>
                                         <td align="center"><?php echo date('d/m/Y', strtotime($valueCandidato['ds_nascimento'])) ?></td>
                                         <td align="left"><?php echo mask($valueCandidato['ds_celular'], '(##) #####-####') ?></td>
                                         <td align="left"><?php echo esc($valueCandidato['ds_email']) ?></td>

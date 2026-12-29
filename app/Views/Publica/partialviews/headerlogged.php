@@ -139,7 +139,7 @@
             </button>
             <!--DROPDWON-->
             <div id="user-dropdown" class="br-list" hidden role="menu">
-                <a class="br-item text-info" href="<?= base_url("logOut") ?>" role="menuitem">
+                <a class="br-item text-info" href="<?= base_url("Cadastros/logOut") ?>" role="menuitem">
                     <i class="fas fa-sign-out-alt mr-2"></i> Sair
                 </a>
             </div>
@@ -191,7 +191,7 @@
                 <span class="content">Serviços Digitais</span>
               </a>
 
-              <a class="menu-item divider" href="<?= base_url("logOut") ?>">
+              <a class="menu-item divider" href="<?= base_url("Cadastros/logOut") ?>">
                 <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
                 <span class="content">Sair</span>
               </a>

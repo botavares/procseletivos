@@ -54,10 +54,10 @@
 										<th class="text-center">Situação</th>
 										<th class="text-center">Início</th>
 										<th class="text-center">Término</th>
-										<th class="text-center" style="width: 100px;">Alterar</th>
-										<th class="text-center" style="width: 100px;">Documentos</th>
-										<th class="text-center" style="width: 100px;">Vincular Cargos</th>
-										<th class="text-center" style="width: 70px;">Excluir</th>
+										<th class="text-center wpx-100">Alterar</th>
+										<th class="text-center wpx-100">Documentos</th>
+										<th class="text-center wpx-100">Vincular Cargos</th>
+										<th class="text-center wpx-70">Excluir</th>
 									</tr>
 									</thead>
 									<tbody>

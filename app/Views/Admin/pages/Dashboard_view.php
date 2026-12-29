@@ -189,7 +189,7 @@
                                     <div class="dash-stat-label">Processos Ativos</div>
                                 </div>
                             </div>
-                            <div class="dash-stat-trend text-info mt-1" style="max-height: 140px; overflow-y: auto;">
+                            <div class="dash-stat-trend text-info mt-1 dash-stat-scroll">
                                 <?php if (!empty($cargosContagem)): ?>
                                     <ul class="list-unstyled mb-0 small">
                                         <?php foreach ($cargosContagem as $item): ?>
@@ -208,7 +208,7 @@
                 </div>
 
                 <!-- Card 3: Invisível -->
-                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 mb-2" style="display: none;">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 mb-2 d-none">
                     <div class="card dash-stat-card">
                         <div class="card-body p-3">
                             <div class="d-flex align-items-center">
@@ -228,7 +228,7 @@
                 </div>
 
                 <!-- Card 4: Invisível -->
-                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 mb-2" style="display: none;">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 mb-2 d-none">
                     <div class="card dash-stat-card">
                         <div class="card-body p-3">
                             <div class="d-flex align-items-center">
@@ -251,6 +251,10 @@
         </div>
     </section>
 </div>
+
+<!-- Espacamento para o footer fixo do AdminLTE (57px): evita que os cards
+     do fim do conteudo fiquem por baixo do copyright -->
+<div class="dash-spacer"></div>
 
 <!-- ================================================================
      MODAL: Escolha Processos Seletivos (Candidatos)
@@ -551,9 +555,8 @@ $(document).ready(function() {
 <!-- ================================================================
      Footer
      ================================================================ -->
-<footer class="main-footer">
-    <div class="float-right d-none d-sm-block"></div>
-    <strong>Copyright &copy; <?php echo date('Y')?> <a href="https://www.divinópolis.mg.gov.br">Prefeitura Municipal de Divinópolis</a></strong>.
+<footer class="main-footer dash-main-footer">
+    <strong>Copyright &copy; <?php echo date('Y')?> <a href="https://www.divinopolis.mg.gov.br">Prefeitura Municipal de Divinópolis</a></strong>.
 </footer>
 
 <aside class="control-sidebar control-sidebar-dark"></aside>

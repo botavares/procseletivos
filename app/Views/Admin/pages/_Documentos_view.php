@@ -52,8 +52,8 @@
 										<th class="text-center">Tipo</th>
 										<th class="text-center">Nº Documento / Ano</th>
 										<th class="text-center">Código Oficial</th>
-										<th class="text-center" style="width: 70px;">Alterar</th>
-										<th class="text-center" style="width: 70px;">Excluir</th>
+										<th class="text-center wpx-70">Alterar</th>
+										<th class="text-center wpx-70">Excluir</th>
 									</tr>
 								</thead>
 								<tbody>
