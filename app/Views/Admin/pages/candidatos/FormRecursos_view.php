@@ -59,7 +59,7 @@
                     ?>
 
                     <form method="POST" action="<?php echo base_url_adm('Recursos/registrar') ?>" enctype="multipart/form-data"
-                          onsubmit="return confirm('Confirma o registro do recurso para este candidato?');">
+                          data-confirm-submit="Confirma o registro do recurso para este candidato?">
 
                         <input type="hidden" name="<?= csrf_token() ?>" value="<?= csrf_hash() ?>" />
                         <input type="hidden" name="recurso-aberto" value="true">
@@ -307,7 +307,7 @@
     </section>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
     // Alternar exibição do motivo do indeferimento
     document.querySelectorAll('.toggle-observacao').forEach(function(checkbox) {
         checkbox.addEventListener('change', function() {

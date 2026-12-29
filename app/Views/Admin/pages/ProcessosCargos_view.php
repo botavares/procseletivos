@@ -237,7 +237,7 @@
 </div>
 
 <script src="<?= base_url('admin/js/processosCargosRepetirEdital.js') ?>"></script>
-<script>
+<script <?= csp_script_nonce() ?>>
 	$(function () {
 		$('.deleteItem').on('click', function () {
 			var id = $(this).data('id');

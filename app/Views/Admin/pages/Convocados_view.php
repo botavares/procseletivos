@@ -115,7 +115,7 @@
 	</section>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
 $(document).ready(function () {
     $('.check-titular').on('change', function () {
         if ($(this).is(':checked')) {

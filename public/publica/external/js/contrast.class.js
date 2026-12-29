@@ -11,6 +11,16 @@
     };
 
     window.toggleContrast = function () { Contrast.toogle(); };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var toggles = document.querySelectorAll('[data-contrast-toggle]');
+        toggles.forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.preventDefault();
+                Contrast.toogle();
+            });
+        });
+    });
     
     Contrast.check();
 

@@ -55,7 +55,7 @@
 
         <!-- CONTRASTE -->
         <div class="header-links">
-          <button class="br-button circle small" onclick="window.toggleContrast()" aria-label="Alto contraste">
+          <button class="br-button circle small" data-contrast-toggle aria-label="Alto contraste">
             <i class="fas fa-adjust"></i>
           </button>
         </div>

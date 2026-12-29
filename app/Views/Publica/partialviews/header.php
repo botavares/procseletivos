@@ -28,8 +28,8 @@
   <script <?= csp_script_nonce() ?>>
     const BASE_URL = '<?= base_url() ?>';
   </script>
-  <script <?= csp_script_nonce() ?> type="text/javascript">
-    		var path = '<?= base_url(); ?>'
+  <script type="text/javascript" <?= csp_script_nonce() ?>>
+   		var path = '<?= base_url(); ?>'
 	</script>
 </head>
 
@@ -79,7 +79,7 @@
             <div class="header">
               <div class="title">Funcionalidades</div>
             </div>
-            <a class="br-item br-button circle small text-center text-info" role="menuitem" onclick="window.toggleContrast()">
+            <a class="br-item br-button circle small text-center text-info" role="menuitem" data-contrast-toggle>
                     <i title="Contraste" alt="Contraste" class="fas fa-adjust mr-2"></i>
                     <span class="text">Contraste</span>
                 </a>

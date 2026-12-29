@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title><?=$titulo_documento?></title>
-<style>
+<style <?= csp_style_nonce() ?>>
     @page {
         margin: 2.5cm 2cm 2.5cm 2cm;
     }

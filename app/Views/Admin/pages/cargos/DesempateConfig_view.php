@@ -52,7 +52,7 @@
 							<?php else: ?>
 								<div class="form-group">
 									<label for="cargo">Cargo:</label>
-									<select class="form-control" name="cargo" id="cargo" onchange="if(this.value) window.location.href = '<?= !empty($idProcesso) ? base_url_adm('CargosDesempateConfig') . '/' . $idProcesso : base_url_adm('CargosDesempateConfig') ?>/' + this.value;">
+									<select class="form-control" name="cargo" id="cargo" data-desempate-cargo data-id-processo="<?= esc($idProcesso ?? '') ?>" data-base-url="<?= base_url_adm('CargosDesempateConfig') ?>">
 										<option value="">-- Selecione --</option>
 										<?php foreach ($cargos as $cargo): ?>
 												<option value="<?= $cargo->pk_id_cargo ?>" <?= ($cargoSelecionado && $cargoSelecionado->pk_id_cargo == $cargo->pk_id_cargo) ? 'selected' : '' ?>>
@@ -104,29 +104,29 @@
 														</span></td>
 														<td>
 															<?php if ($i > 0): ?>
-																<button class="btn btn-sm btn-secondary" title="Subir" onclick="moverCriterio(<?= $config->idDesempate ?>, 'subir')">
-																	<i class="fas fa-arrow-up"></i>
-																</button>
+														<button class="btn btn-sm btn-secondary btn-mover-criterio" title="Subir" data-id="<?= $config->idDesempate ?>" data-direcao="subir">
+															<i class="fas fa-arrow-up"></i>
+														</button>
 															<?php else: ?>
 																<button class="btn btn-sm btn-secondary" disabled title="Subir">
 																	<i class="fas fa-arrow-up"></i>
 																</button>
 															<?php endif; ?>
 															<?php if ($i < count($configuracoes) - 1): ?>
-																<button class="btn btn-sm btn-secondary" title="Descer" onclick="moverCriterio(<?= $config->idDesempate ?>, 'descer')">
-																	<i class="fas fa-arrow-down"></i>
-																</button>
+														<button class="btn btn-sm btn-secondary btn-mover-criterio" title="Descer" data-id="<?= $config->idDesempate ?>" data-direcao="descer">
+															<i class="fas fa-arrow-down"></i>
+														</button>
 															<?php else: ?>
 																<button class="btn btn-sm btn-secondary" disabled title="Descer">
 																	<i class="fas fa-arrow-down"></i>
 																</button>
 															<?php endif; ?>
-															<button class="btn btn-sm btn-primary" title="Editar" onclick="editarCriterio(<?= $config->idDesempate ?>)">
-																<i class="fas fa-edit"></i>
-															</button>
-															<button class="btn btn-sm btn-danger" title="Excluir" onclick="excluirCriterio(<?= $config->idDesempate ?>)">
-																<i class="fas fa-trash"></i>
-															</button>
+														<button class="btn btn-sm btn-primary btn-editar-criterio" title="Editar" data-id="<?= $config->idDesempate ?>">
+															<i class="fas fa-edit"></i>
+														</button>
+														<button class="btn btn-sm btn-danger btn-excluir-criterio" title="Excluir" data-id="<?= $config->idDesempate ?>">
+															<i class="fas fa-trash"></i>
+														</button>
 														</td>
 													</tr>
 												<?php endforeach; ?>
@@ -162,7 +162,7 @@
 										<div class="col-md-3">
 											<div class="form-group">
 												<label>Tipo de Critério <span class="text-danger">*</span></label>
-											<select class="form-control" name="ds_tipo_criterio" id="tipo-criterio" required onchange="atualizarReferencia(); atualizarDescricaoAutomatica();">
+												<select class="form-control" name="ds_tipo_criterio" id="tipo-criterio" required data-atualiza-referencia="adicionar">
 												<option value="">-- Selecione --</option>
 												<option value="PONTUACAO_TOTAL">Pontuacao Total</option>
 													<option value="PONTUACAO_EXPERIENCIAS">Total Experiencias</option>
@@ -254,7 +254,7 @@
 						<div class="col-md-4">
 							<div class="form-group">
 								<label>Tipo de Critério <span class="text-danger">*</span></label>
-										<select class="form-control" name="ds_tipo_criterio" id="edit_tipo_criterio" required onchange="atualizarReferenciaEdicao(); atualizarDescricaoAutomaticaEdicao();">
+													<select class="form-control" name="ds_tipo_criterio" id="edit_tipo_criterio" required data-atualiza-referencia="edicao">
 											<option value="">-- Selecione --</option>
 											<option value="PONTUACAO_TOTAL">Pontuacao Total</option>
 									<option value="PONTUACAO_EXPERIENCIAS">Total Experiencias</option>
@@ -310,7 +310,7 @@
 	</div>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
 const referencias = {
     experiencias: <?= json_encode($referencias['experiencias'] ?? []) ?>,
     escolaridades: <?= json_encode($referencias['escolaridades'] ?? []) ?>,
@@ -466,6 +466,51 @@ document.addEventListener('DOMContentLoaded', function() {
     atualizarReferencia();
     atualizarDescricaoAutomatica();
     atualizarCsrf();
+
+    document.querySelectorAll('[data-atualiza-referencia="adicionar"]').forEach(function(el) {
+        el.addEventListener('change', function() {
+            atualizarReferencia();
+            atualizarDescricaoAutomatica();
+        });
+    });
+
+    document.querySelectorAll('[data-atualiza-referencia="edicao"]').forEach(function(el) {
+        el.addEventListener('change', function() {
+            atualizarReferenciaEdicao();
+            atualizarDescricaoAutomaticaEdicao();
+        });
+    });
+
+    document.querySelectorAll('.btn-mover-criterio').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var id = this.getAttribute('data-id');
+            var direcao = this.getAttribute('data-direcao');
+            moverCriterio(id, direcao);
+        });
+    });
+
+    document.querySelectorAll('.btn-editar-criterio').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            editarCriterio(this.getAttribute('data-id'));
+        });
+    });
+
+    document.querySelectorAll('.btn-excluir-criterio').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            excluirCriterio(this.getAttribute('data-id'));
+        });
+    });
+
+    var selectCargo = document.getElementById('cargo');
+    if (selectCargo && selectCargo.hasAttribute('data-desempate-cargo')) {
+        selectCargo.addEventListener('change', function() {
+            var idProcesso = this.getAttribute('data-id-processo');
+            var baseUrl = this.getAttribute('data-base-url');
+            if (!this.value) return;
+            var url = baseUrl.replace(/\/$/, '') + (idProcesso ? '/' + idProcesso : '') + '/' + this.value;
+            window.location.href = url;
+        });
+    }
 });
 
 document.getElementById('form-desempate')?.addEventListener('submit', async function(e) {

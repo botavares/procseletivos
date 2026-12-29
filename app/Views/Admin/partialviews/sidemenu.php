@@ -395,10 +395,10 @@
                 <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
                     <i class="fa fa-arrow-left"></i> Retornar
                 </button>
-                <a href="#" id="btn-gerar-pdf" class="btn btn-danger disabled" target="_blank" onclick="return validarFormClass();">
+                <a href="#" id="btn-gerar-pdf" class="btn btn-danger disabled" target="_blank">
                     <i class="fas fa-file-pdf"></i> PDF
                 </a>
-                <a href="#" id="btn-gerar-csv" class="btn btn-success disabled" target="_blank" onclick="return validarFormClass();">
+                <a href="#" id="btn-gerar-csv" class="btn btn-success disabled" target="_blank">
                     <i class="fas fa-file-excel"></i> CSV
                 </a>
             </div>

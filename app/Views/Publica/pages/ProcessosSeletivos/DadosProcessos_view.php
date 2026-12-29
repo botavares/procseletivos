@@ -113,7 +113,7 @@ Faixa de destaque
 <!-------------------
 Painéis 
 ---------------------->
-<div class="datas-processos datas-processos--on" data-panel="processo" style="margin-top:24px">
+<div class="datas-processos datas-processos--on datas-processos--topo" data-panel="processo">
     <!-- Prazos -->
     <div class="pagina-prazos">
         <div class="pagina-prazo-card">
@@ -145,7 +145,7 @@ Painéis
 
     <!-- Edital e retificações -->
     <h4 class="pagina-subtitulo">Edital e retificações</h4>
-    <div class="pagina-box" style="padding:4px 18px">
+    <div class="pagina-box pagina-box--edital">
         <?php if (!empty($editaisERetificacoes)) : ?>
             <?php foreach ($editaisERetificacoes as $doc) : ?>
                 <div class="pagina-documento">
@@ -188,12 +188,12 @@ Painéis
                 </div>
             <?php endforeach; ?>
         <?php else : ?>
-            <div class="pagina-vazia" style="border:0; padding: 20px 0;">Nenhum documento publicado ainda.</div>
+            <div class="pagina-vazia pagina-vazia--sem-borda">Nenhum documento publicado ainda.</div>
         <?php endif; ?>
     </div>
 
     <!-- Cargos ofertados -->
-    <h4 class="pagina-subtitulo" style="margin-top:24px">Cargos ofertados</h4>
+    <h4 class="pagina-subtitulo pagina-subtitulo--espacada">Cargos ofertados</h4>
     <div class="home-tbl-sc">
         <table class="home-tbl">
             <thead>
@@ -221,7 +221,7 @@ Painéis
                         </tr>
                     <?php endforeach; ?>
                 <?php else : ?>
-                    <tr><td colspan="7" class="pagina-vazia" style="border:0">Nenhum cargo vinculado a este edital.</td></tr>
+                    <tr><td colspan="7" class="pagina-vazia pagina-vazia--sem-borda">Nenhum cargo vinculado a este edital.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -232,7 +232,7 @@ Painéis
 <div class="datas-processos" data-panel="resultados">
     <?php if (!empty($resultados)) : ?>
         <h4 class="pagina-subtitulo">Resultados publicados</h4>
-        <div class="pagina-box" style="padding:4px 18px">
+        <div class="pagina-box pagina-box--edital">
             <?php foreach ($resultados as $r) : ?>
                 <div class="pagina-documento">
                     <div>
@@ -274,9 +274,9 @@ Painéis
         </div>
     <?php endif; ?>
     <h4 class="pagina-subtitulo mt-3">Conferir a própria posição</h4>
-    <div class="pagina-box" style="margin-top:12px">
-        <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap">
-    <div style="font-size:12.5px;color:var(--texto2);line-height:1.6">A Lista Pública de Candidatos é atualizada em tempo real e serve para acompanhamento.<br><b>O documento oficial publicado no Diário Oficial prevalece sobre a consulta em tela.</b></div>
+    <div class="pagina-box pagina-box--topo">
+        <div class="box box--posicao">
+    <div class="home-nota-texto">A Lista Pública de Candidatos é atualizada em tempo real e serve para acompanhamento.<br><b>O documento oficial publicado no Diário Oficial prevalece sobre a consulta em tela.</b></div>
     <a href="<?= site_url('transparencia') ?>" class="home-btn home-btn--outline">Ver classificação na Lista Pública →</a>
   </div>
     </div>
@@ -351,10 +351,10 @@ Painéis
                             <table class="home-tbl">
                                 <thead>
                                     <tr>
-                                        <th style="width:80px">Class.</th>
+                                        <th class="home-tbl__col home-tbl__col--pequena">Class.</th>
                                         <th>Nome</th>
-                                        <th style="width:200px">Cargo</th>
-                                        <th style="width:130px">Condição</th>
+                                        <th class="home-tbl__col home-tbl__col--media">Cargo</th>
+                                        <th class="home-tbl__col home-tbl__col--condicao">Condição</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -392,7 +392,7 @@ Painéis
 <div class="datas-processos" data-panel="contratos">
     <?php if (!empty($contratos)) : ?>
         <h4 class="pagina-subtitulo">Contratados neste processo seletivo</h4>
-        <div class="home-nota" style="margin:0 0 14px">Relação nominal dos contratados por prazo determinado. O instrumento contratual não é publicado: cada registro remete ao extrato publicado no Diário Oficial.</div>
+        <div class="home-nota home-nota--sem-margem-superior">Relação nominal dos contratados por prazo determinado. O instrumento contratual não é publicado: cada registro remete ao extrato publicado no Diário Oficial.</div>
         <div class="home-tbl-sc">
             <table class="home-tbl">
                 <thead>
@@ -411,9 +411,9 @@ Painéis
                             <td data-r="Contrato">
                                 <b><?= esc($c['n'] ?? '') ?></b><br>
                                 <?php if (!empty($c['codigo'])) : ?>
-                                    <a href="<?= url_diario_oficial($c['codigo']) ?>" target="_blank" rel="noopener noreferrer" style="font-size:10.5px">extrato ↗</a>
+                                    <a href="<?= url_diario_oficial($c['codigo']) ?>" target="_blank" rel="noopener noreferrer" class="contrato-link">extrato ↗</a>
                                 <?php else : ?>
-                                    <span style="font-size:10.5px;color:var(--texto2)">sem publicação</span>
+                                    <span class="contrato-sem-publicacao">sem publicação</span>
                                 <?php endif; ?>
                             </td>
                             <td data-r="Nome"><?= esc($c['nm'] ?? '') ?></td>
@@ -427,13 +427,13 @@ Painéis
                         <?php if (!empty($c['hist'] ?? [])) : ?>
                             <?php foreach ($c['hist'] as $h) : ?>
                                 <tr>
-                                    <td colspan="6" style="padding:0 12px 12px">
+                                    <td colspan="6" class="home-hist-celula">
                                         <div class="home-hist">
                                             <b><?= esc($h['t'] ?? '') ?></b> — <?= esc($h['x'] ?? '') ?>
                                             <?php if (!empty($h['codigo'])) : ?>
                                                 · <a href="<?= url_diario_oficial($h['codigo']) ?>" target="_blank" rel="noopener noreferrer">extrato ↗</a>
                                             <?php else : ?>
-                                                · <span style="color:var(--texto2)">sem publicação</span>
+                                                · <span class="contrato-sem-publicacao">sem publicação</span>
                                             <?php endif; ?>
                                         </div>
                                     </td>
@@ -461,7 +461,7 @@ Painéis
     
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
 /* Tabs simples (sem dependência de framework) */
 document.addEventListener('click', function(e) {
     var tab = e.target.closest('.pagina-aba');

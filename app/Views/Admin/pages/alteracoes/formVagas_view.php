@@ -91,9 +91,9 @@
 											<textarea name="ds_observacao" id="input-altera-observacao">
 												<?php echo set_value('ds_observacao',$dados->ds_observacao);?>
                                         	</textarea>
-											<script>
-												CKEDITOR.replace( 'ds_observacao' );
-											</script>
+										<script <?= csp_script_nonce() ?>>
+											CKEDITOR.replace( 'ds_observacao' );
+										</script>
 										</div>
 										<?php if(isset($error['ds_observacao'])):?>
 										<span class="text text-danger"><?php echo $error['ds_observacao'] ?? ''?></span>

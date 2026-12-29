@@ -22,7 +22,7 @@ class ContentSecurityPolicy extends BaseConfig
     /**
      * Default CSP report context
      */
-    public bool $reportOnly = false;
+    public bool $reportOnly = true;
 
     /**
      * Specifies a URL where a browser will send reports
@@ -64,13 +64,15 @@ class ContentSecurityPolicy extends BaseConfig
         'https://cdngovbr-ds.estaleiro.serpro.gov.br',
         'https://cdnjs.cloudflare.com',
         'https://cdn.jsdelivr.net',
+        'https://us-assets.i.posthog.com',
         'unsafe-hashes',
         'sha256-3RGTS3FssO+DNdFyEDSzvhU/w5fwaYfkWDZW5vM6aKk=',
     ];
 
     /**
      * Lists allowed stylesheets' URLs.
-     * Domínios do gov.br, Font Awesome e CDN padrão.
+     * Domínios do gov.br, Google Fonts (admin), Font Awesome e CDN padrão.
+     * 'unsafe-hashes' + hash do VLibras cobrem estilos inline aplicados pelo plugin oficial.
      *
      * @var string|string[]
      */
@@ -78,15 +80,27 @@ class ContentSecurityPolicy extends BaseConfig
         'self',
         'https://cdngovbr-ds.estaleiro.serpro.gov.br',
         'https://cdnjs.cloudflare.com',
+        'https://fonts.googleapis.com',
+        'unsafe-hashes',
+        'sha256-eUb4QNOqGDF5+49sdjTMcZSJwJagVldqY68xFObUKcE=',
+        'sha256-6yGv3aB3hfTEfPXLLsjWJS7qLg4GUsRrepEaeQbZIY0=',
+        'sha256-awytb91xnVLWJuWz5AwdV5dAJPERvSsx0KrWWhJuNnM=',
+        'sha256-aONVQQvH1cFuvg38jkGtM/thDaulvTnuyax++NvB8kA=',
     ];
 
     /**
      * Defines the origins from which images can be loaded.
-     * Permite 'self' e data URIs (ex.: SVG inline do gov.br e ícones base64).
+     * Permite 'self', data URIs (ex.: SVG inline do gov.br e ícones base64)
+     * e a CDN usada pelo VLibras (imagens do plugin).
      *
      * @var string|string[]
      */
-    public $imageSrc = ['self', 'data:'];
+    public $imageSrc = [
+        'self',
+        'data:',
+        'https://cdn.jsdelivr.net',
+        'https://vlibras.gov.br',
+    ];
 
     /**
      * Restricts the URLs that can appear in a page's `<base>` element.
@@ -110,11 +124,22 @@ class ContentSecurityPolicy extends BaseConfig
      *
      * @var string|string[]
      */
-    public $connectSrc = 'self';
+    public $connectSrc = [
+        'self',
+        'https://cdn.jsdelivr.net',
+        'https://us.i.posthog.com',
+        'https://vlibras.gov.br',
+        'https://traducao2.vlibras.gov.br',
+        'https://traducao2-dth.vlibras.gov.br',
+        'https://dicionario2.vlibras.gov.br',
+        'https://dicionario2-dth.vlibras.gov.br',
+        'https://repositorio.vlibras.gov.br',
+        'https://repositorio-dth.vlibras.gov.br',
+    ];
 
     /**
      * Specifies the origins that can serve web fonts.
-     * Fontes Rawline (gov.br) e Font Awesome servidas por CDN.
+     * Fontes Rawline (gov.br), Google Fonts e Font Awesome servidas por CDN.
      *
      * @var string|string[]
      */
@@ -122,6 +147,9 @@ class ContentSecurityPolicy extends BaseConfig
         'self',
         'https://cdngovbr-ds.estaleiro.serpro.gov.br',
         'https://cdnjs.cloudflare.com',
+        'https://fonts.gstatic.com',
+        'https://vlibras.gov.br',
+        'https://cdn.jsdelivr.net',
     ];
 
     /**
@@ -147,7 +175,11 @@ class ContentSecurityPolicy extends BaseConfig
      *
      * @var array|string|null
      */
-    public $frameSrc;
+    public $frameSrc = [
+        'self',
+        'https://cdn.jsdelivr.net',
+        'https://vlibras.gov.br',
+    ];
 
     /**
      * Restricts the origins allowed to deliver video and audio.

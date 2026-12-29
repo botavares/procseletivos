@@ -167,6 +167,7 @@ class ContentSecurityPolicy
         'none',
         'unsafe-inline',
         'unsafe-eval',
+        'unsafe-hashes',
     ];
 
     /**
@@ -784,6 +785,11 @@ class ContentSecurityPolicy
             }
 
             if (strpos($value, 'nonce-') === 0) {
+                $value = "'{$value}'";
+            }
+
+            // Hash sources precisam de aspas simples para serem válidos na CSP.
+            if (preg_match('#^sha(256|384|512)-[A-Za-z0-9+/]+=*$#', $value) === 1) {
                 $value = "'{$value}'";
             }
 

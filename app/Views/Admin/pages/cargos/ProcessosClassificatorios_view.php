@@ -152,7 +152,7 @@
 	</section>
 </div>
 
-<style>
+<style <?= csp_style_nonce() ?>>
 	.card-hover {
 		transition: transform .15s ease-in-out, box-shadow .15s ease-in-out;
 		border-width: 2px;

@@ -67,7 +67,7 @@
                                 autocomplete="current-password"
                                 maxlength="100"
                             >
-                            <button type="button" class="login-toggle-password" onclick="toggleSenha()" title="Mostrar/Ocultar senha">
+                            <button type="button" class="login-toggle-password" id="btn-toggle-senha" title="Mostrar/Ocultar senha">
                                 <i class="fas fa-eye" id="eye-icon"></i>
                             </button>
                         </div>
@@ -117,7 +117,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="#" onsubmit="return false;">
+            <form method="POST" action="#" id="form-recuperacao-senha">
                 <div class="modal-body">
                     <p class="login-modal-text">
                         Informe seu <strong>nome de usuário</strong>. Uma nova senha será gerada e enviada ao e-mail cadastrado.
@@ -150,18 +150,30 @@
     </div>
 </div>
 
-<script>
-function toggleSenha() {
-    const input = document.getElementById('login-senha');
-    const icon  = document.getElementById('eye-icon');
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    } else {
-        input.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
+<script <?= csp_script_nonce() ?>>
+(function () {
+    var formRecuperacao = document.getElementById('form-recuperacao-senha');
+    if (formRecuperacao) {
+        formRecuperacao.addEventListener('submit', function (e) {
+            e.preventDefault();
+        });
     }
-}
+
+    var btnToggle = document.getElementById('btn-toggle-senha');
+    if (btnToggle) {
+        btnToggle.addEventListener('click', function () {
+            var input = document.getElementById('login-senha');
+            var icon  = document.getElementById('eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    }
+})();
 </script>

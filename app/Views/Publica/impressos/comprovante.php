@@ -6,7 +6,7 @@
 		<head>
             <meta charset="UTF-8">
             <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-          <style type="text/css">
+          <style <?= csp_style_nonce() ?> type="text/css">
 
 				
             	body{font-size:20px;padding:0;}

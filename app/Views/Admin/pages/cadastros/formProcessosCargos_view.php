@@ -223,7 +223,7 @@
     </section>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
     $(function () {
         $('.moeda').inputmask({
             alias: 'numeric',

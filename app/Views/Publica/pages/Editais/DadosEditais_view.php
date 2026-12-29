@@ -13,7 +13,7 @@ Título e callout
 -------------------------->
 <h1>Editais (Processos Seletivos)</h1>
 
-<div class="home-callout" style="margin-top:12px">
+<div class="home-callout home-callout--topo">
     Cada edital corresponde a um processo seletivo para contratação temporária. Abrindo o processo,
     você encontra tudo o que dele decorreu: retificações, resultados, convocações e contratos.
     A convocação dos classificados é comunicada pela Gerência de Recursos Humanos por e-mail,
@@ -66,11 +66,11 @@ Filtros
     <!------------------------
     Lista de editais (atualizada via AJAX)
     -------------------------->
-    <div id="lista-editais-container" style="overflow-anchor:none; min-height:120px;">
+    <div id="lista-editais-container" class="lista-editais-container">
         <?= view('Publica/pages/Editais/_listaEditais_view', ['editais' => $editais]) ?>
     </div>
 
-    <script>
+    <script <?= csp_script_nonce() ?>>
     /* Atualiza a lista de editais via AJAX sem recarregar a página nem alterar a URL */
     document.addEventListener('DOMContentLoaded', function () {
         var filtros   = document.getElementById('form-filtros-editais');
@@ -105,7 +105,7 @@ Filtros
                 container.innerHTML = html;
             })
             .catch(function (error) {
-                container.innerHTML = '<div class="home-vazio" style="color:#A00000">Não foi possível carregar os editais. Tente novamente.</div>';
+                container.innerHTML = '<div class="home-vazio home-vazio--erro">Não foi possível carregar os editais. Tente novamente.</div>';
                 console.error('Editais: erro no fetch', error);
             });
         }

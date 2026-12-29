@@ -84,7 +84,7 @@
                 <div class="header">
                     funcionalidades
                 </div>
-                <a class="br-item br-button circle small text-center text-info" role="menuitem" onclick="window.toggleContrast()">
+                <a class="br-item br-button circle small text-center text-info" role="menuitem" data-contrast-toggle>
                     <i title="Contraste" alt="Contraste" class="fas fa-adjust mr-2"></i>
                     <span class="text">Contraste</span>
                 </a>

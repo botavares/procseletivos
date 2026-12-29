@@ -657,4 +657,17 @@ $(document).ready(function() {
         }
         return true;
     };
+
+    $(document).on('click', '#btn-gerar-pdf, #btn-gerar-csv', function (e) {
+        if (!window.validarFormClass()) {
+            e.preventDefault();
+        }
+    });
+
+    $(document).on('submit', '[data-confirm-submit]', function (e) {
+        var mensagem = $(this).data('confirm-submit');
+        if (!confirm(mensagem)) {
+            e.preventDefault();
+        }
+    });
 });

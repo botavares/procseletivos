@@ -87,6 +87,20 @@
 <script <?= csp_script_nonce() ?>>
     new window.VLibras.Widget("https://vlibras.gov.br/app");
 </script>
+<script <?= csp_script_nonce() ?>>
+    /*
+document.addEventListener('DOMContentLoaded', function () {
+  const tableList = []
+  const paginationList = []
+  for (const [index, brTable] of document.querySelectorAll('.br-table').entries()) {
+    tableList.push(new core.BRTable('br-table', brTable, index))
+
+    for (const brPagination of window.document.querySelectorAll('.br-pagination')) {
+  paginationList.push(new core.BRPagination('br-pagination', brPagination))
+}
+  }
+})*/
+</script>
         
 
 

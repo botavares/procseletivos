@@ -501,7 +501,7 @@
     </div>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
 $(document).ready(function() {
     $('.select-convocacao-processo').on('change', function () {
         var idProcesso = $(this).val();

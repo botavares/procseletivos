@@ -1,28 +1,15 @@
 /**
  * Script da página pública de transparência/classificação.
  * Centraliza carregamento AJAX da tabela, do filtro de cargo e da paginação.
- * v2026-12-28-001 - data-attributes
  */
 (function () {
     'use strict';
-
-    console.log('[transparencia.js] v2026-12-28-001 carregado');
-    console.log('[transparencia.js] configElement:', document.getElementById('transparencia-config'));
 
     const containerTabela = document.getElementById('tabela-container');
     const filtroProcesso = document.getElementById('filtro-processo');
     const filtroCargo = document.getElementById('filtro-cargo');
     const buscaTransparencia = document.getElementById('busca-transparencia');
     const filtroPcd = document.getElementById('filtro-pcd');
-    const configElement = document.getElementById('transparencia-config');
-
-    function urlTabela() {
-        return configElement?.dataset.urlTabela || '';
-    }
-
-    function urlCargos() {
-        return configElement?.dataset.urlCargos || '';
-    }
 
     /**
      * Carrega a tabela via AJAX com base nos filtros selecionados.
@@ -42,7 +29,7 @@
             return;
         }
 
-        const url = new URL(urlTabela());
+        const url = new URL(window.transparenciaUrls.carregarTabela);
 
         url.searchParams.set('page', page);
         url.searchParams.set('processo', processo);
@@ -72,7 +59,7 @@
      * @param {string|number} processoId
      */
     function carregarCargosPorProcesso(processoId) {
-        const url = new URL(urlCargos());
+        const url = new URL(window.transparenciaUrls.carregarCargos);
         url.searchParams.set('processo', processoId);
 
         fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })

@@ -18,7 +18,7 @@
 
 <script src="<?php echo base_url("admin/external/js/formularios.js")?>"></script>
 
-<script>
+<script <?= csp_script_nonce() ?>>
   $(function () {
     $(".minhaDataTable").DataTable({
       "order":[],

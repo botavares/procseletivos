@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Classificação por Cargo</title>
 
-<style>
+<style <?= csp_style_nonce() ?>>
     @page {
         margin: 1.5cm 2cm 2.5cm 2cm;
     }

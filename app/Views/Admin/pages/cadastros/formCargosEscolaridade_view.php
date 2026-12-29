@@ -219,7 +219,7 @@
     </div>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
     function atualizarTipoCampoEscolaridade() {
         var min = parseFloat($('#ds_pontuacao_minima').val());
         var max = parseFloat($('#ds_pontuacao_maxima').val());

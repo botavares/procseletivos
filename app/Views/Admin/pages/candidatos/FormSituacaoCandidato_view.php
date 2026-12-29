@@ -204,7 +204,7 @@
     </section>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
     var radioAguardando     = document.getElementById('situacaoAguardando');
     var radioDesclassificado = document.getElementById('situacaoDesclassificado');
     var boxCodigo           = document.getElementById('boxCodigoOficial');

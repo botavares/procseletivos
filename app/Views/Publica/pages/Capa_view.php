@@ -2,7 +2,7 @@
 <div class="pagina-processos">
 
     <!-- ACONTECENDO AGORA -->
-    <div class="home-secao-titulo" style="margin-top:6px">
+    <div class="home-secao-titulo home-secao-titulo--topo">
         <h3>Acontecendo agora</h3>
         <span class="linha"></span>
     </div>
@@ -42,7 +42,7 @@
                         ?>
                         <h4><?= esc($processo->ds_nome_secretaria ?? 'SEPLAG') ?> · Processo Seletivo Simplificado nº <?= esc(formatarNumeroEdital(($processo->nm_numero_processo ?? '') . ($processo->nm_ano_processo ?? ''))) ?></h4>
                         <div class="home-hero__meta">
-                            <p style="margin:0 0 6px 0;font-size:13px;color:var(--home-texto2);line-height:1.6"><?= esc($processo->ds_cargos ?? 'Não informado') ?></p>
+                            <p class="home-hero__cargos"><?= esc($processo->ds_cargos ?? 'Não informado') ?></p>
                             <b><?= esc($textoPeriodoInscricao) ?></b>
                         </div>
                     </div>

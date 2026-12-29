@@ -314,7 +314,7 @@
 	</section>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
 (function () {
 	const form = document.getElementById('formProcessoSeletivo');
 	const numeroInput = document.getElementById('nm_numero_processo');

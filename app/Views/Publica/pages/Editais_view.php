@@ -95,9 +95,9 @@
                                         <p class="card-text font-em-1"><?= "início: " . esc($edital['data_inicio'] ?? '—') ?></p>
                                         <p class="card-text font-em-1"><?= "término: " . esc($edital['data_fim'] ?? '—') ?></p>
 
-                                        <div class="mb-3" style="font-size: 0.85em; line-height: 1.2;">
+                                        <div class="mb-3 edital-cargos">
                                             <p class="mb-0 text-secondary small"><strong>Cargo(s) do edital:</strong></p>
-                                            <p class="mb-0 text-secondary small" style="word-break: break-word;">
+                                            <p class="mb-0 text-secondary small edital-cargos__lista">
                                                 <?php if (!empty($edital['cargos'])): ?>
                                                     <?php $nomesCargos = array_map(fn($c) => esc($c->ds_nome_cargo ?? ''), $edital['cargos']); ?>
                                                     <?= implode(', ', array_filter($nomesCargos)) ?>
@@ -129,19 +129,19 @@
             <div class="row mt-4">
                 <?php foreach ($editaisEncerrados as $edital): ?>
                     <div class="col-12 col-md-6 col-lg-6 mb-3">
-                        <div class="card" style="opacity: 0.9;">
+                            <div class="card card--encerrado">
                             <div class="card-body">
                                 <div class="br-card hover h-100">
                                     <div class="card-header">
                                         <h5 class="card-title bold font-em-1 text-secondary"><?= esc($edital['numero_formatado'] ?? 'Edital sem número'); ?></h5>
                                     </div>
-                                    <div class="card-content text-center bold font-24 text-secondary" style="font-size: 0.95em;">
+                                    <div class="card-content text-center bold font-24 text-secondary card-content--encerrado">
                                         <p class="card-text font-em-1"><?= "início: " . esc($edital['data_inicio'] ?? '—') ?></p>
                                         <p class="card-text font-em-1 text-danger"><?= "término: " . esc($edital['data_fim'] ?? '—') ?></p>
 
-                                        <div class="mb-3" style="font-size: 0.85em; line-height: 1.2;">
+                                        <div class="mb-3 edital-cargos">
                                             <p class="mb-0 text-secondary small"><strong>Cargo(s) do edital:</strong></p>
-                                            <p class="mb-0 text-secondary small" style="word-break: break-word;">
+                                            <p class="mb-0 text-secondary small edital-cargos__lista">
                                                 <?php if (!empty($edital['cargos'])): ?>
                                                     <?php $nomesCargosEncerrados = array_map(fn($c) => esc($c->ds_nome_cargo ?? ''), $edital['cargos']); ?>
                                                     <?= implode(', ', array_filter($nomesCargosEncerrados)) ?>

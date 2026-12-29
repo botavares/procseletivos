@@ -1,7 +1,7 @@
 <html>
 	<head>
 		<meta charset="UTF-8">
-		<style type="text/css">
+		<style <?= csp_style_nonce() ?> type="text/css">
 			@page :first{
 				margin-top:10px;
 			}

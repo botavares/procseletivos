@@ -36,7 +36,7 @@
    
     
 
-	<script type="text/javascript">
+	<script type="text/javascript" <?= csp_script_nonce() ?>>
    		var path = '<?php echo base_url_adm(); ?>'
 		if (!path.endsWith('/')) { path += '/'; }
 	</script>

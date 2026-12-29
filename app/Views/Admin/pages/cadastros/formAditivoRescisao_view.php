@@ -132,7 +132,7 @@ $isAditivo = ($acao ?? 'aditivo') === 'aditivo';
 	</section>
 </div>
 
-<script>
+<script <?= csp_script_nonce() ?>>
 	document.addEventListener('DOMContentLoaded', function () {
 		var tipo = document.getElementById('nm_tipo');
 		if (!tipo) return;
